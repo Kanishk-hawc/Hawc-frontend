@@ -81,6 +81,7 @@ export default function MeetingRoom() {
           setIsPaused(prev => {
             console.log(`🔄 Pause state updated from WebSocket → ${data.isPaused ? "⏸️ Paused" : "▶️ Resumed"}`);
             return data.isPaused;
+            console.log(prev);
           });
         }
       } catch (err) {
