@@ -3,7 +3,9 @@
 // import axios from "axios";
 // import { Link } from "react-router-dom";
 // import SignupPanel from "./signup"; 
-// axios.defaults.baseURL = "http://lms.hawc.in/";
+
+// axios.defaults.baseURL = "https://lms.hawc.in/";
+// axios.defaults.withCredentials = true;
 
 // type LoginPanelProps = {
 //   isOpen: boolean;
@@ -19,6 +21,7 @@
 //   const [showSignup, setShowSignup] = useState(false); 
 //   const [showPassword, setShowPassword] = useState(false);
 //   const [emailWarning, setEmailWarning] = useState("");
+//   const [validationError, setValidationError] = useState("");
   
 //   useEffect(() => {
 //     if (isOpen) {
@@ -57,24 +60,54 @@
 //     }
 //   };
 
+//   const validateForm = () => {
+//     if (!email && !password) {
+//       setValidationError("Please enter your email and password");
+//       return false;
+//     } else if (!email) {
+//       setValidationError("Please enter your email");
+//       return false;
+//     } else if (!password) {
+//       setValidationError("Please enter your password");
+//       return false;
+//     } else if (!validateEmail()) {
+//       return false;
+//     } else {
+//       setValidationError("");
+//       return true;
+//     }
+//   };
+
 //   const handleLogin = async () => {
-//     if (!validateEmail()) return;
+//     if (!validateForm()) return;
     
 //     setLoading(true);
 //     setError("");
+//     setValidationError("");
 
 //     try {
-//       const response = await axios.post("/api/login", {
-//         email,
-//         password,
-//       });
+//       await axios.get("/sanctum/csrf-cookie");
+//       const response = await axios.post(
+//         "/api/login", 
+//         { email, password }
+//       );
 
 //       const { data } = response.data;
 
 //       if (data) {
-//         const { token, name, role_name } = data;
-//         const role = role_name.toLowerCase();
-//         const userData = { token, name, role, email };
+//         // Store all the user data received from the API
+//         const userData = {
+//           token: data.token,
+//           name: data.name,
+//           email: data.email_id,
+//           role: data.role_name.toLowerCase(),
+//           role_id: data.role_id,
+//           board_id: data.board_id,
+//           class_id: data.class_id,
+//           // Include any other fields you need
+//           ...data
+//         };
+        
 //         localStorage.setItem("user", JSON.stringify(userData));
 //         onLoginSuccess(userData);
 //         onClose();
@@ -127,6 +160,7 @@
 
 //         <div className="flex flex-col items-center justify-start flex-1 p-4 gap-3 -mt-4">
 //           {error && <p className="text-red-500 text-xs">{error}</p>}
+//           {validationError && <p className="text-red-500 text-xs">{validationError}</p>}
 
 //           <p className="text-xs text-gray-700 dark:text-gray-300 text-left w-full ml-6 md:ml-20">
 //             Are you new here?{" "}
@@ -153,6 +187,10 @@
 //                 } else {
 //                   setEmailWarning("");
 //                 }
+//                 // Clear validation error when user starts typing
+//                 if (validationError) {
+//                   setValidationError("");
+//                 }
 //               }}
 //               onBlur={validateEmail}
 //               className="w-full p-2 text-sm rounded border border-gray-300 dark:border-gray-700 bg-gray-100 dark:bg-gray-800 text-gray-900 dark:text-white"
@@ -168,7 +206,13 @@
 //               type={showPassword ? "text" : "password"}
 //               placeholder="Enter your password"
 //               value={password}
-//               onChange={(e) => setPassword(e.target.value)}
+//               onChange={(e) => {
+//                 setPassword(e.target.value);
+//                 // Clear validation error when user starts typing
+//                 if (validationError) {
+//                   setValidationError("");
+//                 }
+//               }}
 //               className="w-full p-2 text-sm rounded border border-gray-300 dark:border-gray-700 bg-gray-100 dark:bg-gray-800 text-gray-900 dark:text-white pr-10"
 //             />
 //             <button
@@ -186,9 +230,9 @@
 
 //           <button
 //             onClick={handleLogin}
-//             disabled={loading || !email || !password || !!emailWarning}
-//             style={{ backgroundColor: "#595959" }}
-//             className="w-64 sm:w-72 md:w-80 text-white py-2 text-sm rounded mt-4 hover:opacity-90 transition-opacity duration-200 disabled:opacity-50 disabled:cursor-not-allowed"
+//             disabled={loading}
+//             style={{ backgroundColor: "#123A66" }}
+//             className="w-64 sm:w-72 md:w-80 text-white py-2 text-sm rounded mt-4 hover:opacity-90 transition-opacity duration-200 disabled:opacity-50 disabled:cursor-not-allowed active:scale-95 transition-transform"
 //           >
 //             {loading ? "Logging in..." : "Continue"}
 //           </button>
@@ -222,6 +266,10 @@
 // export default LoginPanel;
 
 
+
+
+
+
 import React, { useState, useEffect } from "react";
 import { FaTimes, FaEye, FaEyeSlash } from "react-icons/fa";
 import axios from "axios";
@@ -230,11 +278,6 @@ import SignupPanel from "./signup";
 
 axios.defaults.baseURL = "https://lms.hawc.in/";
 axios.defaults.withCredentials = true;
-
-// function getCookie(name: string): string | null {
-//   const match = document.cookie.match(new RegExp('(^| )' + name + '=([^;]+)'));
-//   return match ? match[2] : null;
-// }
 
 type LoginPanelProps = {
   isOpen: boolean;
@@ -250,6 +293,7 @@ const LoginPanel: React.FC<LoginPanelProps> = ({ isOpen, onClose, onLoginSuccess
   const [showSignup, setShowSignup] = useState(false); 
   const [showPassword, setShowPassword] = useState(false);
   const [emailWarning, setEmailWarning] = useState("");
+  const [validationError, setValidationError] = useState("");
   
   useEffect(() => {
     if (isOpen) {
@@ -288,17 +332,33 @@ const LoginPanel: React.FC<LoginPanelProps> = ({ isOpen, onClose, onLoginSuccess
     }
   };
 
+  const validateForm = () => {
+    if (!email && !password) {
+      setValidationError("Please enter your email and password");
+      return false;
+    } else if (!email) {
+      setValidationError("Please enter your email");
+      return false;
+    } else if (!password) {
+      setValidationError("Please enter your password");
+      return false;
+    } else if (!validateEmail()) {
+      return false;
+    } else {
+      setValidationError("");
+      return true;
+    }
+  };
+
   const handleLogin = async () => {
-    if (!validateEmail()) return;
+    if (!validateForm()) return;
     
     setLoading(true);
     setError("");
+    setValidationError("");
 
     try {
-      // First get CSRF cookie
       await axios.get("/sanctum/csrf-cookie");
-      
-      // Then login
       const response = await axios.post(
         "/api/login", 
         { email, password }
@@ -307,9 +367,19 @@ const LoginPanel: React.FC<LoginPanelProps> = ({ isOpen, onClose, onLoginSuccess
       const { data } = response.data;
 
       if (data) {
-        const { token, name, role_name } = data;
-        const role = role_name.toLowerCase();
-        const userData = { token, name, role, email };
+        // Store all the user data received from the API
+        const userData = {
+          token: data.token,
+          name: data.name,
+          email: data.email_id,
+          role: data.role_name.toLowerCase(),
+          role_id: data.role_id,
+          board_id: data.board_id,
+          class_id: data.class_id,
+          // Include any other fields you need
+          ...data
+        };
+        
         localStorage.setItem("user", JSON.stringify(userData));
         onLoginSuccess(userData);
         onClose();
@@ -362,6 +432,7 @@ const LoginPanel: React.FC<LoginPanelProps> = ({ isOpen, onClose, onLoginSuccess
 
         <div className="flex flex-col items-center justify-start flex-1 p-4 gap-3 -mt-4">
           {error && <p className="text-red-500 text-xs">{error}</p>}
+          {validationError && <p className="text-red-500 text-xs">{validationError}</p>}
 
           <p className="text-xs text-gray-700 dark:text-gray-300 text-left w-full ml-6 md:ml-20">
             Are you new here?{" "}
@@ -383,10 +454,9 @@ const LoginPanel: React.FC<LoginPanelProps> = ({ isOpen, onClose, onLoginSuccess
               value={email}
               onChange={(e) => {
                 setEmail(e.target.value);
-                if (e.target.value && !e.target.value.includes('@')) {
-                  setEmailWarning("Please enter a valid email address");
-                } else {
-                  setEmailWarning("");
+                // Clear validation error when user starts typing
+                if (validationError) {
+                  setValidationError("");
                 }
               }}
               onBlur={validateEmail}
@@ -403,7 +473,13 @@ const LoginPanel: React.FC<LoginPanelProps> = ({ isOpen, onClose, onLoginSuccess
               type={showPassword ? "text" : "password"}
               placeholder="Enter your password"
               value={password}
-              onChange={(e) => setPassword(e.target.value)}
+              onChange={(e) => {
+                setPassword(e.target.value);
+                // Clear validation error when user starts typing
+                if (validationError) {
+                  setValidationError("");
+                }
+              }}
               className="w-full p-2 text-sm rounded border border-gray-300 dark:border-gray-700 bg-gray-100 dark:bg-gray-800 text-gray-900 dark:text-white pr-10"
             />
             <button
@@ -421,9 +497,9 @@ const LoginPanel: React.FC<LoginPanelProps> = ({ isOpen, onClose, onLoginSuccess
 
           <button
             onClick={handleLogin}
-            disabled={loading || !email || !password || !!emailWarning}
-            style={{ backgroundColor: "#595959" }}
-            className="w-64 sm:w-72 md:w-80 text-white py-2 text-sm rounded mt-4 hover:opacity-90 transition-opacity duration-200 disabled:opacity-50 disabled:cursor-not-allowed"
+            disabled={loading}
+            style={{ backgroundColor: "#123A66" }}
+            className="w-64 sm:w-72 md:w-80 text-white py-2 text-sm rounded mt-4 hover:opacity-90 transition-opacity duration-200 disabled:opacity-50 disabled:cursor-not-allowed active:scale-95 transition-transform"
           >
             {loading ? "Logging in..." : "Continue"}
           </button>

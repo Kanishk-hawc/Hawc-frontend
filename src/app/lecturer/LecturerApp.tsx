@@ -6,8 +6,8 @@ import LecturerDashboard from "./view/Dashboard";
 import LecturerCourses from "./view/Courses";
 import LecturerSchedule from "./view/Schedule"; 
 import LecturerStudents from "./view/Students";
-import DyteMain from "./view/components/dyte_main";
-import DyteJr from "./view/components/dyte_jr"
+import DyteMain from "./view/components/live_kit_main";
+import DyteJr from "./view/components/live_kit_jr"
 import ProfilePage from "./view/Profile";
 
 
@@ -37,7 +37,7 @@ const LecturerAppContent: React.FC = () => {
         toggleTheme={toggleTheme}
       />
       <div className="flex pt-16">
-        <main className={`flex-1 transition-all duration-300 ${sidebarOpen ? "md:ml-64" : "md:ml-8"}`}>
+        <main className={`flex-1 transition-all duration-300 ${sidebarOpen ? "md:ml-72" : "md:ml-8"}`}>
           <div className="container mx-auto py-4 px-4 md:px-6">
             <Switch>
               <Route exact path="/" render={() => <Redirect to="/lecturer" />} />

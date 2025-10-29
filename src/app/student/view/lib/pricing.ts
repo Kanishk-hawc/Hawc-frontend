@@ -46,7 +46,7 @@ export function getPlans(region:string, planType: 'stranded' | 'premium' = 'stra
     },
     { 
       id:'day-premium', 
-      name:'Day Pass', 
+      name:'Premium Two-Teacher / Day Pass', 
       price:499, 
       perks:['All classes 24h','No downloads'] 
     },

@@ -1,14 +1,15 @@
-import React from "react";
+// import React, { useEffect } from "react";
 
 interface RefundPolicyProps {
   isDarkMode: boolean;
 }
 
-const RefundPolicy: React.FC<RefundPolicyProps> = ({ isDarkMode }) => {
+const RefundPolicy: React.FC<RefundPolicyProps> = ({ isDarkMode }) => { 
   return (
     <div
-      className={`px-6 py-10 max-w-5xl mx-auto leading-relaxed md:my-36 transition-colors duration-300 $
-        {isDarkMode ? "bg-gray-900 text-gray-200" : "bg-white text-gray-800"}`}
+      className={`px-6 py-10 max-w-5xl mx-auto leading-relaxed md:my-36 transition-colors duration-300 mb-10 md:mb-0 ${
+        isDarkMode ? "bg-transparent text-gray-200" : "bg-white text-gray-800"
+      }`}
     >
       <h1 className="text-3xl font-bold text-center mb-6">Refund Policy</h1>
 

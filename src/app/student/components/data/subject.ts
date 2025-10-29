@@ -17,7 +17,11 @@ export const subjectsData = [
           {"name": "Lysosomes", "duration": "2hr"},
           {"name": "Chloroplast", "duration": "5hr"},
           {"name": "Cell Division", "duration": "9hr"},
-          {"name": "Cell Communication", "duration": "6hr"}
+          {"name": "Cell Communication", "duration": "6hr"},
+          {"name": "Cell Transport Mechanisms", "duration": "7hr"},
+          {"name": "Cell Cycle Regulation", "duration": "8hr"},
+          {"name": "Stem Cells", "duration": "9hr"},
+          {"name": "Cellular Respiration", "duration": "10hr"}
         ]
       },
       {
@@ -34,7 +38,11 @@ export const subjectsData = [
           {"name": "Recombinant DNA", "duration": "8hr"},
           {"name": "Genetic Engineering", "duration": "10hr"},
           {"name": "CRISPR Technology", "duration": "12hr"},
-          {"name": "Epigenetics", "duration": "7hr"}
+          {"name": "Epigenetics", "duration": "7hr"},
+          {"name": "Population Genetics", "duration": "8hr"},
+          {"name": "Genetic Counseling", "duration": "6hr"},
+          {"name": "Gene Therapy", "duration": "9hr"},
+          {"name": "Genomic Imprinting", "duration": "7hr"}
         ]
       },
       {
@@ -51,7 +59,11 @@ export const subjectsData = [
           {"name": "Endocrine System", "duration": "8hr"},
           {"name": "Reproductive System", "duration": "7hr"},
           {"name": "Immune System", "duration": "9hr"},
-          {"name": "Homeostasis", "duration": "5hr"}
+          {"name": "Homeostasis", "duration": "5hr"},
+          {"name": "Blood Composition", "duration": "6hr"},
+          {"name": "Hormonal Regulation", "duration": "8hr"},
+          {"name": "Neural Communication", "duration": "9hr"},
+          {"name": "Sensory Systems", "duration": "7hr"}
         ]
       },
       {
@@ -68,7 +80,11 @@ export const subjectsData = [
           {"name": "Plant Growth", "duration": "5hr"},
           {"name": "Seed Germination", "duration": "4hr"},
           {"name": "Plant Movements", "duration": "3hr"},
-          {"name": "Stress Physiology", "duration": "6hr"}
+          {"name": "Stress Physiology", "duration": "6hr"},
+          {"name": "Plant Defense Mechanisms", "duration": "5hr"},
+          {"name": "Secondary Metabolites", "duration": "6hr"},
+          {"name": "Plant Reproduction", "duration": "7hr"},
+          {"name": "Tropisms", "duration": "4hr"}
         ]
       },
       {
@@ -85,7 +101,11 @@ export const subjectsData = [
           {"name": "Pollution", "duration": "6hr"},
           {"name": "Climate Change", "duration": "8hr"},
           {"name": "Wildlife Protection", "duration": "5hr"},
-          {"name": "Sustainable Development", "duration": "7hr"}
+          {"name": "Sustainable Development", "duration": "7hr"},
+          {"name": "Ecological Succession", "duration": "6hr"},
+          {"name": "Habitat Ecology", "duration": "5hr"},
+          {"name": "Human Impact on Ecosystems", "duration": "8hr"},
+          {"name": "Restoration Ecology", "duration": "7hr"}
         ]
       },
       {
@@ -102,7 +122,43 @@ export const subjectsData = [
           {"name": "Pathogenesis", "duration": "7hr"},
           {"name": "Biotechnology", "duration": "10hr"},
           {"name": "Industrial Microbiology", "duration": "8hr"},
-          {"name": "Food Microbiology", "duration": "6hr"}
+          {"name": "Food Microbiology", "duration": "6hr"},
+          {"name": "Microbial Genetics", "duration": "7hr"},
+          {"name": "Microbial Metabolism", "duration": "8hr"},
+          {"name": "Microbial Diversity", "duration": "6hr"},
+          {"name": "Medical Microbiology", "duration": "9hr"}
+        ]
+      },
+      {
+        "chapterId": "B7",
+        "chapterName": "Biochemistry",
+        "topics": [
+          {"name": "Carbohydrates", "duration": "8hr"},
+          {"name": "Lipids", "duration": "7hr"},
+          {"name": "Proteins", "duration": "10hr"},
+          {"name": "Nucleic Acids", "duration": "9hr"},
+          {"name": "Enzymes", "duration": "11hr"},
+          {"name": "Metabolic Pathways", "duration": "12hr"},
+          {"name": "Bioenergetics", "duration": "8hr"},
+          {"name": "Signal Transduction", "duration": "9hr"},
+          {"name": "Molecular Biology Techniques", "duration": "10hr"},
+          {"name": "Membrane Transport", "duration": "7hr"}
+        ]
+      },
+      {
+        "chapterId": "B8",
+        "chapterName": "Evolution",
+        "topics": [
+          {"name": "Natural Selection", "duration": "9hr"},
+          {"name": "Speciation", "duration": "8hr"},
+          {"name": "Population Genetics", "duration": "7hr"},
+          {"name": "Phylogenetics", "duration": "10hr"},
+          {"name": "Molecular Evolution", "duration": "9hr"},
+          {"name": "Human Evolution", "duration": "11hr"},
+          {"name": "Evolutionary Developmental Biology", "duration": "8hr"},
+          {"name": "Coevolution", "duration": "7hr"},
+          {"name": "Evolutionary Ecology", "duration": "9hr"},
+          {"name": "Fossil Record", "duration": "8hr"}
         ]
       }
     ]
@@ -125,7 +181,11 @@ export const subjectsData = [
           {"name": "Echinodermata", "duration": "5hr"},
           {"name": "Chordata", "duration": "9hr"},
           {"name": "Fish Anatomy", "duration": "7hr"},
-          {"name": "Amphibians", "duration": "6hr"}
+          {"name": "Amphibians", "duration": "6hr"},
+          {"name": "Reptiles", "duration": "7hr"},
+          {"name": "Birds", "duration": "8hr"},
+          {"name": "Mammals", "duration": "9hr"},
+          {"name": "Comparative Anatomy", "duration": "10hr"}
         ]
       },
       {
@@ -142,7 +202,11 @@ export const subjectsData = [
           {"name": "Locomotion", "duration": "5hr"},
           {"name": "Sensory Organs", "duration": "6hr"},
           {"name": "Thermoregulation", "duration": "4hr"},
-          {"name": "Immune System", "duration": "7hr"}
+          {"name": "Immune System", "duration": "7hr"},
+          {"name": "Osmoregulation", "duration": "5hr"},
+          {"name": "Neurophysiology", "duration": "8hr"},
+          {"name": "Hormonal Control", "duration": "7hr"},
+          {"name": "Comparative Physiology", "duration": "9hr"}
         ]
       },
       {
@@ -159,7 +223,11 @@ export const subjectsData = [
           {"name": "In Vitro Fertilization", "duration": "8hr"},
           {"name": "Gestation", "duration": "7hr"},
           {"name": "Parturition", "duration": "5hr"},
-          {"name": "Lactation", "duration": "4hr"}
+          {"name": "Lactation", "duration": "4hr"},
+          {"name": "Reproductive Endocrinology", "duration": "8hr"},
+          {"name": "Sexual Differentiation", "duration": "6hr"},
+          {"name": "Reproductive Cycles", "duration": "7hr"},
+          {"name": "Assisted Reproductive Technologies", "duration": "9hr"}
         ]
       },
       {
@@ -176,7 +244,11 @@ export const subjectsData = [
           {"name": "Epidemiology", "duration": "7hr"},
           {"name": "Immunology of Parasites", "duration": "5hr"},
           {"name": "Parasitic Adaptations", "duration": "4hr"},
-          {"name": "Drug Resistance", "duration": "6hr"}
+          {"name": "Drug Resistance", "duration": "6hr"},
+          {"name": "Diagnostic Parasitology", "duration": "7hr"},
+          {"name": "Parasite Evolution", "duration": "5hr"},
+          {"name": "Parasite Ecology", "duration": "6hr"},
+          {"name": "Control Strategies", "duration": "8hr"}
         ]
       },
       {
@@ -193,7 +265,43 @@ export const subjectsData = [
           {"name": "Extinction Events", "duration": "6hr"},
           {"name": "Adaptive Radiation", "duration": "7hr"},
           {"name": "Human Evolution", "duration": "9hr"},
-          {"name": "Molecular Evolution", "duration": "8hr"}
+          {"name": "Molecular Evolution", "duration": "8hr"},
+          {"name": "Behavioral Evolution", "duration": "7hr"},
+          {"name": "Evolution of Sex", "duration": "6hr"},
+          {"name": "Evolutionary Developmental Biology", "duration": "9hr"},
+          {"name": "Macroevolution", "duration": "8hr"}
+        ]
+      },
+      {
+        "chapterId": "Z6",
+        "chapterName": "Ethology",
+        "topics": [
+          {"name": "Animal Behavior", "duration": "8hr"},
+          {"name": "Instinctive Behavior", "duration": "7hr"},
+          {"name": "Learning", "duration": "9hr"},
+          {"name": "Social Behavior", "duration": "10hr"},
+          {"name": "Communication", "duration": "8hr"},
+          {"name": "Foraging Behavior", "duration": "7hr"},
+          {"name": "Reproductive Behavior", "duration": "9hr"},
+          {"name": "Migration", "duration": "8hr"},
+          {"name": "Biological Rhythms", "duration": "7hr"},
+          {"name": "Behavioral Ecology", "duration": "9hr"}
+        ]
+      },
+      {
+        "chapterId": "Z7",
+        "chapterName": "Wildlife Biology",
+        "topics": [
+          {"name": "Conservation Biology", "duration": "10hr"},
+          {"name": "Wildlife Management", "duration": "9hr"},
+          {"name": "Endangered Species", "duration": "8hr"},
+          {"name": "Habitat Conservation", "duration": "9hr"},
+          {"name": "Wildlife Diseases", "duration": "7hr"},
+          {"name": "Population Dynamics", "duration": "8hr"},
+          {"name": "Wildlife Forensics", "duration": "6hr"},
+          {"name": "Ecotourism", "duration": "5hr"},
+          {"name": "Wildlife Legislation", "duration": "6hr"},
+          {"name": "Human-Wildlife Conflict", "duration": "7hr"}
         ]
       }
     ]
@@ -216,7 +324,11 @@ export const subjectsData = [
           {"name": "Heisenberg Uncertainty", "duration": "5hr"},
           {"name": "Schrodinger Equation", "duration": "9hr"},
           {"name": "Photoelectric Effect", "duration": "7hr"},
-          {"name": "Ionization Energy", "duration": "5hr"}
+          {"name": "Ionization Energy", "duration": "5hr"},
+          {"name": "Atomic Mass", "duration": "4hr"},
+          {"name": "Isotopes", "duration": "5hr"},
+          {"name": "Quantum Mechanics", "duration": "10hr"},
+          {"name": "Periodic Relationships", "duration": "8hr"}
         ]
       },
       {
@@ -233,7 +345,11 @@ export const subjectsData = [
           {"name": "Lanthanides", "duration": "6hr"},
           {"name": "Actinides", "duration": "5hr"},
           {"name": "Periodic Law", "duration": "4hr"},
-          {"name": "Metalloids", "duration": "5hr"}
+          {"name": "Metalloids", "duration": "5hr"},
+          {"name": "Alkali Metals", "duration": "6hr"},
+          {"name": "Alkaline Earth Metals", "duration": "5hr"},
+          {"name": "Halogens", "duration": "6hr"},
+          {"name": "Noble Gases", "duration": "5hr"}
         ]
       },
       {
@@ -250,7 +366,11 @@ export const subjectsData = [
           {"name": "Molecular Orbital Theory", "duration": "10hr"},
           {"name": "Hydrogen Bonding", "duration": "5hr"},
           {"name": "Van der Waals Forces", "duration": "4hr"},
-          {"name": "Bond Energy", "duration": "6hr"}
+          {"name": "Bond Energy", "duration": "6hr"},
+          {"name": "Lewis Structures", "duration": "7hr"},
+          {"name": "Coordinate Bonds", "duration": "5hr"},
+          {"name": "Intermolecular Forces", "duration": "8hr"},
+          {"name": "Chemical Bond Theories", "duration": "9hr"}
         ]
       },
       {
@@ -267,7 +387,11 @@ export const subjectsData = [
           {"name": "Heat Capacity", "duration": "6hr"},
           {"name": "Calorimetry", "duration": "5hr"},
           {"name": "Spontaneity", "duration": "7hr"},
-          {"name": "Phase Changes", "duration": "6hr"}
+          {"name": "Phase Changes", "duration": "6hr"},
+          {"name": "Thermochemistry", "duration": "8hr"},
+          {"name": "Chemical Equilibrium", "duration": "9hr"},
+          {"name": "Reaction Kinetics", "duration": "10hr"},
+          {"name": "Statistical Thermodynamics", "duration": "11hr"}
         ]
       },
       {
@@ -284,7 +408,59 @@ export const subjectsData = [
           {"name": "Reaction Mechanisms", "duration": "12hr"},
           {"name": "Polymers", "duration": "8hr"},
           {"name": "Biomolecules", "duration": "10hr"},
-          {"name": "Green Chemistry", "duration": "7hr"}
+          {"name": "Green Chemistry", "duration": "7hr"},
+          {"name": "Stereochemistry", "duration": "9hr"},
+          {"name": "Organic Synthesis", "duration": "11hr"},
+          {"name": "Spectroscopy", "duration": "10hr"},
+          {"name": "Organometallic Chemistry", "duration": "8hr"}
+        ]
+      },
+      {
+        "chapterId": "C6",
+        "chapterName": "Inorganic Chemistry",
+        "topics": [
+          {"name": "Coordination Chemistry", "duration": "10hr"},
+          {"name": "Acid-Base Chemistry", "duration": "9hr"},
+          {"name": "Redox Reactions", "duration": "8hr"},
+          {"name": "Solid State Chemistry", "duration": "11hr"},
+          {"name": "Main Group Elements", "duration": "10hr"},
+          {"name": "Transition Metal Chemistry", "duration": "12hr"},
+          {"name": "Organometallic Compounds", "duration": "9hr"},
+          {"name": "Bioinorganic Chemistry", "duration": "8hr"},
+          {"name": "Nuclear Chemistry", "duration": "7hr"},
+          {"name": "Descriptive Inorganic Chemistry", "duration": "10hr"}
+        ]
+      },
+      {
+        "chapterId": "C7",
+        "chapterName": "Analytical Chemistry",
+        "topics": [
+          {"name": "Qualitative Analysis", "duration": "8hr"},
+          {"name": "Quantitative Analysis", "duration": "9hr"},
+          {"name": "Chromatography", "duration": "10hr"},
+          {"name": "Spectroscopy", "duration": "11hr"},
+          {"name": "Electroanalytical Methods", "duration": "9hr"},
+          {"name": "Thermal Analysis", "duration": "7hr"},
+          {"name": "Mass Spectrometry", "duration": "10hr"},
+          {"name": "Sample Preparation", "duration": "6hr"},
+          {"name": "Data Analysis", "duration": "8hr"},
+          {"name": "Quality Assurance", "duration": "7hr"}
+        ]
+      },
+      {
+        "chapterId": "C8",
+        "chapterName": "Physical Chemistry",
+        "topics": [
+          {"name": "Chemical Kinetics", "duration": "10hr"},
+          {"name": "Quantum Chemistry", "duration": "12hr"},
+          {"name": "Statistical Mechanics", "duration": "11hr"},
+          {"name": "Electrochemistry", "duration": "9hr"},
+          {"name": "Surface Chemistry", "duration": "8hr"},
+          {"name": "Colloidal Chemistry", "duration": "7hr"},
+          {"name": "Photochemistry", "duration": "8hr"},
+          {"name": "Computational Chemistry", "duration": "10hr"},
+          {"name": "Molecular Dynamics", "duration": "9hr"},
+          {"name": "Chemical Thermodynamics", "duration": "11hr"}
         ]
       }
     ]
@@ -307,7 +483,22 @@ export const subjectsData = [
           {"name": "Momentum", "duration": "9hr"},
           {"name": "Collisions", "duration": "8hr"},
           {"name": "Gravitation", "duration": "10hr"},
-          {"name": "Projectile Motion", "duration": "9hr"}
+          {"name": "Projectile Motion", "duration": "9hr"},
+          {"name": "Rotational Motion", "duration": "11hr"},
+          {"name": "Oscillations", "duration": "10hr"},
+          {"name": "Fluid Mechanics", "duration": "12hr"},
+          {"name": "Elasticity", "duration": "8hr"}, 
+          {"name": "Work and Energy", "duration": "10hr"},
+          {"name": "Power", "duration": "7hr"},
+          {"name": "Momentum", "duration": "9hr"},
+          {"name": "Collisions", "duration": "8hr"},
+          {"name": "Gravitation", "duration": "10hr"},
+          {"name": "Projectile Motion", "duration": "9hr"},
+          {"name": "Rotational Motion", "duration": "11hr"},
+          {"name": "Work and Energy", "duration": "10hr"},
+          {"name": "Power", "duration": "7hr"},
+          {"name": "Momentum", "duration": "9hr"},
+          {"name": "Collisions", "duration": "8hr"},
         ]
       },
       {
@@ -324,7 +515,22 @@ export const subjectsData = [
           {"name": "Thermal Expansion", "duration": "6hr"},
           {"name": "Phase Changes", "duration": "8hr"},
           {"name": "Conduction", "duration": "7hr"},
-          {"name": "Convection", "duration": "6hr"}
+          {"name": "Convection", "duration": "6hr"},
+          {"name": "Radiation", "duration": "7hr"},
+          {"name": "Kinetic Theory", "duration": "9hr"},
+          {"name": "Thermodynamic Potentials", "duration": "10hr"},
+          {"name": "Statistical Thermodynamics", "duration": "11hr"},
+            {"name": "Gravitation", "duration": "10hr"},
+          {"name": "Projectile Motion", "duration": "9hr"},
+          {"name": "Rotational Motion", "duration": "11hr"},
+          {"name": "Oscillations", "duration": "10hr"},
+          {"name": "Fluid Mechanics", "duration": "12hr"},
+          {"name": "Elasticity", "duration": "8hr"}, 
+          {"name": "Work and Energy", "duration": "10hr"},
+          {"name": "Power", "duration": "7hr"},
+          {"name": "Momentum", "duration": "9hr"},
+          {"name": "Collisions", "duration": "8hr"},
+          {"name": "Gravitation", "duration": "10hr"},
         ]
       },
       {
@@ -341,7 +547,22 @@ export const subjectsData = [
           {"name": "Magnetic Fields", "duration": "10hr"},
           {"name": "Electromagnetic Induction", "duration": "11hr"},
           {"name": "AC Circuits", "duration": "12hr"},
-          {"name": "DC Circuits", "duration": "10hr"}
+          {"name": "DC Circuits", "duration": "10hr"},
+          {"name": "Maxwell's Equations", "duration": "13hr"},
+          {"name": "Electromagnetic Waves", "duration": "12hr"},
+          {"name": "Semiconductors", "duration": "11hr"},
+          {"name": "Superconductivity", "duration": "10hr"},
+          {"name": "Holography", "duration": "9hr"},
+          {"name": "Geometrical Optics", "duration": "10hr"},
+          {"name": "Wave Optics", "duration": "11hr"},
+          {"name": "Quantum Optics", "duration": "12hr"},
+          {"name": "Nonlinear Optics", "duration": "10hr"},
+          {"name": "Capacitance", "duration": "10hr"},
+          {"name": "Current", "duration": "8hr"},
+          {"name": "Resistance", "duration": "9hr"},
+          {"name": "Ohm's Law", "duration": "7hr"},
+          {"name": "Magnetic Fields", "duration": "10hr"},
+          
         ]
       },
       {
@@ -358,7 +579,21 @@ export const subjectsData = [
           {"name": "Polarization", "duration": "7hr"},
           {"name": "Optical Instruments", "duration": "10hr"},
           {"name": "Fiber Optics", "duration": "8hr"},
-          {"name": "Holography", "duration": "9hr"}
+          {"name": "Holography", "duration": "9hr"},
+          {"name": "Geometrical Optics", "duration": "10hr"},
+          {"name": "Wave Optics", "duration": "11hr"},
+          {"name": "Quantum Optics", "duration": "12hr"},
+          {"name": "Nonlinear Optics", "duration": "10hr"},
+            {"name": "Capacitance", "duration": "10hr"},
+          {"name": "Current", "duration": "8hr"},
+          {"name": "Resistance", "duration": "9hr"},
+          {"name": "Ohm's Law", "duration": "7hr"},
+          {"name": "Magnetic Fields", "duration": "10hr"},
+          {"name": "Electromagnetic Induction", "duration": "11hr"},
+          {"name": "AC Circuits", "duration": "12hr"},
+          {"name": "DC Circuits", "duration": "10hr"},
+          {"name": "Maxwell's Equations", "duration": "13hr"},
+          {"name": "Electromagnetic Waves", "duration": "12hr"},
         ]
       },
       {
@@ -375,7 +610,59 @@ export const subjectsData = [
           {"name": "Quantum Mechanics", "duration": "14hr"},
           {"name": "Semiconductors", "duration": "11hr"},
           {"name": "Superconductors", "duration": "10hr"},
-          {"name": "Lasers", "duration": "9hr"}
+          {"name": "Lasers", "duration": "9hr"},
+          {"name": "Nanotechnology", "duration": "10hr"},
+          {"name": "Astrophysics", "duration": "12hr"},
+          {"name": "Cosmology", "duration": "13hr"},
+          {"name": "String Theory", "duration": "14hr"}
+        ]
+      },
+      {
+        "chapterId": "P6",
+        "chapterName": "Quantum Mechanics",
+        "topics": [
+          {"name": "Wave Functions", "duration": "11hr"},
+          {"name": "Schrodinger Equation", "duration": "12hr"},
+          {"name": "Quantum States", "duration": "10hr"},
+          {"name": "Quantum Tunneling", "duration": "9hr"},
+          {"name": "Quantum Entanglement", "duration": "10hr"},
+          {"name": "Quantum Computing", "duration": "12hr"},
+          {"name": "Quantum Field Theory", "duration": "13hr"},
+          {"name": "Particle-Wave Duality", "duration": "11hr"},
+          {"name": "Uncertainty Principle", "duration": "10hr"},
+          {"name": "Quantum Applications", "duration": "11hr"}
+        ]
+      },
+      {
+        "chapterId": "P7",
+        "chapterName": "Nuclear Physics",
+        "topics": [
+          {"name": "Nuclear Structure", "duration": "10hr"},
+          {"name": "Radioactive Decay", "duration": "11hr"},
+          {"name": "Nuclear Reactions", "duration": "12hr"},
+          {"name": "Fission and Fusion", "duration": "13hr"},
+          {"name": "Particle Accelerators", "duration": "9hr"},
+          {"name": "Nuclear Models", "duration": "10hr"},
+          {"name": "Radiation Detection", "duration": "8hr"},
+          {"name": "Applications of Nuclear Physics", "duration": "11hr"},
+          {"name": "Nuclear Medicine", "duration": "9hr"},
+          {"name": "Nuclear Energy", "duration": "10hr"}
+        ]
+      },
+      {
+        "chapterId": "P8",
+        "chapterName": "Astrophysics",
+        "topics": [
+          {"name": "Stellar Evolution", "duration": "12hr"},
+          {"name": "Cosmology", "duration": "13hr"},
+          {"name": "Black Holes", "duration": "11hr"},
+          {"name": "Dark Matter", "duration": "10hr"},
+          {"name": "Dark Energy", "duration": "9hr"},
+          {"name": "Galaxy Formation", "duration": "12hr"},
+          {"name": "Planetary Science", "duration": "11hr"},
+          {"name": "Telescopes and Obs", "duration": "10hr"},
+          {"name": "Gravitational Waves", "duration": "11hr"},
+          {"name": "Exoplanets", "duration": "10hr"}
         ]
       }
     ]
@@ -398,7 +685,11 @@ export const subjectsData = [
           {"name": "Determinants", "duration": "11hr"},
           {"name": "Complex Numbers", "duration": "10hr"},
           {"name": "Logarithms", "duration": "8hr"},
-          {"name": "Exponents", "duration": "7hr"}
+          {"name": "Exponents", "duration": "7hr"},
+          {"name": "Number Theory", "duration": "11hr"},
+          {"name": "Abstract Algebra", "duration": "13hr"},
+          {"name": "Linear Algebra", "duration": "14hr"},
+          {"name": "Boolean Algebra", "duration": "9hr"}
         ]
       },
       {

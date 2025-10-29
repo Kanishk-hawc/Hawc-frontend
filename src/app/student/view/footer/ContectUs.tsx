@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useEffect } from "react";
 import { FaMapMarkerAlt, FaPhoneAlt, FaEnvelope } from "react-icons/fa";
 
 interface ContactPageProps {
@@ -6,15 +6,18 @@ interface ContactPageProps {
 }
 
 const ContactPage: React.FC<ContactPageProps> = ({ isDarkMode = false }) => {
-  const bgColor = isDarkMode ? "bg-gray-900" : "bg-gray-50";
+  const bgColor = isDarkMode ? "bg-transparent" : "bg-gray-50";
   const textColor = isDarkMode ? "text-gray-100" : "text-gray-800";
   const textSecondaryColor = isDarkMode ? "text-gray-300" : "text-gray-500";
   const cardBgColor = isDarkMode ? "bg-gray-800" : "bg-white";
   const cardTextColor = isDarkMode ? "text-gray-200" : "text-gray-600";
   const iconColor = isDarkMode ? "text-indigo-400" : "text-indigo-600";
+  useEffect(() => {
+    window.scrollTo(0, 0);
+  }, []);
 
   return (
-    <div className={`min-h-screen ${bgColor} p-4 flex flex-col items-center`}>
+    <div className={`min-h-screen ${bgColor} p-4 flex flex-col items-center mb-20 md:mb-0`}>
       {/* Title */}
       <h1 className={`font-bold ${textColor} mt-8 mb-2`}>Contact Us</h1>
       <p className={`${textSecondaryColor} mb-8 max-w-xl text-center`}>

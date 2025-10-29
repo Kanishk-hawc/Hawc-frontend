@@ -43,6 +43,9 @@ const CourseClass: React.FC<CourseClassProps> = ({ isDarkMode }) => {
       window.removeEventListener('resize', checkIfMobile);
     };
   }, []);
+  useEffect(() => {
+      window.scrollTo(0, 0);
+    }, []);
 
   useEffect(() => {
     const timer = setTimeout(() => setShowImage(false), 3000);
@@ -61,6 +64,7 @@ const CourseClass: React.FC<CourseClassProps> = ({ isDarkMode }) => {
   const navigateToVideoPlayer = () => {
     history.push("/play", { ...state });
   };
+  
 
   const shareOnSocialMedia = (platform: string) => {
     const shareText = `Check out this course: ${state?.topicName || 'Amazing course'}`;

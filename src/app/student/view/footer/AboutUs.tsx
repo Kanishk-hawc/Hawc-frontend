@@ -1,18 +1,20 @@
-import React from "react";
+import React, { useEffect } from "react";
 
 interface AboutUsProps {
   isDarkMode: boolean;
 }
 
 const AboutUs: React.FC<AboutUsProps> = ({ isDarkMode }) => {
-  // Helper function to conditionally apply dark mode classes
   const darkModeClass = (lightClass: string, darkClass: string) => 
     isDarkMode ? darkClass : lightClass;
+useEffect(() => {
+    window.scrollTo(0, 0);
+  }, []);
 
   return (
     <div
-      className={`min-h-screen flex flex-col px-4 py-8 transition-colors duration-300 ${
-        isDarkMode ? "bg-[#091E37] text-gray-200" : "bg-white text-gray-900"
+      className={`min-h-screen flex flex-col px-4 py-8 transition-colors duration-300 mb-20 md:mb-0 ${
+        isDarkMode ? "bg-transparent text-gray-200" : "bg-white text-gray-900"
       }`}
     >      
       <div className="max-w-6xl mx-auto w-full">

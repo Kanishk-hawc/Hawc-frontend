@@ -5,26 +5,26 @@ interface ScheduleItem {
   day: string;
   time: string;
   topic: string;
-  room: string;
-  type: "lecture" | "problem session" | "office hours";
+  Batch: string;
+  type: "lecture" | "Jr_lecture" | "Doubt";
 }
 
 const Schedule: React.FC = () => {
   const [selectedDay, setSelectedDay] = useState<string>("All");
   
   const schedule: ScheduleItem[] = [
-    { id: 1, day: "Monday", time: "8:00 AM - 9:30 AM", topic: "Calculus I: Limits and Continuity", room: "M-201", type: "lecture" },
-    { id: 2, day: "Monday", time: "10:00 AM - 11:30 AM", topic: "Linear Algebra: Vector Spaces", room: "M-105", type: "lecture" },
-    { id: 3, day: "Monday", time: "2:00 PM - 3:30 PM", topic: "Calculus Problem Session", room: "M-205", type: "problem session" },
-    { id: 4, day: "Tuesday", time: "9:00 AM - 10:30 AM", topic: "Differential Equations", room: "M-301", type: "lecture" },
-    { id: 5, day: "Tuesday", time: "1:00 PM - 2:00 PM", topic: "Office Hours", room: "M-408", type: "office hours" },
-    { id: 6, day: "Wednesday", time: "8:00 AM - 9:30 AM", topic: "Calculus I: Derivatives", room: "M-201", type: "lecture" },
-    { id: 7, day: "Wednesday", time: "10:00 AM - 11:30 AM", topic: "Linear Algebra: Matrix Operations", room: "M-105", type: "lecture" },
-    { id: 8, day: "Wednesday", time: "2:00 PM - 3:30 PM", topic: "Differential Equations Problem Session", room: "M-305", type: "problem session" },
-    { id: 9, day: "Thursday", time: "9:00 AM - 10:30 AM", topic: "Advanced Calculus", room: "M-301", type: "lecture" },
-    { id: 10, day: "Thursday", time: "1:00 PM - 2:00 PM", topic: "Office Hours", room: "M-408", type: "office hours" },
-    { id: 11, day: "Friday", time: "8:00 AM - 9:30 AM", topic: "Calculus I: Applications of Derivatives", room: "M-201", type: "lecture" },
-    { id: 12, day: "Friday", time: "10:00 AM - 11:30 AM", topic: "Linear Algebra: Eigenvalues", room: "M-105", type: "lecture" },
+    { id: 1, day: "Monday", time: "8:00 AM - 9:30 AM", topic: "Calculus I: Limits and Continuity", Batch: "B-21", type: "lecture" },
+    { id: 2, day: "Monday", time: "10:00 AM - 11:30 AM", topic: "Linear Algebra: Vector Spaces", Batch: "B-25", type: "lecture" },
+    { id: 3, day: "Monday", time: "2:00 PM - 3:30 PM", topic: "Calculus Problem Session", Batch: "B-27", type: "Jr_lecture" },
+    { id: 4, day: "Tuesday", time: "9:00 AM - 10:30 AM", topic: "Differential Equations", Batch: "B-31", type: "lecture" },
+    { id: 5, day: "Tuesday", time: "1:00 PM - 2:00 PM", topic: "Doubt", Batch: "B-48", type: "Doubt" },
+    { id: 6, day: "Wednesday", time: "8:00 AM - 9:30 AM", topic: "Calculus I: Derivatives", Batch: "B-21", type: "lecture" },
+    { id: 7, day: "Wednesday", time: "10:00 AM - 11:30 AM", topic: "Linear Algebra: Matrix Operations", Batch: "B-15", type: "lecture" },
+    { id: 8, day: "Wednesday", time: "2:00 PM - 3:30 PM", topic: "Differential Equations Problem Session", Batch: "B-35", type: "Jr_lecture" },
+    { id: 9, day: "Thursday", time: "9:00 AM - 10:30 AM", topic: "Advanced Calculus", Batch: "B-31", type: "lecture" },
+    { id: 10, day: "Thursday", time: "1:00 PM - 2:00 PM", topic: "Doubt", Batch: "B-48", type: "Doubt" },
+    { id: 11, day: "Friday", time: "8:00 AM - 9:30 AM", topic: "Calculus I: Applications of Derivatives", Batch: "B-21", type: "lecture" },
+    { id: 12, day: "Friday", time: "10:00 AM - 11:30 AM", topic: "Linear Algebra: Eigenvalues", Batch: "B-10", type: "lecture" },
   ];
 
   const days = ["All", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday"];
@@ -37,7 +37,7 @@ const Schedule: React.FC = () => {
     switch (type) {
       case "lecture": return "bg-blue-100 text-blue-800 border border-blue-300";
       case "problem session": return "bg-purple-100 text-purple-800 border border-purple-300";
-      case "office hours": return "bg-green-100 text-green-800 border border-green-300";
+      case "Doubt": return "bg-green-100 text-green-800 border border-green-300";
       default: return "bg-gray-100 text-gray-800";
     }
   };
@@ -45,10 +45,9 @@ const Schedule: React.FC = () => {
   return (
     <div className="p-6 bg-gradient-to-br from-gray-50 to-blue-50 min-h-screen">
       <div className="max-w-6xl mx-auto">
-        <h1 className="text-3xl font-bold text-gray-800 mb-2">Mathematics Teaching Schedule</h1>
-        <p className="text-gray-600 mb-6">Professor Anderson's Weekly Schedule</p>
-        
-        {/* Day Filter */}
+        <h1 className="text-3xl font-bold text-gray-800 mb-2">Your class Schedule</h1>
+        <p className="text-gray-600 mb-6">Professor Weekly Schedule</p>
+
         <div className="flex flex-wrap gap-2 mb-8">
           {days.map(day => (
             <button
@@ -65,7 +64,6 @@ const Schedule: React.FC = () => {
           ))}
         </div>
         
-        {/* Desktop Table */}
         <div className="hidden md:block bg-white rounded-xl shadow-md overflow-hidden border border-gray-200">
           <div className="overflow-x-auto">
             <table className="min-w-full divide-y divide-gray-200">
@@ -74,7 +72,7 @@ const Schedule: React.FC = () => {
                   <th className="px-6 py-4 text-left text-xs font-medium text-gray-700 uppercase tracking-wider">Day</th>
                   <th className="px-6 py-4 text-left text-xs font-medium text-gray-700 uppercase tracking-wider">Time</th>
                   <th className="px-6 py-4 text-left text-xs font-medium text-gray-700 uppercase tracking-wider">Topic</th>
-                  <th className="px-6 py-4 text-left text-xs font-medium text-gray-700 uppercase tracking-wider">Room</th>
+                  <th className="px-6 py-4 text-left text-xs font-medium text-gray-700 uppercase tracking-wider">Batch</th>
                   <th className="px-6 py-4 text-left text-xs font-medium text-gray-700 uppercase tracking-wider">Type</th>
                 </tr>
               </thead>
@@ -84,7 +82,7 @@ const Schedule: React.FC = () => {
                     <td className="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900">{item.day}</td>
                     <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-700 font-mono">{item.time}</td>
                     <td className="px-6 py-4 text-sm text-gray-700">{item.topic}</td>
-                    <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-700 font-medium">{item.room}</td>
+                    <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-700 font-medium">{item.Batch}</td>
                     <td className="px-6 py-4 whitespace-nowrap">
                       <span className={`px-3 py-1.5 text-xs font-medium rounded-full ${getTypeColor(item.type)}`}>
                         {item.type}
@@ -97,7 +95,6 @@ const Schedule: React.FC = () => {
           </div>
         </div>
 
-        {/* Mobile Cards */}
         <div className="md:hidden space-y-4">
           {filteredSchedule.map(item => (
             <div key={item.id} className="bg-white p-5 rounded-xl shadow-md border border-gray-200">
@@ -124,7 +121,7 @@ const Schedule: React.FC = () => {
                   <svg className="w-4 h-4 text-gray-500 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"></path>
                   </svg>
-                  <p className="text-sm text-gray-600">{item.room}</p>
+                  <p className="text-sm text-gray-600">{item.Batch}</p>
                 </div>
               </div>
             </div>

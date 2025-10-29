@@ -18,7 +18,7 @@ export default function WeeklyTestCalendar(){
     { subject:'Biology/Math', chapters:['Cell Structure / Quadratic Equations']},
   ]
   return (
-    <div className="p-6 relative bottom-20 md:bottom-0">
+    <div className="p-6  mb-20 md:mb-0">
       <div className="grid md:grid-cols-[2fr_1fr] gap-6">
         <div className="bg-[color:var(--surface)] rounded-lg border border-[color:var(--border)] p-4">
           <div className="flex items-center justify-between mb-3">

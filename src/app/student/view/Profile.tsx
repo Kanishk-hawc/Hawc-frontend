@@ -1,7 +1,6 @@
 import React, { useEffect, useState } from "react";
 import { useHistory } from "react-router-dom";
 import { useAuth } from "../../auth/AuthContext"; 
-
 type User = {
   name: string;
   email: string;
@@ -17,61 +16,61 @@ type Preferences = {
 type ProfilePageProps = {
   isDarkMode: boolean;
 };
-const BillingPage: React.FC = () => {
+const BillingPage: React.FC<{ isDarkMode: boolean }> = ({ isDarkMode }) => {
   return (
-    <div className="w-full max-w-4xl mx-auto p-6">
-      <div className="mb-8">
-        <h3 className="text-lg font-semibold mb-4">Current Subscription</h3>
-        <div className="border rounded-lg p-6 flex flex-col sm:flex-row justify-between items-start sm:items-center">
-          <div>
-            <p className="font-medium">
+    <div className="w-full max-w-4xl mx-auto p-4 sm:p-6">
+      <div className="mb-6 sm:mb-8">
+        <h3 className={`text-lg font-semibold mb-3 sm:mb-4 ${isDarkMode ? "text-gray-100" : ""}`}>Current Subscription</h3>
+        <div className={`border rounded-lg p-4 sm:p-6 flex flex-col justify-between items-start ${isDarkMode ? "border-gray-600" : ""}`}>
+          <div className="w-full">
+            <p className={`font-medium ${isDarkMode ? "text-gray-100" : ""}`}>
               Premium Model -{" "}
-              <span className="text-gray-700 font-semibold">₹ 89999/ Yearly</span>
+              <span className={`font-semibold ${isDarkMode ? "text-gray-300" : "text-gray-700"}`}>₹ 89999/ Yearly</span>
             </p>
-            <p className="text-sm text-gray-500 mt-2">
+            <p className={`text-sm mt-2 ${isDarkMode ? "text-gray-400" : "text-gray-500"}`}>
               Unlimited access with priority support, 99.95% uptime, powerful
               features and more...
             </p>
           </div>
-          <button className="mt-4 sm:mt-0 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700">
+          <button className="mt-4 w-full sm:w-auto px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700">
             Change Plan
           </button>
         </div>
         <div className="flex items-center mt-3">
-          <label className="mr-2 text-sm text-gray-600">Auto Renewal</label>
+          <label className={`mr-2 text-sm ${isDarkMode ? "text-gray-400" : "text-gray-600"}`}>Auto Renewal</label>
           <input type="checkbox" className="toggle toggle-primary" />
         </div>
       </div>
-      <div className="mb-8">
-        <h3 className="text-lg font-semibold mb-4">Billing Cycle</h3>
-        <p className="text-sm text-gray-500 mb-3">
-          Your subscription renews on <strong>Jan 28, 2020</strong>{" "}
-          <span className="text-gray-400">(2 months 17 days remaining)</span>.
+      <div className="mb-6 sm:mb-8">
+        <h3 className={`text-lg font-semibold mb-3 sm:mb-4 ${isDarkMode ? "text-gray-100" : ""}`}>Billing Cycle</h3>
+        <p className={`text-sm mb-3 ${isDarkMode ? "text-gray-400" : "text-gray-500"}`}>
+          Your subscription renews on <strong className={isDarkMode ? "text-gray-200" : ""}>Jan 28, 2020</strong>{" "}
+          <span className={isDarkMode ? "text-gray-500" : "text-gray-400"}>(2 months 17 days remaining)</span>.
         </p>
-        <div className="border rounded-lg p-6 flex flex-col sm:flex-row justify-between items-start sm:items-center">
-          <div>
-            <p className="font-medium">Yearly Subscription</p>
-            <p className="text-sm text-gray-500 mt-1">
-              Next payment: <strong>89999 INR</strong> on Jan 28, 2026
+        <div className={`border rounded-lg p-4 sm:p-6 flex flex-col justify-between items-start ${isDarkMode ? "border-gray-600" : ""}`}>
+          <div className="w-full">
+            <p className={`font-medium ${isDarkMode ? "text-gray-100" : ""}`}>Yearly Subscription</p>
+            <p className={`text-sm mt-1 ${isDarkMode ? "text-gray-400" : "text-gray-500"}`}>
+              Next payment: <strong className={isDarkMode ? "text-gray-200" : ""}>89999 INR</strong> on Jan 28, 2026
               <br />
               Last payment made: Jan 28, 2025
             </p>
           </div>
-          <button className="mt-4 sm:mt-0 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700">
+          <button className="mt-4 w-full sm:w-auto px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700">
             Switch Billing Cycle
           </button>
         </div>
       </div>
 
       <div>
-        <h3 className="text-lg font-semibold mb-4">Manage Licenses</h3>
-        <div className="border rounded-lg p-6 flex flex-col sm:flex-row justify-between items-start sm:items-center">
-          <p className="text-sm text-gray-600">
-            <strong>20 Licenses</strong>
+        <h3 className={`text-lg font-semibold mb-3 sm:mb-4 ${isDarkMode ? "text-gray-100" : ""}`}>Manage Licenses</h3>
+        <div className={`border rounded-lg p-4 sm:p-6 flex flex-col justify-between items-start ${isDarkMode ? "border-gray-600" : ""}`}>
+          <p className={`text-sm ${isDarkMode ? "text-gray-400" : "text-gray-600"}`}>
+            <strong className={isDarkMode ? "text-gray-200" : ""}>20 Licenses</strong>
             <br />
             Licensed members have full access to all NioAccount Features.
           </p>
-          <button className="mt-4 sm:mt-0 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700">
+          <button className="mt-4 w-full sm:w-auto px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700">
             Manage License
           </button>
         </div>
@@ -79,7 +78,8 @@ const BillingPage: React.FC = () => {
     </div>
   );
 };
-const SettingsPage: React.FC = () => {
+
+const SettingsPage: React.FC<{ isDarkMode: boolean }> = ({ isDarkMode }) => {
   const [logsEnabled, setLogsEnabled] = useState(true);
   const [twoFA, setTwoFA] = useState(true);
 
@@ -102,58 +102,48 @@ const SettingsPage: React.FC = () => {
   ];
 
   return (
-    <div className="w-full max-w-5xl mx-auto p-6">
-      {/* Security Settings */}
-      <h3 className="text-lg font-semibold mb-4">Security Settings</h3>
-      <p className="text-sm text-gray-500 mb-6">
+    <div className="w-full max-w-5xl mx-auto p-4 sm:p-6">
+      <h3 className={`text-lg font-semibold mb-3 sm:mb-4 ${isDarkMode ? "text-gray-100" : ""}`}>Security Settings</h3>
+      <p className={`text-sm mb-4 sm:mb-6 ${isDarkMode ? "text-gray-400" : "text-gray-500"}`}>
         These settings are helps you keep your account secure.
       </p>
-
-      {/* Save Activity Logs */}
-      <div className="border rounded-lg p-6 mb-4 flex justify-between items-center">
-        <div>
-          <p className="font-medium">Save my Activity Logs</p>
-          <p className="text-sm text-gray-500">
+      <div className={`border rounded-lg p-4 sm:p-6 mb-4 flex flex-col sm:flex-row justify-between items-start ${isDarkMode ? "border-gray-600" : ""}`}>
+        <div className="mb-3 sm:mb-0 sm:mr-4 flex-1">
+          <p className={`font-medium ${isDarkMode ? "text-gray-100" : ""}`}>Save my Activity Logs</p>
+          <p className={`text-sm mt-1 ${isDarkMode ? "text-gray-400" : "text-gray-500"}`}>
             You can save all your activity logs including unusual activity
             detected.
           </p>
         </div>
-        <label className="relative inline-flex items-center cursor-pointer">
+        <label className="relative inline-flex items-center cursor-pointer self-start sm:self-center">
           <input
             type="checkbox"
             checked={logsEnabled}
             onChange={() => setLogsEnabled(!logsEnabled)}
             className="sr-only"
           />
-          <div className="w-11 h-6 bg-gray-300 rounded-full peer-checked:bg-blue-600 transition"></div>
-          <div
-            className={`absolute left-1 top-1 w-4 h-4 rounded-full bg-white shadow-md transform transition ${
-              logsEnabled ? "translate-x-5" : ""
-            }`}
-          ></div>
+          <div className={`w-11 h-6 rounded-full transition ${logsEnabled ? 'bg-blue-600' : 'bg-gray-300'}`}>
+            <div className={`absolute top-0.5 left-0.5 bg-white border rounded-full h-5 w-5 transition-transform ${logsEnabled ? 'transform translate-x-5' : ''}`}></div>
+          </div>
         </label>
       </div>
-
-      {/* Change Password */}
-      <div className="border rounded-lg p-6 mb-4 flex justify-between items-center">
-        <div>
-          <p className="font-medium">Change Password</p>
-          <p className="text-sm text-gray-500">
+      <div className={`border rounded-lg p-4 sm:p-6 mb-4 flex flex-col sm:flex-row justify-between items-start ${isDarkMode ? "border-gray-600" : ""}`}>
+        <div className="mb-3 sm:mb-0 sm:mr-4 flex-1">
+          <p className={`font-medium ${isDarkMode ? "text-gray-100" : ""}`}>Change Password</p>
+          <p className={`text-sm mt-1 ${isDarkMode ? "text-gray-400" : "text-gray-500"}`}>
             Set a unique password to protect your account.
           </p>
-          <p className="text-xs text-gray-400 mt-1">
+          <p className={`text-xs mt-1 ${isDarkMode ? "text-gray-500" : "text-gray-400"}`}>
             Last changed: <span className="italic">Oct 2, 2019</span>
           </p>
         </div>
-        <button className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700">
+        <button className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 w-full sm:w-auto mt-2 sm:mt-0">
           Change Password
         </button>
       </div>
-
-      {/* 2FA Authentication */}
-      <div className="border rounded-lg p-6 mb-8 flex justify-between items-center">
-        <div>
-          <p className="font-medium">
+      <div className={`border rounded-lg p-4 sm:p-6 mb-6 sm:mb-8 flex flex-col sm:flex-row justify-between items-start ${isDarkMode ? "border-gray-600" : ""}`}>
+        <div className="mb-3 sm:mb-0 sm:mr-4 flex-1">
+          <p className={`font-medium ${isDarkMode ? "text-gray-100" : ""}`}>
             2FA Authentication{" "}
             {twoFA && (
               <span className="ml-2 text-xs bg-green-100 text-green-700 px-2 py-0.5 rounded">
@@ -161,7 +151,7 @@ const SettingsPage: React.FC = () => {
               </span>
             )}
           </p>
-          <p className="text-sm text-gray-500">
+          <p className={`text-sm mt-1 ${isDarkMode ? "text-gray-400" : "text-gray-500"}`}>
             Secure your account with 2FA security. When it is activated you will
             need to enter not only your password, but also a special code using
             app. You can receive this code by in mobile app.
@@ -169,7 +159,7 @@ const SettingsPage: React.FC = () => {
         </div>
         <button
           onClick={() => setTwoFA(!twoFA)}
-          className={`px-4 py-2 rounded-lg ${
+          className={`px-4 py-2 rounded-lg w-full sm:w-auto mt-2 sm:mt-0 ${
             twoFA
               ? "bg-gray-200 text-gray-700 hover:bg-gray-300"
               : "bg-blue-600 text-white hover:bg-blue-700"
@@ -178,36 +168,36 @@ const SettingsPage: React.FC = () => {
           {twoFA ? "Disable" : "Enable"}
         </button>
       </div>
-
-      {/* Recent Activity */}
-      <h3 className="text-lg font-semibold mb-4">Recent Activity</h3>
-      <p className="text-sm text-gray-500 mb-4">
+      <h3 className={`text-lg font-semibold mb-3 sm:mb-4 ${isDarkMode ? "text-gray-100" : ""}`}>Recent Activity</h3>
+      <p className={`text-sm mb-4 ${isDarkMode ? "text-gray-400" : "text-gray-500"}`}>
         This information about the last login activity on your account.
       </p>
-      <div className="overflow-x-auto border rounded-lg">
-        <table className="w-full text-sm text-left text-gray-600">
-          <thead className="bg-gray-100 text-gray-700">
+      
+      <div className={`overflow-x-auto border rounded-lg ${isDarkMode ? "border-gray-600" : ""}`}>
+        <table className="w-full text-sm text-left">
+          <thead className={`${isDarkMode ? "bg-gray-700 text-gray-300" : "bg-gray-100 text-gray-700"}`}>
             <tr>
-              <th className="px-6 py-3">Browser</th>
-              <th className="px-6 py-3">IP</th>
-              <th className="px-6 py-3">Time</th>
-              <th className="px-6 py-3"></th>
+              <th className="px-4 py-3 sm:px-6 sm:py-3">Browser</th>
+              <th className="px-4 py-3 sm:px-6 sm:py-3 hidden xs:table-cell">IP</th>
+              <th className="px-4 py-3 sm:px-6 sm:py-3">Time</th>
+              <th className="px-4 py-3 sm:px-6 sm:py-3"></th>
             </tr>
           </thead>
           <tbody>
             {recentActivities.map((log, index) => (
-              <tr key={index} className="border-b">
-                <td className="px-6 py-3">{log.browser}</td>
-                <td className="px-6 py-3">{log.ip}</td>
-                <td className="px-6 py-3">{log.time}</td>
-                <td className="px-6 py-3 text-red-500 cursor-pointer">✕</td>
+              <tr key={index} className={`border-b ${isDarkMode ? "border-gray-700" : ""}`}>
+                <td className={`px-4 py-3 sm:px-6 sm:py-3 font-medium ${isDarkMode ? "text-gray-100" : ""}`}>{log.browser}</td>
+                <td className={`px-4 py-3 sm:px-6 sm:py-3 hidden xs:table-cell ${isDarkMode ? "text-gray-400" : ""}`}>{log.ip}</td>
+                <td className={`px-4 py-3 sm:px-6 sm:py-3 ${isDarkMode ? "text-gray-400" : ""}`}>{log.time}</td>
+                <td className="px-4 py-3 sm:px-6 sm:py-3 text-red-500 cursor-pointer">✕</td>
               </tr>
             ))}
           </tbody>
         </table>
       </div>
+      
       <div className="mt-2 text-right">
-        <button className="text-blue-600 text-sm hover:underline">
+        <button className={`text-sm hover:underline ${isDarkMode ? "text-blue-400" : "text-blue-600"}`}>
           See full log
         </button>
       </div>
@@ -215,8 +205,8 @@ const SettingsPage: React.FC = () => {
   );
 };
 
-// NotificationsPage component
-const NotificationsPage: React.FC = () => {
+
+const NotificationsPage: React.FC<{ isDarkMode: boolean }> = ({ isDarkMode }) => {
   const [alerts, setAlerts] = useState({
     unusualActivity: true,
     newBrowser: false,
@@ -229,22 +219,21 @@ const NotificationsPage: React.FC = () => {
   });
 
   return (
-    <div className="w-full max-w-4xl mx-auto p-6">
-      {/* Notification Settings */}
-      <h3 className="text-lg font-semibold mb-4">Notification Settings</h3>
-      <p className="text-sm text-gray-500 mb-6">
+    <div className={`w-full max-w-4xl mx-auto p-4 sm:p-6 ${isDarkMode ? "text-gray-100" : ""}`}>
+    
+      <h3 className="text-lg font-semibold mb-3 sm:mb-4">Notification Settings</h3>
+      <p className={`text-sm mb-4 sm:mb-6 ${isDarkMode ? "text-gray-400" : "text-gray-500"}`}>
         You will get only notification what have enabled.
       </p>
 
-      {/* Security Alerts */}
       <div className="mb-6">
-        <h4 className="font-medium mb-2">Security Alerts</h4>
-        <p className="text-sm text-gray-500 mb-4">
+        <h4 className={`font-medium mb-2 ${isDarkMode ? "text-gray-300" : ""}`}>Security Alerts</h4>
+        <p className={`text-sm mb-4 ${isDarkMode ? "text-gray-400" : "text-gray-500"}`}>
           You will get only those email notification what you want.
         </p>
         <div className="space-y-4">
           <label className="flex items-center justify-between cursor-pointer">
-            <span className="text-sm text-gray-700">
+            <span className={`text-sm mr-3 ${isDarkMode ? "text-gray-300" : "text-gray-700"}`}>
               Email me whenever encounter unusual activity
             </span>
             <input
@@ -272,7 +261,7 @@ const NotificationsPage: React.FC = () => {
           </label>
 
           <label className="flex items-center justify-between cursor-pointer">
-            <span className="text-sm text-gray-700">
+            <span className={`text-sm mr-3 ${isDarkMode ? "text-gray-300" : "text-gray-700"}`}>
               Email me if new browser is used to sign in
             </span>
             <input
@@ -301,15 +290,14 @@ const NotificationsPage: React.FC = () => {
         </div>
       </div>
 
-      {/* News Section */}
       <div>
-        <h4 className="font-medium mb-2">News</h4>
-        <p className="text-sm text-gray-500 mb-4">
+        <h4 className={`font-medium mb-2 ${isDarkMode ? "text-gray-300" : ""}`}>News</h4>
+        <p className={`text-sm mb-4 ${isDarkMode ? "text-gray-400" : "text-gray-500"}`}>
           You will get only those email notification what you want.
         </p>
         <div className="space-y-4">
           <label className="flex items-center justify-between cursor-pointer">
-            <span className="text-sm text-gray-700">
+            <span className={`text-sm mr-3 ${isDarkMode ? "text-gray-300" : "text-gray-700"}`}>
               Notify me by email about sales and latest news
             </span>
             <input
@@ -334,7 +322,7 @@ const NotificationsPage: React.FC = () => {
           </label>
 
           <label className="flex items-center justify-between cursor-pointer">
-            <span className="text-sm text-gray-700">
+            <span className={`text-sm mr-3 ${isDarkMode ? "text-gray-300" : "text-gray-700"}`}>
               Email me about new features and updates
             </span>
             <input
@@ -359,7 +347,7 @@ const NotificationsPage: React.FC = () => {
           </label>
 
           <label className="flex items-center justify-between cursor-pointer">
-            <span className="text-sm text-gray-700">
+            <span className={`text-sm mr-3 ${isDarkMode ? "text-gray-300" : "text-gray-700"}`}>
               Email me about tips on using account
             </span>
             <input
@@ -387,7 +375,6 @@ const NotificationsPage: React.FC = () => {
     </div>
   );
 };
-
 const ProfilePage: React.FC<ProfilePageProps> = ({ isDarkMode }) => {
   const [user, setUser] = useState<User | null>(null);
   const [preferences, setPreferences] = useState<Preferences>({
@@ -458,7 +445,7 @@ const ProfilePage: React.FC<ProfilePageProps> = ({ isDarkMode }) => {
   }
 
   return (
-    <div className={`min-h-screen p-6 ${isDarkMode ? "bg-transparent text-gray-100" : "bg-white"}`}>
+    <div className={`min-h-screen mb-10 md:mb-0 p-6 ${isDarkMode ? "bg-transparent text-gray-100" : "bg-white"}`}>
       <div className="max-w-5xl mx-auto">
         <div className="mb-6">
           <h2 className={`text-sm ${isDarkMode ? "text-gray-400" : "text-gray-500"}`}>Account Setting</h2>
@@ -657,13 +644,13 @@ const ProfilePage: React.FC<ProfilePageProps> = ({ isDarkMode }) => {
           </>
         )}
         {activeTab === 'Billing' && (
-          <BillingPage />
+          <BillingPage isDarkMode={isDarkMode}/>
         )}
         {activeTab === 'Settings' && (
-          <SettingsPage />
+          <SettingsPage isDarkMode={isDarkMode}/>
         )}
         {activeTab === 'Notifications' && (
-          <NotificationsPage />
+          <NotificationsPage isDarkMode={isDarkMode} />
         )}
       </div>
     </div>

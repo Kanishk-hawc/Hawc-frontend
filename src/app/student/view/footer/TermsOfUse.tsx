@@ -1,7 +1,10 @@
-import React, { useState } from 'react';
+import React, { useState,useEffect } from 'react';
 
 const TermsOfUse: React.FC = () => {
   const [searchTerm, setSearchTerm] = useState('');
+  useEffect(() => {
+      window.scrollTo(0, 0);
+    }, []);
 
   const sections = [
     {
@@ -68,12 +71,12 @@ const TermsOfUse: React.FC = () => {
   );
 
   return (
-    <div className="min-h-screen py-8 px-4 bg-white dark:bg-[#091E37] transition-colors duration-300 font-custom">
+    <div className="min-h-screen py-8 px-4 bg-white dark:bg-transparent transition-colors duration-300 font-custom mb-20 md:mb-0">
       <div className="max-w-5xl mx-auto">
         <h1 className="text-1xl md:text-4xl font-bold mb-3 text-gray-900 dark:text-white">Terms of Use</h1>
         <p className="text-gray-700 dark:text-gray-300 text-sm mb-8">Last updated: {new Date().toLocaleDateString()}</p>
 
-        <div className="mb-8 text-gray-800 dark:text-gray-200 bg-gray-100 dark:bg-gray-800 p-5 rounded-xl shadow-md">
+        <div className="mb-8 text-gray-800 dark:text-gray-200 bg-gray-100 dark:bg-transparent p-5 rounded-xl shadow-md">
           <p className="mb-4 text-sm">
             These Terms of Use set out the terms and conditions for use of this Platform and any content, Public Forums, or services offered on or through the Website and/or through any mobile application.
           </p>
