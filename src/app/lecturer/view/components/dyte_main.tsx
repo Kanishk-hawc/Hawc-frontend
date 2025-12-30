@@ -945,7 +945,7 @@ const UnifiedMeetingPage: React.FC = () => {
 
   const CommonUI = ({ children }: { children: React.ReactNode }) => (
     <div className="flex flex-col bg-black min-h-screen">
-      <div className="bg-[#141414] text-white p-4">
+      {/* <div className="bg-[#141414] text-white p-4">
         <div className="max-w-6xl mx-auto flex flex-col md:flex-row justify-between items-center">
           <div>
             <h1 className="text-xl font-bold">{classInfo.className}</h1>
@@ -976,7 +976,7 @@ const UnifiedMeetingPage: React.FC = () => {
             </button>
           </div>
         </div>
-      </div>
+      </div> */}
 
       <div className="flex-1 p-4">
         <div className="max-w-auto mx-auto">
