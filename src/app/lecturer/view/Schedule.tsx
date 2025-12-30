@@ -43,7 +43,7 @@ const Schedule: React.FC = () => {
   };
 
   return (
-    <div className="p-6 bg-gradient-to-br from-gray-50 to-blue-50 min-h-screen">
+    <div className="p-6 bg-gradient-to-br from-white to-blue-50 min-h-screen">
       <div className="max-w-6xl mx-auto">
         <h1 className="text-3xl font-bold text-gray-800 mb-2">Your class Schedule</h1>
         <p className="text-gray-600 mb-6">Professor Weekly Schedule</p>

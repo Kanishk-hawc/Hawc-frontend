@@ -327,8 +327,8 @@ const ViewAllPage: React.FC<ViewAllPageProps> = ({ isDarkMode }) => {
       
       <div className="max-w-7xl mx-auto">
         <div>
-          <h1 className="text-1xl mb-2 text-white text-center">Home/{subject?.name}</h1>
-          <h2 className="text-1xl font-semibold">
+          <h1 className={`text-1xl mb-2 ${isDarkMode ? "text-white" : "text-black"} text-center`}>Home/{subject?.name}</h1>
+          <h2 className={`text-1xl font-semibold ${isDarkMode ? "text-white" : "text-black"}`}>
             Chapter {chapterIndex + 1}: {chapter.chapterName}
           </h2>
         </div>

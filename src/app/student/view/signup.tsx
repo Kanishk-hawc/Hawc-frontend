@@ -1343,7 +1343,7 @@ const SignupPanel: React.FC<SignupPanelProps> = ({
       const mobileNumber = parseInt(mobile, 10);
       const url = "https://lms.hawc.in/api/register/student";
       const requestData = {
-        name: `${firstName}${lastName}`,
+        name: ``,
         email,
         password,
         password_confirmation: passwordConfirmation,
