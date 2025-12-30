@@ -492,7 +492,7 @@ import { useDyteClient, DyteProvider } from "@dytesdk/react-web-core";
 import { DyteMeeting, DyteUiProvider } from "@dytesdk/react-ui-kit";
 import { LiveKitRoom, VideoConference } from "@livekit/components-react";
 import "@livekit/components-styles";
-import { FaPlay, FaPause } from "react-icons/fa";
+// import { FaPlay, FaPause } from "react-icons/fa";
 import logo from "./assets/logo.png";
 
 interface LiveClassData {
@@ -859,35 +859,35 @@ const UnifiedMeetingPage: React.FC = () => {
     };
   }, [meetingId, serverConfig]);
 
-  const togglePause = async () => {
-    try {
-      if (!meetingId) return;
+  // const togglePause = async () => {
+  //   try {
+  //     if (!meetingId) return;
 
-      setIsPaused(prev => !prev);
+  //     setIsPaused(prev => !prev);
 
-      if (!isPaused) {
-        console.log("⏸️ Sending pause request...");
-        const response = await axios.post(`${SERVER_URL}/api/pause`, {
-          meetingId,
-          name: "teacher"
-        });
-        console.log("Pause response:", response.data);
-      } else {
-        console.log("▶️ Sending resume request...");
-        const response = await axios.post(`${SERVER_URL}/api/resume`, {
-          meetingId,
-          name: "teacher"
-        });
-        console.log("Resume response:", response.data);
-      }
-    } catch (err) {
-      setIsPaused(prev => !prev);
-      console.error("Pause toggle error:", err);
-      if (axios.isAxiosError(err)) {
-        console.error("Axios error details:", err.response?.data);
-      }
-    }
-  };
+  //     if (!isPaused) {
+  //       console.log("⏸️ Sending pause request...");
+  //       const response = await axios.post(`${SERVER_URL}/api/pause`, {
+  //         meetingId,
+  //         name: "teacher"
+  //       });
+  //       console.log("Pause response:", response.data);
+  //     } else {
+  //       console.log("▶️ Sending resume request...");
+  //       const response = await axios.post(`${SERVER_URL}/api/resume`, {
+  //         meetingId,
+  //         name: "teacher"
+  //       });
+  //       console.log("Resume response:", response.data);
+  //     }
+  //   } catch (err) {
+  //     setIsPaused(prev => !prev);
+  //     console.error("Pause toggle error:", err);
+  //     if (axios.isAxiosError(err)) {
+  //       console.error("Axios error details:", err.response?.data);
+  //     }
+  //   }
+  // };
 
   if (loading) {
     return (
