@@ -305,7 +305,7 @@ const RegisterPage: React.FC = () => {
         console.log("Submitting Data:", requestData);
 
         try {
-            await axios.get("http://lms.hawc.in/sanctum/csrf-cookie", { withCredentials: true });
+            await axios.get("https://lms.hawc.in/sanctum/csrf-cookie", { withCredentials: true });
 
             const response = await axios.post("http://lms.hawc.in/api/register/student", requestData, {
                 headers: {
@@ -542,7 +542,7 @@ const RegisterPage: React.FC = () => {
         if (isSubmitting) return;
         setIsSubmitting(true);
         try {
-            const response = await axios.post("http://lms.hawc.in/api/verify_otp", {
+            const response = await axios.post("https://lms.hawc.in/api/verify_otp", {
                 email: contactDetails.email,
                 otp: otp
             }, {
