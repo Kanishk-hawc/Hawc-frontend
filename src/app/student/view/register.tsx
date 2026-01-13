@@ -943,9 +943,9 @@ const RegisterPage: React.FC = () => {
                         onClick={handleSubmit}
                         disabled={!isButtonActive || isSubmitting}
                         className={`
-                            w-full md:w-auto md:px-32 text-lg font-bold rounded-lg transition-all duration-300 py-3
+                            w-full md:w-auto md:px-[18%] text-lg font-bold rounded-lg transition-all duration-300 py-3
                             ${isButtonActive && !isSubmitting
-                                ? 'bg-[#FACC15] text-white shadow-md active:scale-95 cursor-pointer'
+                                ? 'bg-[#7ccff8] text-[#1a1a1a] shadow-md active:scale-95 cursor-pointer hover:bg-[#7ccff8]'
                                 : 'bg-[#F3F4F6] text-gray-400 cursor-not-allowed'
                             }
                         `}
