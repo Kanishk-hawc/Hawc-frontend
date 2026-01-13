@@ -307,7 +307,7 @@ const RegisterPage: React.FC = () => {
         try {
             await axios.get("https://lms.hawc.in/sanctum/csrf-cookie", { withCredentials: true });
 
-            const response = await axios.post("http://lms.hawc.in/api/register/student", requestData, {
+            const response = await axios.post("https://lms.hawc.in/api/register/student", requestData, {
                 headers: {
                     "Content-Type": "application/json",
                     "Accept": "application/json",
