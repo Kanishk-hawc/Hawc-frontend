@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from "react";
-import { Route, Switch, useHistory, useLocation,  } from "react-router-dom";
+import { Route, Switch, useHistory, useLocation, } from "react-router-dom";
 import Header from "./student/view/header";
 import Footer from "./student/view/footer";
 import Home from "./student/view/Dashbord";
@@ -24,19 +24,23 @@ import ProfilePage from "./student/view/Profile";
 import Subscrition from "./student/view/sidebar_pages/subscritions";
 import ContactPage from "./student/view/footer/ContectUs";
 import NotificationsPage from "./student/view/components/NotificationsPage";
-import LecturerApp from "./lecturer/LecturerApp"; 
+import LecturerApp from "./lecturer/LecturerApp";
 import { useAuth } from "./auth/AuthContext";
 import DyteDoubt from "./student/components/dyte_doubt"
 import ViewAllPage from "./student/components/page/view_all_page";
-import CommingSoon from "./student/view/footer/commingsoon"
+import CommingSoon from "./student/view/footer/commingsoon";
+import Login from "./student/view/login";
+import Register from "./student/view/register";
 
 const AppFront: React.FC = () => {
   const [theme, setTheme] = useState("dark");
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [checkoutOpen, setCheckoutOpen] = useState(false);
-  const { user,  } = useAuth();
+  const { user, } = useAuth();
   const history = useHistory();
   const location = useLocation();
+  const isRegisterPage = location.pathname === "/register";
+  const isLoginPage = location.pathname === "/login";
 
   useEffect(() => {
     document.documentElement.classList.remove("light", "dark");
@@ -63,34 +67,34 @@ const AppFront: React.FC = () => {
 
   return (
     <div
-      className={`min-h-screen flex flex-col ${
-        isDarkMode
-          ? "bg-[radial-gradient(circle,_rgba(26,_92,_173,_1)_0%,_rgba(2,_8,_41,_1)_100%)]"
-          : "bg-white"
-      } transition-colors duration-300`}
+      className={`min-h-screen flex flex-col ${isLoginPage ? "bg-black" : (isDarkMode
+        ? "bg-[radial-gradient(circle,_rgba(26,_92,_173,_1)_0%,_rgba(2,_8,_41,_1)_100%)]"
+        : "bg-white"
+      )} transition-colors duration-300`}
     >
-      <Header
-        toggleTheme={toggleTheme}
-        isDarkMode={isDarkMode}
-        sidebarOpen={sidebarOpen}
-        setSidebarOpen={setSidebarOpen}
-      />
+      {!isRegisterPage && (
+        <Header
+          toggleTheme={toggleTheme}
+          isDarkMode={isDarkMode}
+          sidebarOpen={sidebarOpen}
+          setSidebarOpen={setSidebarOpen}
+          isLoginPage={isLoginPage}
+        />
+      )}
 
-      <div className="flex flex-1 pt-10">
-        {sidebarOpen && (
+      <div className={`flex flex-1 ${!isRegisterPage ? "pt-10" : ""}`}>
+        {sidebarOpen && !isRegisterPage && (
           <aside
-            className={`w-80 shrink-0 border-r border-gray-300 dark:border-gray-700 ${
-              isDarkMode
-                ? "bg-[radial-gradient(circle,_rgba(26,_92,_173,_1)_0%,_rgba(2,_8,_41,_1)_100%)] text-gray-200"
-                : "bg-gray-100 text-gray-800"
-            } transition-all duration-300`}
+            className={`w-80 shrink-0 border-r border-gray-300 dark:border-gray-700 ${isLoginPage ? "bg-black text-white" : (isDarkMode
+              ? "bg-[radial-gradient(circle,_rgba(26,_92,_173,_1)_0%,_rgba(2,_8,_41,_1)_100%)] text-gray-200"
+              : "bg-gray-100 text-gray-800"
+            )} transition-all duration-300`}
           ></aside>
         )}
 
         <main
-          className={`flex-1 overflow-x-hidden ${
-            sidebarOpen ? "md:ml-0" : "md:ml-14"
-          } text-gray-900 dark:text-white`}
+          className={`flex-1 overflow-x-hidden ${!isRegisterPage && (sidebarOpen ? "md:ml-0" : "md:ml-14")
+            } text-gray-900 dark:text-white`}
         >
           <Switch>
             <Route exact path="/">
@@ -103,17 +107,17 @@ const AppFront: React.FC = () => {
               <TestsWeekly />
             </Route>
             <Route path="/doubts">
-              <Doubts isDarkMode={isDarkMode}/>
+              <Doubts isDarkMode={isDarkMode} />
             </Route>
             <Route path="/practice">
-              <Practice isDarkMode={isDarkMode}/>
+              <Practice isDarkMode={isDarkMode} />
             </Route>
             <Route path="/assignments">
-              <Assignments isDarkMode={isDarkMode}/>
+              <Assignments isDarkMode={isDarkMode} />
             </Route>
             <Route path="/live-class">
               <Dyte />
-              </Route>
+            </Route>
             <Route path="/doubt-class">
               <DyteDoubt />
             </Route>
@@ -151,7 +155,7 @@ const AppFront: React.FC = () => {
               <AboutUs isDarkMode={isDarkMode} />
             </Route>
             <Route path="/profile/:username">
-              <ProfilePage isDarkMode={isDarkMode}/>
+              <ProfilePage isDarkMode={isDarkMode} />
             </Route>
             <Route path="/sub">
               <Subscrition isDarkMode={isDarkMode} />
@@ -160,13 +164,19 @@ const AppFront: React.FC = () => {
               <ContactPage isDarkMode={isDarkMode} />
             </Route>
             <Route path="/checkout">
-              
+
             </Route>
             <Route path="/subject/:subjectName/chapter-:chapterNumber">
               <ViewAllPage isDarkMode={isDarkMode} />
             </Route>
             <Route path="/commingsoon">
               <CommingSoon isDarkMode={isDarkMode} />
+            </Route>
+            <Route path="/login">
+              <Login />
+            </Route>
+            <Route path="/register">
+              <Register />
             </Route>
           </Switch>
         </main>
@@ -177,7 +187,7 @@ const AppFront: React.FC = () => {
         onClose={handleCheckoutClose}
       />
 
-      <Footer isDarkMode={isDarkMode} sidebarOpen={sidebarOpen} />
+      {!isRegisterPage && <Footer isDarkMode={isDarkMode} sidebarOpen={sidebarOpen} isLoginPage={isLoginPage} />}
     </div>
   );
 };

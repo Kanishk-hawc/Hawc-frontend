@@ -1,0 +1,169 @@
+.bg-app-gradient {
+    background: linear-gradient(135deg, #e0f2f1 0%, #fffbe3 100%);
+}
+
+.selected-card {
+    border-color: #FACC15 !important;
+    background-color: #FFFBEB;
+}
+
+.card-stack-container {
+    position: relative;
+    width: 100%;
+    min-height: 500px;
+    overflow: visible;
+}
+
+.step-card {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    background: transparent;
+    border-radius: 1.5rem;
+    padding: 2.5rem;
+    opacity: 0;
+    visibility: hidden;
+    transition: all 0.7s cubic-bezier(0.4, 0, 0.2, 1);
+    transform: translateY(100%);
+}
+
+@media (max-width: 768px) {
+    .step-card {
+        padding: 1rem;
+    }
+}
+
+.step-card.active {
+    opacity: 1;
+    visibility: visible;
+    transform: translateY(0) !important;
+}
+
+.step-card.previous {
+    opacity: 0;
+    transform: translateY(-100%) !important;
+    visibility: hidden;
+}
+
+.step-card.next {
+    opacity: 0;
+    transform: translateY(100%) !important;
+    visibility: hidden;
+}
+
+.stagger-slide-in {
+    animation: slideInFromBottom 0.4s ease-out both;
+    animation-delay: var(--slide-delay, 0s);
+}
+
+@keyframes slideInFromBottom {
+    0% {
+        opacity: 0;
+        transform: translateY(20px);
+    }
+
+    100% {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+.icon-navigation {
+    position: absolute;
+    right: 2rem;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 80px;
+    height: 60vh;
+    display: block;
+    z-index: 100;
+    margin-top: 0;
+}
+
+@media (max-width: 768px) {
+    .icon-navigation {
+        display: block !important;
+        position: fixed;
+        bottom: 0px !important;
+        left: 0;
+        right: 0;
+        top: auto !important;
+        width: 100% !important;
+        height: 120px !important;
+        transform: none !important;
+        z-index: 100;
+        background: linear-gradient(to top, rgba(255, 255, 255, 1) 0%, rgba(255, 255, 255, 0) 100%);
+        pointer-events: none;
+    }
+
+    .icon-navigation .relative {
+        pointer-events: auto;
+    }
+}
+
+.card-stack-container {
+    position: relative;
+    width: 100%;
+    min-height: 500px;
+    overflow: visible;
+    z-index: 10;
+}
+#curve-path {
+    display: none;
+}
+
+#icon-mover {
+    display: none;
+}
+
+.nav-icon {
+    width: 60px;
+    height: 60px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    position: absolute;
+    transform: translate(-50%, -50%);
+    opacity: 1;
+    background-color: white;
+    border: 2px solid #e5e7eb;
+    transition: all 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+    pointer-events: auto;
+    z-index: 2;
+}
+
+.nav-icon.visible {
+    opacity: 1;
+}
+
+.nav-icon.active {
+    opacity: 1;
+    transform: translate(-50%, -50%) scale(1.2);
+    border-color: #FACC15;
+    z-index: 3;
+}
+
+.nav-icon.completed {
+    opacity: 1;
+    border-color: #10B981;
+}
+
+.nav-icon::after {
+    display: none;
+}
+
+@keyframes loading {
+    from {
+        width: 0%;
+    }
+
+    to {
+        width: 100%;
+    }
+}
+
+.loading-bar {
+    animation: loading 5s linear forwards;
+}

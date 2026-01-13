@@ -1,8 +1,8 @@
 import React, { useState, useEffect } from "react";
 import { useHistory } from "react-router-dom";
 import { FiEye, FiDownload } from "react-icons/fi";
-import { useAuth } from "../../../auth/AuthContext"; 
-import LoginPanel from "../login";
+import { useAuth } from "../../../auth/AuthContext";
+// import LoginPanel from "../login";
 
 interface Payment {
   id: number;
@@ -31,9 +31,9 @@ interface SubscriptionManagementProps {
 const SubscriptionManagement: React.FC<SubscriptionManagementProps> = ({ isDarkMode: propDarkMode }) => {
   const [activeTab, setActiveTab] = useState<"subscriptions" | "paymentHistory">("subscriptions");
   const [internalDarkMode] = useState(false);
-  const [showLogin, setShowLogin] = useState(false);
+  // const [showLogin, setShowLogin] = useState(false);
   const history = useHistory();
-  const { isLoggedIn,  } = useAuth(); 
+  const { isLoggedIn } = useAuth();
 
   const darkMode = propDarkMode !== undefined ? propDarkMode : internalDarkMode;
 
@@ -56,14 +56,14 @@ const SubscriptionManagement: React.FC<SubscriptionManagementProps> = ({ isDarkM
 
   const handleDownloadInvoice = () => {
     const link = document.createElement("a");
-    link.href = "/sample_invoice.pdf"; 
+    link.href = "/sample_invoice.pdf";
     link.download = "sample_invoice.pdf";
     link.click();
   };
 
-  const handleLoginSuccess = () => {
-    setShowLogin(false);
-  };
+  // const handleLoginSuccess = () => {
+  //   setShowLogin(false);
+  // };
 
   if (!isLoggedIn) {
     return (
@@ -78,7 +78,7 @@ const SubscriptionManagement: React.FC<SubscriptionManagementProps> = ({ isDarkM
             </p>
             <button
               className="px-6 py-3 bg-indigo-600 text-white rounded-lg hover:bg-indigo-700 transition-colors font-medium"
-              onClick={() => setShowLogin(true)}
+              onClick={() => history.push('/login')}
             >
               Log In to Continue
             </button>
@@ -96,11 +96,11 @@ const SubscriptionManagement: React.FC<SubscriptionManagementProps> = ({ isDarkM
           </div>
         </div>
 
-        <LoginPanel 
+        {/* <LoginPanel 
           isOpen={showLogin} 
           onClose={() => setShowLogin(false)} 
           onLoginSuccess={handleLoginSuccess}
-        />
+        /> */}
       </div>
     );
   }
@@ -128,17 +128,16 @@ const SubscriptionManagement: React.FC<SubscriptionManagementProps> = ({ isDarkM
           )}
         </div>
       </div>
-      
+
       <div className="flex justify-center border-b border-gray-200 dark:border-gray-700 mb-6">
         <div className="flex">
           {(["subscriptions", "paymentHistory"] as const).map((tab) => (
             <button
               key={tab}
-              className={`py-2 px-4 font-medium text-sm ${
-                activeTab === tab 
-                  ? "text-indigo-600 dark:text-indigo-400 border-b-2 border-indigo-600 dark:border-indigo-400" 
-                  : "text-gray-500 dark:text-gray-400 hover:text-gray-700 dark:hover:text-gray-300"
-              } transition-colors`}
+              className={`py-2 px-4 font-medium text-sm ${activeTab === tab
+                ? "text-indigo-600 dark:text-indigo-400 border-b-2 border-indigo-600 dark:border-indigo-400"
+                : "text-gray-500 dark:text-gray-400 hover:text-gray-700 dark:hover:text-gray-300"
+                } transition-colors`}
               onClick={() => setActiveTab(tab)}
             >
               {tab === "subscriptions" ? "My Subscriptions" : "Payment History"}
@@ -181,7 +180,7 @@ const SubscriptionManagement: React.FC<SubscriptionManagementProps> = ({ isDarkM
               <p className="text-sm text-gray-500 dark:text-gray-400 mt-2">Next Billing on Oct 11, 2024</p>
             </div>
           </div>
-          
+
           <div className="border rounded-lg mb-4 p-6 flex justify-between items-center shadow-sm dark:border-gray-700 dark:bg-gray-800/90 bg-white">
             <div>
               <div className="flex items-center gap-2">
@@ -214,7 +213,7 @@ const SubscriptionManagement: React.FC<SubscriptionManagementProps> = ({ isDarkM
               <p className="text-sm text-gray-500 dark:text-gray-400 mt-2">You can renew the plan anytime.</p>
             </div>
           </div>
-          
+
           <div className="border rounded-lg p-6 flex justify-between items-center shadow-sm dark:border-gray-700 dark:bg-gray-800/90 bg-white">
             <div>
               <h2 className="text-lg font-semibold text-gray-800 dark:text-white">We're here to help you!</h2>
@@ -251,13 +250,12 @@ const SubscriptionManagement: React.FC<SubscriptionManagementProps> = ({ isDarkM
                   <td className="px-6 py-3 font-medium">{payment.total}</td>
                   <td className="px-6 py-3">
                     <span
-                      className={`font-semibold ${
-                        payment.status === "Paid"
-                          ? "text-green-500 dark:text-green-400"
-                          : payment.status === "Due"
+                      className={`font-semibold ${payment.status === "Paid"
+                        ? "text-green-500 dark:text-green-400"
+                        : payment.status === "Due"
                           ? "text-yellow-500 dark:text-yellow-400"
                           : "text-red-500 dark:text-red-400"
-                      }`}
+                        }`}
                     >
                       ● {payment.status}
                     </span>
