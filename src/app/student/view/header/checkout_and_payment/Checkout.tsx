@@ -283,7 +283,7 @@ const CheckoutPanel: React.FC<CheckoutPanelProps> = ({ isOpen, onClose }) => {
     );
   }
 
-  const { plan, subjects, subjectPrices, totalPrice, boardGrade } = checkoutData;
+  const { plan, subjects, totalPrice, boardGrade } = checkoutData;
 
   return (
     <>

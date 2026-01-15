@@ -1811,7 +1811,7 @@ import { useState, useEffect } from "react";
 import { useAuth } from '../../../auth/AuthContext';
 import { useHistory } from "react-router-dom";
 import PlanCard from "../components/PlanCard";
-import { getPlans } from "../lib/pricing";
+// import { getPlans } from "../lib/pricing";
 import ChemistryIcon from "./icons/chemistry.png";
 import PhysicsIcon from "./icons/physics.png";
 import MathIcon from "./icons/math.png";
