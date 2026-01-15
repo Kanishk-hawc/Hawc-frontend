@@ -8,7 +8,9 @@ import logo from "./assets/logo.png";
 import { useDyteClient, DyteProvider } from "@dytesdk/react-web-core";
 import { DyteMeeting, DyteUiProvider } from "@dytesdk/react-ui-kit";
 
-import { LiveKitRoom, VideoConference } from "@livekit/components-react";
+// import { LiveKitRoom, VideoConference } from "@livekit/components-react";
+import { LiveKitRoom } from "@livekit/components-react";
+import { GoogleMeetLayout } from "../../../meetingLayout/MeetLayout";
 import "@livekit/components-styles";
 
 interface LiveClassData {
@@ -348,11 +350,7 @@ const UnifiedMeetingPage: React.FC = () => {
               },
             }}
           >
-            <VideoConference
-              chatMessageFormatter={(message) => {
-                return message;
-              }}
-            />
+            <GoogleMeetLayout />
           </LiveKitRoom>
         </div>
       </ResponsiveContainer>

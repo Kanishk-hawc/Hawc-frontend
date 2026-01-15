@@ -3063,8 +3063,9 @@ import { useHistory, useLocation } from "react-router-dom";
 import logo from "../assets/logo.png";
 
 // LiveKit imports
-import { LiveKitRoom, VideoConference } from "@livekit/components-react";
+import { LiveKitRoom } from "@livekit/components-react";
 import "@livekit/components-styles";
+import { GoogleMeetLayout } from "../../meetingLayout/MeetLayout";
 
 interface ClassInfo {
   id: number;
@@ -3578,9 +3579,7 @@ const UnifiedMeetingPage: React.FC = () => {
                   publishDefaults: { simulcast: true },
                 }}
               >
-                <VideoConference
-                  chatMessageFormatter={(msg) => msg}
-                />
+                <GoogleMeetLayout />
               </LiveKitRoom>
             </div>
           </div>

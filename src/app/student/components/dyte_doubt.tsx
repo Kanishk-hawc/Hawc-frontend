@@ -6,7 +6,9 @@ import logo from "../assets/logo.png";
 import axios from "axios";
 import { useDyteClient, DyteProvider } from "@dytesdk/react-web-core";
 import { DyteMeeting, DyteUiProvider } from "@dytesdk/react-ui-kit";
-import { LiveKitRoom, VideoConference } from "@livekit/components-react";
+// import { LiveKitRoom, VideoConference } from "@livekit/components-react";
+import { LiveKitRoom } from "@livekit/components-react";
+import { GoogleMeetLayout } from "../../meetingLayout/MeetLayout";
 import "@livekit/components-styles";
 
 interface SubclassInfo {
@@ -308,11 +310,7 @@ const UnifiedMeetingPage: React.FC = () => {
                   },
                 }}
               >
-                <VideoConference
-                  chatMessageFormatter={(message) => {
-                    return message;
-                  }}
-                />
+                <GoogleMeetLayout />
               </LiveKitRoom>
             </div>
           </div>

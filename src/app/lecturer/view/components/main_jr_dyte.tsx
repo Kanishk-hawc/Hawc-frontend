@@ -1,6 +1,8 @@
 import React, { useEffect, useState, useRef } from "react";
 import axios from "axios";
-import { LiveKitRoom, VideoConference } from "@livekit/components-react";
+// import { LiveKitRoom, VideoConference } from "@livekit/components-react";
+import { LiveKitRoom } from "@livekit/components-react";
+import { GoogleMeetLayout } from "../../../meetingLayout/MeetLayout";
 import "@livekit/components-styles";
 import { X, HelpCircle, ArrowLeft } from "lucide-react";
 import { useHistory, useLocation } from "react-router-dom";
@@ -299,11 +301,7 @@ const LiveKitMeetingPage: React.FC = () => {
             }}
             className="h-full w-full"
           >
-            <VideoConference
-              chatMessageFormatter={(message) => {
-                return message;
-              }}
-            />
+            <GoogleMeetLayout />
           </LiveKitRoom>
         </div>
 
