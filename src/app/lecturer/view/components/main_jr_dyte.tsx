@@ -51,12 +51,12 @@ const LiveKitMeetingPage: React.FC = () => {
       try {
         console.log("Generating LiveKit token with meetingId:", classInfo.main_meetingId);
         console.log("Using auth token from classInfo");
-        
+
         // Use the correct endpoint for LiveKit token generation
         const response = await axios.post<TokenResponse>(
           "http://13.201.236.93:4000/api/livekit/token",
-          { 
-            meetingId: classInfo.main_meetingId 
+          {
+            meetingId: classInfo.main_meetingId
           },
           {
             headers: {
@@ -64,7 +64,7 @@ const LiveKitMeetingPage: React.FC = () => {
             }
           }
         );
-        
+
         if (response.data.token) {
           console.log("LiveKit token generated successfully");
           setLkToken(response.data.token);
@@ -74,11 +74,11 @@ const LiveKitMeetingPage: React.FC = () => {
         }
       } catch (err) {
         console.error("Failed to generate LiveKit token:", err);
-        
+
         // Try fallback token generation method
         try {
           const fallbackResponse = await axios.post<TokenResponse>(
-            "https://lms.hawc.in/api/staff/generate-token",
+            `${import.meta.env.VITE_API_URL}/api/staff/generate-token`,
             {
               meetingId: classInfo.main_meetingId,
               participantName: "Participant",
@@ -90,7 +90,7 @@ const LiveKitMeetingPage: React.FC = () => {
               }
             }
           );
-          
+
           if (fallbackResponse.data.token) {
             console.log("Fallback LiveKit token generated");
             setLkToken(fallbackResponse.data.token);
@@ -150,7 +150,7 @@ const LiveKitMeetingPage: React.FC = () => {
           if (data.type === "PONG") {
             return;
           }
-          
+
           if (data.type === "PAUSE_TOGGLE" && data.meetingId === classInfo?.main_meetingId) {
             setIsPaused(data.isPaused);
             if (data.isPaused) {
@@ -278,9 +278,8 @@ const LiveKitMeetingPage: React.FC = () => {
     <div className="md:mt-0 mb-20 md:mb-0 h-screen">
       <div className="h-full w-full flex bg-transparent relative">
         <div
-          className={`h-full transition-all duration-300 ${
-            showSidebar ? "w-[calc(100%-384px)]" : "w-full"
-          }`}
+          className={`h-full transition-all duration-300 ${showSidebar ? "w-[calc(100%-384px)]" : "w-full"
+            }`}
         >
           <LiveKitRoom
             video={true}
@@ -300,14 +299,14 @@ const LiveKitMeetingPage: React.FC = () => {
             }}
             className="h-full w-full"
           >
-            <VideoConference 
+            <VideoConference
               chatMessageFormatter={(message) => {
                 return message;
               }}
             />
           </LiveKitRoom>
         </div>
-        
+
         {!showSidebar && isPaused && (
           <button
             onClick={() => setShowSidebar(true)}
@@ -317,7 +316,7 @@ const LiveKitMeetingPage: React.FC = () => {
             <HelpCircle className="text-white" size={28} />
           </button>
         )}
-        
+
         {isPaused && showSidebar && (
           <div
             className="w-96 bg-[#141414] text-white p-4 shadow-xl flex flex-col z-20"
@@ -336,7 +335,7 @@ const LiveKitMeetingPage: React.FC = () => {
                 <X size={20} />
               </button>
             </div>
-            
+
             <div className="flex-1 flex flex-col items-center justify-center gap-4">
               <button
                 onClick={handleBack}

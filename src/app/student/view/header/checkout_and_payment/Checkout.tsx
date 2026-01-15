@@ -64,7 +64,7 @@ const CheckoutPanel: React.FC<CheckoutPanelProps> = ({ isOpen, onClose }) => {
     }
 
     try {
-      const response = await fetch("https://lms.hawc.in/api/student/paymentresponse", {
+      const response = await fetch(`${import.meta.env.VITE_API_URL}/api/student/paymentresponse`, {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
@@ -136,7 +136,7 @@ const CheckoutPanel: React.FC<CheckoutPanelProps> = ({ isOpen, onClose }) => {
     try {
       const academicMasterIds = checkoutData?.academicMasterIds || "";
       // console.log(academicMasterIds);
-      const response = await fetch("https://lms.hawc.in/api/student/createorder", {
+      const response = await fetch(`${import.meta.env.VITE_API_URL}/api/student/createorder`, {
         method: "POST",
         headers: {
           "Content-Type": "application/json",

@@ -1873,7 +1873,7 @@ export default function Plans() {
       const fetchPublicPlans = async () => {
         try {
           console.log("Fetching public plans from https://lms.hawc.in/api/allplans");
-          const publicResponse = await axios.get("https://lms.hawc.in/api/allplans");
+          const publicResponse = await axios.get(`${import.meta.env.VITE_API_URL}/api/allplans`);
           console.log("Public plans response:", publicResponse.data);
           if (publicResponse.data.success && publicResponse.data.data.subscription_plans) {
             console.log("Setting API plans:", publicResponse.data.data.subscription_plans);
@@ -1903,7 +1903,7 @@ export default function Plans() {
       try {
         const bearerToken = user.token;
         const response = await axios.get(
-          "https://lms.hawc.in/api/student/allplans",
+          `${import.meta.env.VITE_API_URL}/api/student/allplans`,
           {
             headers: { Authorization: `Bearer ${bearerToken}` },
           }

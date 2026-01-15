@@ -101,12 +101,12 @@
 
 //     checkDevice();
 //     window.addEventListener('resize', checkDevice);
-    
+
 //     return () => {
 //       window.removeEventListener('resize', checkDevice);
 //     };
 //   }, []);
-  
+
 //   const videoUrls = [
 //     "https://hawc-sample-video.s3.ap-south-1.amazonaws.com/PTS+Introduction+Quantum+Mechanical+Model.mp4",
 //     "https://hawc-sample-video.s3.ap-south-1.amazonaws.com/Capacitor.mp4",
@@ -238,7 +238,7 @@
 //     const now = new Date();
 //     const classStartTime = new Date(startDate);
 //     const oneHourBefore = new Date(classStartTime.getTime() - (60 * 60 * 1000)); 
-    
+
 //     return now >= oneHourBefore && now <= classStartTime;
 //   };
 
@@ -271,7 +271,7 @@
 //         }
 
 //         const response = await axios.get<ApiResponse>(
-//           "https://lms.hawc.in/api/staff/myclasses",
+//           `${import.meta.env.VITE_API_URL}/api/staff/myclasses`,
 //           {
 //             headers: { Authorization: `Bearer ${bearerToken}` },
 //           }
@@ -283,7 +283,7 @@
 //           const formattedClasses: ClassInfo[] = response.data.data.liveClasses.map((apiClass, index) => {
 //             const subject = getSubjectFromTopic(apiClass.short_name);
 //             const shouldBeLive = shouldShowLive(apiClass.start_date);
-            
+
 //             return {
 //               id: apiClass.id,
 //               src: getSubjectImage(index), 
@@ -339,7 +339,7 @@
 //       videoRef.current.muted = isMuted;
 //     }
 //   }, [isMuted, showVideo]);
-  
+
 //   useEffect(() => {
 //     const handleResize = () => {
 //       const vh = window.innerHeight;
@@ -354,7 +354,7 @@
 
 //     handleResize();
 //     window.addEventListener('resize', handleResize);
-    
+
 //     return () => {
 //       window.removeEventListener('resize', handleResize);
 //     };
@@ -478,7 +478,7 @@
 //     // } else {
 //     //   // console.log("No token available for this class");
 //     // }
-    
+
 //     history.push("/live-class", { 
 //       classInfo: {
 //         id: classInfo.id,
@@ -606,7 +606,7 @@
 //                     {currentImage.description}
 //                   </p>
 //                 </div>
-            
+
 //                 <div className="mb-6">
 //                   <h3 className={`text-lg font-semibold mb-3 ${isDarkMode ? "text-white" : "text-gray-900"}`}>
 //                     Select Subject:
@@ -650,7 +650,7 @@
 //       </div>
 //     );
 //   }
-  
+
 //   if (isTablet) {
 //     return (
 //       <div className="flex flex-col w-full h-full relative overflow-hidden">
@@ -680,7 +680,7 @@
 //               <div className="absolute inset-0 bg-gradient-to-r from-black/90 via-black/60 to-black/30"></div>
 //               <div className="absolute inset-0 bg-gradient-to-b from-transparent via-transparent to-black/70"></div>
 //               <div className="absolute inset-0 bg-gradient-to-r from-black/80 via-transparent to-transparent w-1/2"></div>
-            
+
 //               {showVideo && isLoggedIn && (
 //                 <button
 //                   onClick={toggleMute}
@@ -722,7 +722,7 @@
 //               <p className="text-white text-sm max-w-2xl mb-8 leading-relaxed">
 //                 {currentImage.description}
 //               </p>
-              
+
 //               <div className="flex flex-wrap gap-4 mb-8">
 //                 {defaultImages.map((subj) => {
 //                   const isSelected = selectedSubjectId === subj.id;
@@ -763,7 +763,7 @@
 //                   )}
 //                 </div>
 //               </div>
-              
+
 //               <button
 //                 onClick={() => handleJoinClass(currentImage)}
 //                 className={`py-3 px-6 rounded-lg flex items-center text-sm font-semibold transition-all duration-300 bg-[#123a66] hover:bg-[#0f2e52] text-white hover:scale-105`}
@@ -792,7 +792,7 @@
 //       </div>
 //     );
 //   }
-  
+
 //   return (
 //     <div className="flex w-full relative overflow-hidden h-[88vh] top-2 ">
 //       {notification && (
@@ -821,7 +821,7 @@
 //             <div className="absolute inset-0 bg-gradient-to-r from-black/90 via-black/60 to-black/30"></div>
 //             <div className="absolute inset-0 bg-gradient-to-b from-transparent via-transparent to-black/70"></div>
 //             <div className="absolute inset-0 bg-gradient-to-r from-black/80 via-transparent to-transparent w-1/2"></div>
-          
+
 //             {showVideo && isLoggedIn && (
 //               <button
 //                 onClick={toggleMute}
@@ -831,7 +831,7 @@
 //               </button>
 //             )}
 //           </div>
-          
+
 //           <div className="relative z-10 flex flex-col justify-center items-center pl-16 w-80 gap-2" style={{ minHeight: `${cardSize.height * 3 + 80}px` }}>
 //             {images.length > 1 && (
 //               <>
@@ -845,7 +845,7 @@
 //                 </div>
 //               </>
 //             )}
-            
+
 //             {getDisplayImages().map((img, index) => {
 //               let animationClass = "";
 //               if (images.length > 1) {
@@ -911,7 +911,7 @@
 //                 </div>
 //               );
 //             })}
-            
+
 //             {images.length > 1 && (
 //               <div className="flex justify-center mt-2">
 //                 <div 
@@ -923,7 +923,7 @@
 //               </div>
 //             )}
 //           </div>
-          
+
 //           <div
 //             className="flex-1 flex flex-col justify-center items-start pl-20 pr-8 relative z-10"
 //             style={{ opacity: contentOpacity, transition: "opacity 300ms ease-in-out" }}
@@ -933,7 +933,7 @@
 //                 {apiClasses.length} {apiClasses.length === 1 ? 'Class' : 'Classes'}
 //               </div>
 //             )}
-            
+
 //             <div className="flex gap-2 mb-4 animate-fade-in">
 //               {currentImage.genres.map((genre, index) => (
 //                 <React.Fragment key={genre}>
@@ -1051,7 +1051,7 @@ import {
   FaClock,
   FaGlobe
 } from "react-icons/fa";
-import { useAuth } from "../../auth/AuthContext"; 
+import { useAuth } from "../../auth/AuthContext";
 import axios from "axios";
 
 interface LiveClassProps {
@@ -1122,7 +1122,7 @@ const LiveClass: React.FC<LiveClassProps> = ({
   onSubjectSelect,
 }) => {
   const history = useHistory();
-  const { isLoggedIn } = useAuth(); 
+  const { isLoggedIn } = useAuth();
   const [isMobile, setIsMobile] = useState(false);
   const [isTablet, setIsTablet] = useState(false);
   const videoRef = useRef<HTMLVideoElement>(null);
@@ -1142,12 +1142,12 @@ const LiveClass: React.FC<LiveClassProps> = ({
 
     checkDevice();
     window.addEventListener('resize', checkDevice);
-    
+
     return () => {
       window.removeEventListener('resize', checkDevice);
     };
   }, []);
-  
+
   const videoUrls = [
     "https://hawc-sample-video.s3.ap-south-1.amazonaws.com/PTS+Introduction+Quantum+Mechanical+Model.mp4",
     "https://hawc-sample-video.s3.ap-south-1.amazonaws.com/Capacitor.mp4",
@@ -1171,8 +1171,8 @@ const LiveClass: React.FC<LiveClassProps> = ({
       genres: ["Science", "Quantum", "Theory"],
       description:
         "Fundamental theory in physics describing nature at small scales. We'll discuss wave-particle duality, quantum states, and real-world applications.",
-      videoUrl: videoUrls[0], 
-      isLive: true, 
+      videoUrl: videoUrls[0],
+      isLive: true,
     },
     {
       id: 1,
@@ -1186,7 +1186,7 @@ const LiveClass: React.FC<LiveClassProps> = ({
       genres: ["Science", "Life", "Molecular"],
       description:
         "Exploring the fundamental unit of life - the cell. In this session, we will dive into cell structure, organelles, and their functions, along with an overview of cell communication and division.",
-      videoUrl: videoUrls[2], 
+      videoUrl: videoUrls[2],
       isLive: false,
     },
     {
@@ -1201,7 +1201,7 @@ const LiveClass: React.FC<LiveClassProps> = ({
       genres: ["Science", "Animal", "Behavior"],
       description:
         "Understanding patterns and reasons behind animal actions. We'll explore instinctive behaviors, learned responses, and how environment shapes animal life.",
-      videoUrl: videoUrls[1], 
+      videoUrl: videoUrls[1],
       isLive: false,
     },
     {
@@ -1216,7 +1216,7 @@ const LiveClass: React.FC<LiveClassProps> = ({
       genres: ["Science", "Molecular", "Reactions"],
       description:
         "Study of carbon-containing compounds and their reactions. This class covers hydrocarbons, functional groups, and reaction mechanisms.",
-      videoUrl: videoUrls[5], 
+      videoUrl: videoUrls[5],
       isLive: false,
     },
     {
@@ -1231,7 +1231,7 @@ const LiveClass: React.FC<LiveClassProps> = ({
       genres: ["Mathematics", "Analysis", "Applications"],
       description:
         "Mathematical study of continuous change. Learn limits, derivatives, integrals, and their applications in science and engineering.",
-      videoUrl: videoUrls[4], 
+      videoUrl: videoUrls[4],
       isLive: false,
     },
   ];
@@ -1254,24 +1254,24 @@ const LiveClass: React.FC<LiveClassProps> = ({
     } else if (lowerTopic.includes('math') || lowerTopic.includes('calculus')) {
       return "Maths";
     }
-    return "Physics"; 
+    return "Physics";
   };
 
   const formatDate = (dateString: string): string => {
     const date = new Date(dateString);
-    return date.toLocaleDateString('en-US', { 
-      month: 'short', 
-      day: 'numeric', 
-      year: 'numeric' 
+    return date.toLocaleDateString('en-US', {
+      month: 'short',
+      day: 'numeric',
+      year: 'numeric'
     });
   };
 
   const formatTime = (dateString: string): string => {
     const date = new Date(dateString);
-    return date.toLocaleTimeString('en-US', { 
-      hour: 'numeric', 
+    return date.toLocaleTimeString('en-US', {
+      hour: 'numeric',
       minute: '2-digit',
-      hour12: true 
+      hour12: true
     });
   };
 
@@ -1279,8 +1279,8 @@ const LiveClass: React.FC<LiveClassProps> = ({
     const now = new Date();
     const classStartTime = new Date(startDate);
     const classEndTime = new Date(endDate);
-    const oneHourBefore = new Date(classStartTime.getTime() - (60 * 60 * 1000)); 
-    
+    const oneHourBefore = new Date(classStartTime.getTime() - (60 * 60 * 1000));
+
     return now >= oneHourBefore && now <= classEndTime;
   };
 
@@ -1327,7 +1327,7 @@ const LiveClass: React.FC<LiveClassProps> = ({
         }
 
         const response = await axios.get<ApiResponse>(
-          "https://lms.hawc.in/api/staff/myclasses",
+          `${import.meta.env.VITE_API_URL}/api/staff/myclasses`,
           {
             headers: { Authorization: `Bearer ${bearerToken}` },
           }
@@ -1345,15 +1345,15 @@ const LiveClass: React.FC<LiveClassProps> = ({
 
           const validClasses = response.data.data.liveClasses
             .filter(apiClass => !isClassExpired(apiClass.end_date))
-            .slice(0, 5); 
+            .slice(0, 5);
 
           const formattedClasses: ClassInfo[] = validClasses.map((apiClass, index) => {
             const subject = getSubjectFromTopic(apiClass.short_name);
             const shouldBeLive = shouldShowLive(apiClass.start_date, apiClass.end_date);
-            
+
             return {
               id: apiClass.id,
-              src: getSubjectImage(index), 
+              src: getSubjectImage(index),
               alt: apiClass.short_name,
               subject: apiClass.short_name,
               time: formatTime(apiClass.start_date),
@@ -1363,7 +1363,7 @@ const LiveClass: React.FC<LiveClassProps> = ({
               description: apiClass.description || apiClass.long_name || "Live class session",
               videoUrl: videoUrls[index % videoUrls.length],
               language: "English",
-              isLive: shouldBeLive, 
+              isLive: shouldBeLive,
               meetingId: apiClass.meeting_id,
               token: apiClass.token,
               startDate: apiClass.start_date,
@@ -1407,7 +1407,7 @@ const LiveClass: React.FC<LiveClassProps> = ({
       videoRef.current.muted = isMuted;
     }
   }, [isMuted, showVideo]);
-  
+
   useEffect(() => {
     const handleResize = () => {
       const vh = window.innerHeight;
@@ -1422,7 +1422,7 @@ const LiveClass: React.FC<LiveClassProps> = ({
 
     handleResize();
     window.addEventListener('resize', handleResize);
-    
+
     return () => {
       window.removeEventListener('resize', handleResize);
     };
@@ -1525,7 +1525,7 @@ const LiveClass: React.FC<LiveClassProps> = ({
   // };
 
 
-  
+
 
   const toggleMute = () => {
     if (!isLoggedIn) {
@@ -1549,8 +1549,8 @@ const LiveClass: React.FC<LiveClassProps> = ({
     // } else {
     //   // console.log("No token available for this class");
     // }
-    
-    history.push("/live-class", { 
+
+    history.push("/live-class", {
       classInfo: {
         id: classInfo.id,
         subject: classInfo.subject,
@@ -1591,180 +1591,178 @@ const LiveClass: React.FC<LiveClassProps> = ({
         </div>
       </div>
     );
-    
-  }if (isMobile) {
-  return (
-    <div className={`relative w-full overflow-hidden mb-20 ${isDarkMode ? "bg-[#091E37]" : "bg-gray-100"}`}>
-      {notification && (
-        <div className="fixed top-4 left-1/2 transform -translate-x-1/2 bg-red-600 text-white px-6 py-3 rounded-lg shadow-lg z-50 animate-fade-in">
-          {notification}
-        </div>
-      )}
-      <div className="h-full flex flex-col"> 
-        {currentImage && (
-          <>
-            <div 
-              className="relative w-full rounded-xl overflow-hidden mx-auto"
-              onTouchStart={(e) => {
-                setTouchStart({
-                  x: e.targetTouches[0].clientX,
-                  y: e.targetTouches[0].clientY,
-                  time: Date.now()
-                });
-                setTouchEnd({
-                  x: e.targetTouches[0].clientX,
-                  y: e.targetTouches[0].clientY,
-                  time: Date.now()
-                });
-              }}
-              onTouchMove={(e) => {
-                setTouchEnd({
-                  x: e.targetTouches[0].clientX,
-                  y: e.targetTouches[0].clientY,
-                  time: Date.now()
-                });
-              }}
-              onTouchEnd={(e) => {
-                if (images.length === 0 || isAnimating) return;
 
-                const touchStartObj = touchStart;
-                const touchEndObj = touchEnd;
-                
-                if (!touchStartObj || !touchEndObj) return;
-                const swipeDistanceX = touchStartObj.x - touchEndObj.x;
-                const swipeDistanceY = touchStartObj.y - touchEndObj.y;
-                const swipeTime = touchEndObj.time - touchStartObj.time;
-                const swipeThreshold = 50;
-                const maxSwipeTime = 300; 
-                if (
-                  Math.abs(swipeDistanceX) > swipeThreshold &&
-                  Math.abs(swipeDistanceX) > Math.abs(swipeDistanceY) &&
-                  swipeTime < maxSwipeTime
-                ) {
-                  e.preventDefault();
-                  
-                  if (swipeDistanceX > swipeThreshold) {
-                    setCenterIndex((prev) => (prev + 1) % images.length);
-                  } else if (swipeDistanceX < -swipeThreshold) {
-                    setCenterIndex((prev) => (prev - 1 + images.length) % images.length);
-                  }
-                }
-              }}
-            >
+  } if (isMobile) {
+    return (
+      <div className={`relative w-full overflow-hidden mb-20 ${isDarkMode ? "bg-[#091E37]" : "bg-gray-100"}`}>
+        {notification && (
+          <div className="fixed top-4 left-1/2 transform -translate-x-1/2 bg-red-600 text-white px-6 py-3 rounded-lg shadow-lg z-50 animate-fade-in">
+            {notification}
+          </div>
+        )}
+        <div className="h-full flex flex-col">
+          {currentImage && (
+            <>
               <div
-                className="cursor-pointer w-full h-full active:scale-95 transition-transform duration-150"
-                onClick={() => {
-                  handleJoinClass(currentImage);
+                className="relative w-full rounded-xl overflow-hidden mx-auto"
+                onTouchStart={(e) => {
+                  setTouchStart({
+                    x: e.targetTouches[0].clientX,
+                    y: e.targetTouches[0].clientY,
+                    time: Date.now()
+                  });
+                  setTouchEnd({
+                    x: e.targetTouches[0].clientX,
+                    y: e.targetTouches[0].clientY,
+                    time: Date.now()
+                  });
+                }}
+                onTouchMove={(e) => {
+                  setTouchEnd({
+                    x: e.targetTouches[0].clientX,
+                    y: e.targetTouches[0].clientY,
+                    time: Date.now()
+                  });
+                }}
+                onTouchEnd={(e) => {
+                  if (images.length === 0 || isAnimating) return;
+
+                  const touchStartObj = touchStart;
+                  const touchEndObj = touchEnd;
+
+                  if (!touchStartObj || !touchEndObj) return;
+                  const swipeDistanceX = touchStartObj.x - touchEndObj.x;
+                  const swipeDistanceY = touchStartObj.y - touchEndObj.y;
+                  const swipeTime = touchEndObj.time - touchStartObj.time;
+                  const swipeThreshold = 50;
+                  const maxSwipeTime = 300;
+                  if (
+                    Math.abs(swipeDistanceX) > swipeThreshold &&
+                    Math.abs(swipeDistanceX) > Math.abs(swipeDistanceY) &&
+                    swipeTime < maxSwipeTime
+                  ) {
+                    e.preventDefault();
+
+                    if (swipeDistanceX > swipeThreshold) {
+                      setCenterIndex((prev) => (prev + 1) % images.length);
+                    } else if (swipeDistanceX < -swipeThreshold) {
+                      setCenterIndex((prev) => (prev - 1 + images.length) % images.length);
+                    }
+                  }
                 }}
               >
-                <img
-                  src={currentImage.src}
-                  alt={currentImage.alt}
-                  className="w-full h-60 object-contain bg-black"
-                />
-                {currentImage.isLive && (
-                  <div className="absolute top-4 right-4 bg-red-600 text-white px-2 py-1 rounded-full text-xs font-semibold flex items-center gap-1">
-                    <span className="text-red-400">●</span> LIVE
-                  </div>
-                )}
-                <div className={`absolute bottom-4 left-4 ${isDarkMode ? "text-white" : "text-gray-900"}`}>
-                  <h3 className="font-bold text-lg">{currentImage.subject}</h3>
-                  <p className="text-sm">{currentImage.topic}</p>
-                </div>
-                <button
-                  onClick={(e) => {
-                    e.stopPropagation();
+                <div
+                  className="cursor-pointer w-full h-full active:scale-95 transition-transform duration-150"
+                  onClick={() => {
                     handleJoinClass(currentImage);
                   }}
-                  className={`absolute bottom-4 right-4 text-white p-2 rounded-full flex items-center justify-center transition-all duration-300 bg-red-600 hover:bg-red-700 active:scale-95`}
                 >
-                  <FaPlay className="text-sm" />
-                </button>
+                  <img
+                    src={currentImage.src}
+                    alt={currentImage.alt}
+                    className="w-full h-60 object-contain bg-black"
+                  />
+                  {currentImage.isLive && (
+                    <div className="absolute top-4 right-4 bg-red-600 text-white px-2 py-1 rounded-full text-xs font-semibold flex items-center gap-1">
+                      <span className="text-red-400">●</span> LIVE
+                    </div>
+                  )}
+                  <div className={`absolute bottom-4 left-4 ${isDarkMode ? "text-white" : "text-gray-900"}`}>
+                    <h3 className="font-bold text-lg">{currentImage.subject}</h3>
+                    <p className="text-sm">{currentImage.topic}</p>
+                  </div>
+                  <button
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      handleJoinClass(currentImage);
+                    }}
+                    className={`absolute bottom-4 right-4 text-white p-2 rounded-full flex items-center justify-center transition-all duration-300 bg-red-600 hover:bg-red-700 active:scale-95`}
+                  >
+                    <FaPlay className="text-sm" />
+                  </button>
+                </div>
               </div>
-            </div>
-            
-            {/* Indicator Dots */}
-            <div className="flex justify-center space-x-2 my-4">
-              {images.map((_, index) => (
-                <button
-                  key={index}
-                  onClick={() => {
-                    if (!isAnimating) {
-                      handleClick(index);
-                    }
-                  }}
-                  className={`w-2 h-2 rounded-full transition-all duration-300 ${
-                    index === centerIndex 
-                      ? 'bg-red-600 w-4' 
-                      : isDarkMode 
-                        ? 'bg-white/50' 
+
+              {/* Indicator Dots */}
+              <div className="flex justify-center space-x-2 my-4">
+                {images.map((_, index) => (
+                  <button
+                    key={index}
+                    onClick={() => {
+                      if (!isAnimating) {
+                        handleClick(index);
+                      }
+                    }}
+                    className={`w-2 h-2 rounded-full transition-all duration-300 ${index === centerIndex
+                      ? 'bg-red-600 w-4'
+                      : isDarkMode
+                        ? 'bg-white/50'
                         : 'bg-black/50'
-                  }`}
-                />
-              ))}
-            </div>
-            <div className={`flex-1 p-4 overflow-y-auto ${isDarkMode ? "bg-[#091E37]" : "bg-gray-100"}`}>
-              <div className="mb-4">
-                <h2 className={`text-xl font-bold mb-2 ${isDarkMode ? "text-white" : "text-gray-900"}`}>
-                  {currentImage.topic}
-                </h2>
-                <div className="flex flex-wrap items-center gap-2 mb-2">
-                  <div className={`flex items-center gap-1 text-sm ${isDarkMode ? "text-white" : "text-gray-700"}`}>
-                    <FaCalendarAlt className={isDarkMode ? "text-white" : "text-gray-700"} />
-                    <span className="ml-1">{currentImage.date}</span>
-                  </div>
-                  <div className={isDarkMode ? "text-white" : "text-gray-700"}>●</div>
-                  <div className={`flex items-center gap-1 text-sm ${isDarkMode ? "text-white" : "text-gray-700"}`}>
-                    <FaClock className={isDarkMode ? "text-white" : "text-gray-700"} />
-                    <span className="ml-1">{currentImage.time}</span>
-                  </div>
-                  <div className={isDarkMode ? "text-white" : "text-gray-700"}>●</div>
-                  <div className={`flex items-center gap-1 text-sm ${isDarkMode ? "text-white" : "text-gray-700"}`}>
-                    <FaGlobe className={isDarkMode ? "text-white" : "text-gray-700"} />
-                    <span className="ml-1">{currentImage.language}</span>
-                  </div>
-                </div>
-                <p className={`text-sm mb-4 ${isDarkMode ? "text-gray-300" : "text-gray-600"}`}>
-                  {currentImage.description}
-                </p>
+                      }`}
+                  />
+                ))}
               </div>
-          
-              <div className="mb-6">
-                <h3 className={`text-lg font-semibold mb-3 ${isDarkMode ? "text-white" : "text-gray-900"}`}>
-                  Select Subject:
-                </h3>
-                <div className="flex overflow-x-auto pb-2 space-x-2 scrollbar-hide">
-                  {defaultImages.map((subj) => {
-                    const isSelected = selectedSubjectId === subj.id;
-                    return (
-                      <button
-                        key={subj.id}
-                        onClick={() => {
-                          if (!isAnimating) {
-                            onSubjectSelect(subj.id);
-                          }
-                        }}
-                        className={`px-4 py-2 text-sm rounded-full font-medium whitespace-nowrap transition-colors flex-shrink-0 ${
-                          isSelected 
-                            ? isDarkMode 
-                              ? "bg-white text-black" 
+              <div className={`flex-1 p-4 overflow-y-auto ${isDarkMode ? "bg-[#091E37]" : "bg-gray-100"}`}>
+                <div className="mb-4">
+                  <h2 className={`text-xl font-bold mb-2 ${isDarkMode ? "text-white" : "text-gray-900"}`}>
+                    {currentImage.topic}
+                  </h2>
+                  <div className="flex flex-wrap items-center gap-2 mb-2">
+                    <div className={`flex items-center gap-1 text-sm ${isDarkMode ? "text-white" : "text-gray-700"}`}>
+                      <FaCalendarAlt className={isDarkMode ? "text-white" : "text-gray-700"} />
+                      <span className="ml-1">{currentImage.date}</span>
+                    </div>
+                    <div className={isDarkMode ? "text-white" : "text-gray-700"}>●</div>
+                    <div className={`flex items-center gap-1 text-sm ${isDarkMode ? "text-white" : "text-gray-700"}`}>
+                      <FaClock className={isDarkMode ? "text-white" : "text-gray-700"} />
+                      <span className="ml-1">{currentImage.time}</span>
+                    </div>
+                    <div className={isDarkMode ? "text-white" : "text-gray-700"}>●</div>
+                    <div className={`flex items-center gap-1 text-sm ${isDarkMode ? "text-white" : "text-gray-700"}`}>
+                      <FaGlobe className={isDarkMode ? "text-white" : "text-gray-700"} />
+                      <span className="ml-1">{currentImage.language}</span>
+                    </div>
+                  </div>
+                  <p className={`text-sm mb-4 ${isDarkMode ? "text-gray-300" : "text-gray-600"}`}>
+                    {currentImage.description}
+                  </p>
+                </div>
+
+                <div className="mb-6">
+                  <h3 className={`text-lg font-semibold mb-3 ${isDarkMode ? "text-white" : "text-gray-900"}`}>
+                    Select Subject:
+                  </h3>
+                  <div className="flex overflow-x-auto pb-2 space-x-2 scrollbar-hide">
+                    {defaultImages.map((subj) => {
+                      const isSelected = selectedSubjectId === subj.id;
+                      return (
+                        <button
+                          key={subj.id}
+                          onClick={() => {
+                            if (!isAnimating) {
+                              onSubjectSelect(subj.id);
+                            }
+                          }}
+                          className={`px-4 py-2 text-sm rounded-full font-medium whitespace-nowrap transition-colors flex-shrink-0 ${isSelected
+                            ? isDarkMode
+                              ? "bg-white text-black"
                               : "bg-[#091E37] text-white"
-                            : isDarkMode 
-                              ? "text-white bg-white/20" 
+                            : isDarkMode
+                              ? "text-white bg-white/20"
                               : "text-gray-900 bg-gray-200"
-                        }`}
-                      >
-                        {subj.subject}
-                      </button>
-                    );
-                  })}
+                            }`}
+                        >
+                          {subj.subject}
+                        </button>
+                      );
+                    })}
+                  </div>
                 </div>
               </div>
-            </div>
-          </>
-        )}
-      </div>
-      <style>{`
+            </>
+          )}
+        </div>
+        <style>{`
         .scrollbar-hide {
           -ms-overflow-style: none;
           scrollbar-width: none;
@@ -1773,10 +1771,10 @@ const LiveClass: React.FC<LiveClassProps> = ({
           display: none;
         }
       `}</style>
-    </div>
-  );
-}
-  
+      </div>
+    );
+  }
+
   if (isTablet) {
     return (
       <div className="flex flex-col w-full h-full relative overflow-hidden">
@@ -1806,7 +1804,7 @@ const LiveClass: React.FC<LiveClassProps> = ({
               <div className="absolute inset-0 bg-gradient-to-r from-black/90 via-black/60 to-black/30"></div>
               <div className="absolute inset-0 bg-gradient-to-b from-transparent via-transparent to-black/70"></div>
               <div className="absolute inset-0 bg-gradient-to-r from-black/80 via-transparent to-transparent w-1/2"></div>
-            
+
               {showVideo && isLoggedIn && (
                 <button
                   onClick={toggleMute}
@@ -1848,7 +1846,7 @@ const LiveClass: React.FC<LiveClassProps> = ({
               <p className="text-white text-sm max-w-2xl mb-8 leading-relaxed">
                 {currentImage.description}
               </p>
-              
+
               <div className="flex flex-wrap gap-4 mb-8">
                 {defaultImages.map((subj) => {
                   const isSelected = selectedSubjectId === subj.id;
@@ -1856,9 +1854,8 @@ const LiveClass: React.FC<LiveClassProps> = ({
                     <button
                       key={subj.id}
                       onClick={() => onSubjectSelect(subj.id)}
-                      className={`px-4 py-2 text-xs rounded-full font-medium transition-all duration-300 ${
-                        isSelected ? "bg-white text-black shadow-lg" : "text-white hover:bg-white/20"
-                      }`}
+                      className={`px-4 py-2 text-xs rounded-full font-medium transition-all duration-300 ${isSelected ? "bg-white text-black shadow-lg" : "text-white hover:bg-white/20"
+                        }`}
                     >
                       {subj.subject}
                     </button>
@@ -1889,7 +1886,7 @@ const LiveClass: React.FC<LiveClassProps> = ({
                   )}
                 </div>
               </div>
-              
+
               <button
                 onClick={() => handleJoinClass(currentImage)}
                 className={`py-3 px-6 rounded-lg flex items-center text-sm font-semibold transition-all duration-300 bg-[#123a66] hover:bg-[#0f2e52] text-white hover:scale-105`}
@@ -1918,7 +1915,7 @@ const LiveClass: React.FC<LiveClassProps> = ({
       </div>
     );
   }
-  
+
   return (
     <div className="flex w-full relative overflow-hidden h-[88vh] top-2 ">
       {notification && (
@@ -1947,7 +1944,7 @@ const LiveClass: React.FC<LiveClassProps> = ({
             <div className="absolute inset-0 bg-gradient-to-r from-black/90 via-black/60 to-black/30"></div>
             <div className="absolute inset-0 bg-gradient-to-b from-transparent via-transparent to-black/70"></div>
             <div className="absolute inset-0 bg-gradient-to-r from-black/80 via-transparent to-transparent w-1/2"></div>
-          
+
             {showVideo && isLoggedIn && (
               <button
                 onClick={toggleMute}
@@ -1957,12 +1954,12 @@ const LiveClass: React.FC<LiveClassProps> = ({
               </button>
             )}
           </div>
-          
+
           <div className="relative z-10 flex flex-col justify-center items-center pl-16 w-80 gap-2" style={{ minHeight: `${cardSize.height * 3 + 80}px` }}>
             {images.length > 1 && (
               <>
                 <div className="flex justify-center mb-2">
-                  <div 
+                  <div
                     onClick={moveUp}
                     className="p-2 bg-black/60 backdrop-blur-sm rounded-full text-white hover:bg-black/80 transition-all duration-300 hover:scale-110 border border-white/20 shadow-lg active:scale-95 cursor-pointer"
                   >
@@ -1971,7 +1968,7 @@ const LiveClass: React.FC<LiveClassProps> = ({
                 </div>
               </>
             )}
-            
+
             {getDisplayImages().map((img, index) => {
               let animationClass = "";
               if (images.length > 1) {
@@ -1979,8 +1976,8 @@ const LiveClass: React.FC<LiveClassProps> = ({
                   index === 0
                     ? "animate-slide-up-from-bottom"
                     : index === 2
-                    ? "animate-slide-down-from-top"
-                    : "animate-fade-in-scale";
+                      ? "animate-slide-down-from-top"
+                      : "animate-fade-in-scale";
               } else {
                 animationClass = "animate-fade-in-scale";
               }
@@ -1988,13 +1985,12 @@ const LiveClass: React.FC<LiveClassProps> = ({
               return (
                 <div
                   key={`${img.id}-${animateKey}-${index}`}
-                  className={`relative cursor-pointer transition-all duration-500 transform ${
-                    images.length === 1 
-                      ? "z-20 brightness-90 shadow-2xl"
-                      : index === 1
+                  className={`relative cursor-pointer transition-all duration-500 transform ${images.length === 1
+                    ? "z-20 brightness-90 shadow-2xl"
+                    : index === 1
                       ? "z-20 brightness-90 shadow-2xl"
                       : "z-10 hover:brightness-110 opacity-90"
-                  } ${animationClass}`}
+                    } ${animationClass}`}
                   style={{ animationDuration: "500ms", animationFillMode: "both" }}
                   onClick={() => {
                     if (images.length === 1) return;
@@ -2004,7 +2000,7 @@ const LiveClass: React.FC<LiveClassProps> = ({
                     }
                   }}
                 >
-                  <div 
+                  <div
                     className="relative rounded-xl overflow-hidden shadow-xl bg-black/10 backdrop-blur-sm border border-white/20"
                     style={{ width: `${cardSize.width}px`, height: `${cardSize.height}px` }}
                   >
@@ -2037,10 +2033,10 @@ const LiveClass: React.FC<LiveClassProps> = ({
                 </div>
               );
             })}
-            
+
             {images.length > 1 && (
               <div className="flex justify-center mt-2">
-                <div 
+                <div
                   onClick={moveDown}
                   className="p-2 bg-black/60 backdrop-blur-sm rounded-full text-white hover:bg-black/80 transition-all duration-300 hover:scale-110 border border-white/20 shadow-lg active:scale-95 cursor-pointer"
                 >
@@ -2049,7 +2045,7 @@ const LiveClass: React.FC<LiveClassProps> = ({
               </div>
             )}
           </div>
-          
+
           <div
             className="flex-1 flex flex-col justify-center items-start pl-20 pr-8 relative z-10"
             style={{ opacity: contentOpacity, transition: "opacity 300ms ease-in-out" }}
@@ -2059,7 +2055,7 @@ const LiveClass: React.FC<LiveClassProps> = ({
                 {apiClasses.length} {apiClasses.length === 1 ? 'Class' : 'Classes'}
               </div>
             )} */}
-            
+
             <div className="flex gap-2 mb-4 animate-fade-in">
               {currentImage.genres.map((genre, index) => (
                 <React.Fragment key={genre}>
@@ -2106,9 +2102,8 @@ const LiveClass: React.FC<LiveClassProps> = ({
                     <button
                       key={subj.id}
                       onClick={() => onSubjectSelect(subj.id)}
-                      className={`px-4 py-2 text-xs rounded-full font-medium transition-all duration-300 ${
-                        isSelected ? "bg-white text-black shadow-lg" : "text-white hover:bg-white/20"
-                      }`}
+                      className={`px-4 py-2 text-xs rounded-full font-medium transition-all duration-300 ${isSelected ? "bg-white text-black shadow-lg" : "text-white hover:bg-white/20"
+                        }`}
                     >
                       {subj.subject}
                     </button>

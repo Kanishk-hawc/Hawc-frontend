@@ -112,7 +112,7 @@
 
 //     try {
 //       const mobileNumber = parseInt(mobile, 10);
-//       const url = "https://lms.hawc.in/api/register/student";
+//       const url = `${import.meta.env.VITE_API_URL}/api/register/student`;
 //       const requestData = {
 //         name: `${firstName}${lastName}`,
 //         email,
@@ -221,7 +221,7 @@
 //                   : "bg-gray-100 dark:bg-gray-800 border-gray-300 dark:border-gray-700 text-gray-700 dark:text-gray-300"
 //               }`}
 //             >
-              
+
 //               <FaUserGraduate className="mx-auto mb-1" />
 //               Student
 //             </div> */}
@@ -526,10 +526,10 @@
 //       };
 
 //       if (role === "student") {
-//         url = "http://lms.hawc.in/api/register/student";
+//         url = `${import.meta.env.VITE_API_URL}/api/register/student`;
 //         requestData.class_id = selectedClass;
 //       } else {
-//         url = "http://lms.hawc.in/api/register/lecturer";
+//         url = `${import.meta.env.VITE_API_URL}/api/register/lecturer`;
 //         // Teachers don't need class_id
 //         delete requestData.class_id;
 //       }
@@ -927,7 +927,7 @@
 
 //     try {
 //       const mobileNumber = parseInt(mobile, 10);
-//       const url = "https://lms.hawc.in/api/register/student";
+//       const url = `${import.meta.env.VITE_API_URL}/api/register/student`;
 //       const requestData = {
 //         name: `${firstName}${lastName}`,
 //         email,
@@ -1036,7 +1036,7 @@
 //                   : "bg-gray-100 dark:bg-gray-800 border-gray-300 dark:border-gray-700 text-gray-700 dark:text-gray-300"
 //               }`}
 //             >
-              
+
 //               <FaUserGraduate className="mx-auto mb-1" />
 //               Student
 //             </div> */}
@@ -1233,7 +1233,7 @@ import axios from "axios";
 type SignupPanelProps = {
   isOpen: boolean;
   onClose: () => void;
-  onSignupSuccess: (user: any) => void; 
+  onSignupSuccess: (user: any) => void;
 };
 
 interface BoardOption {
@@ -1252,7 +1252,7 @@ const SignupPanel: React.FC<SignupPanelProps> = ({
   onClose,
   onSignupSuccess,
 }) => {
-  const [role, ] = useState<"student" | "teacher">("student");
+  const [role,] = useState<"student" | "teacher">("student");
   const [firstName, setFirstName] = useState("");
   const [lastName, setLastName] = useState("");
   const [email, setEmail] = useState("");
@@ -1273,9 +1273,9 @@ const SignupPanel: React.FC<SignupPanelProps> = ({
     { id: 3, name: "CBSE" },
   ];
   const allClasses: ClassOption[] = [
-    { id: 2, name: "Class 10", boardId: 1 }, 
+    { id: 2, name: "Class 10", boardId: 1 },
     { id: 4, name: "Class 10", boardId: 3 },
-    { id: 5, name: "Class 11", boardId: 3 }, 
+    { id: 5, name: "Class 11", boardId: 3 },
   ];
 
   useEffect(() => {
@@ -1341,7 +1341,7 @@ const SignupPanel: React.FC<SignupPanelProps> = ({
 
     try {
       const mobileNumber = parseInt(mobile, 10);
-      const url = "https://lms.hawc.in/api/register/student";
+      const url = `${import.meta.env.VITE_API_URL}/api/register/student`;
       const requestData = {
         name: ``,
         email,
@@ -1389,11 +1389,11 @@ const SignupPanel: React.FC<SignupPanelProps> = ({
           // Handle server errors including email already exists
           if (err.response.data && typeof err.response.data === 'object') {
             const serverResponse = err.response.data;
-            
+
             // Check for the specific response structure you're getting
-            if (serverResponse.success === false && 
-                serverResponse.message === "Validation Error." && 
-                serverResponse.data === "Email already exists. Try different Email ID.") {
+            if (serverResponse.success === false &&
+              serverResponse.message === "Validation Error." &&
+              serverResponse.data === "Email already exists. Try different Email ID.") {
               setError("This email address is already registered. Please use a different email or try logging in.");
             }
             // Check for email already exists error in various possible response formats
@@ -1402,9 +1402,9 @@ const SignupPanel: React.FC<SignupPanelProps> = ({
             } else if (serverResponse.errors && serverResponse.errors.email) {
               setError(`Email: ${serverResponse.errors.email.join(", ")}`);
             } else if (serverResponse.error && typeof serverResponse.error === 'string') {
-              if (serverResponse.error.toLowerCase().includes('email') || 
-                  serverResponse.error.toLowerCase().includes('already') ||
-                  serverResponse.error.toLowerCase().includes('exist')) {
+              if (serverResponse.error.toLowerCase().includes('email') ||
+                serverResponse.error.toLowerCase().includes('already') ||
+                serverResponse.error.toLowerCase().includes('exist')) {
                 setError("This email address is already registered. Please use a different email or try logging in.");
               } else {
                 setError(serverResponse.error);
@@ -1447,9 +1447,8 @@ const SignupPanel: React.FC<SignupPanelProps> = ({
         <div className="fixed inset-0 bg-black/30 backdrop-blur-sm z-40"></div>
       )}
       <div
-        className={`fixed top-0 right-0 scrollbar-hide h-full w-80 md:w-[400px] lg:w-[500px] bg-white dark:bg-gray-900 shadow-lg transform transition-transform duration-300 z-50 ${
-          isOpen ? "translate-x-0" : "translate-x-full"
-        } flex flex-col overflow-y-auto`}
+        className={`fixed top-0 right-0 scrollbar-hide h-full w-80 md:w-[400px] lg:w-[500px] bg-white dark:bg-gray-900 shadow-lg transform transition-transform duration-300 z-50 ${isOpen ? "translate-x-0" : "translate-x-full"
+          } flex flex-col overflow-y-auto`}
       >
         <div className="flex items-center p-4 mt-9">
           <button

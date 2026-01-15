@@ -4,7 +4,7 @@ import axios from "axios";
 import { useAuth } from "../../auth/AuthContext";
 import { FaEye, FaEyeSlash } from "react-icons/fa";
 
-axios.defaults.baseURL = "https://lms.hawc.in/";
+axios.defaults.baseURL = import.meta.env.VITE_API_URL;
 axios.defaults.withCredentials = true;
 
 const Login: React.FC = () => {
@@ -34,14 +34,14 @@ const Login: React.FC = () => {
       return;
     }
     if (!validateEmail()) return;
-    
+
     setLoading(true);
     setError("");
 
     try {
       await axios.get("/sanctum/csrf-cookie");
       const response = await axios.post(
-        "/api/login", 
+        "/api/login",
         { email, password }
       );
 
@@ -58,9 +58,9 @@ const Login: React.FC = () => {
           class_id: data.class_id,
           ...data
         };
-        
+
         login(userData);
-        history.push("/"); 
+        history.push("/");
       } else {
         setError("Login failed: No user data received");
       }
@@ -77,7 +77,7 @@ const Login: React.FC = () => {
         <div className="absolute top-0 bottom-0 left-1/3 w-[2px] bg-white/20">
         </div>
         <div className="absolute top-0 bottom-0 left-2/3 w-[2px] bg-white/20"></div>
-       <div className="absolute left-0 right-0 top-1/3 h-[2px] bg-white/20"></div>
+        <div className="absolute left-0 right-0 top-1/3 h-[2px] bg-white/20"></div>
         <div className="absolute left-0 right-0 top-2/3 h-[2px] bg-white/20"></div>
 
       </div>
@@ -88,62 +88,62 @@ const Login: React.FC = () => {
             <h1 className="xl:text-5xl text-4xl font-semibold text-[#00a67d]">HawC</h1>
           </div>
           <h2 className="xl:text-3xl text-2xl font-semibold text-white mb-2">
-            Welcome Back 
+            Welcome Back
             <span className="text-yellow-400 ml-2">👋</span>
           </h2>
           <p className="text-gray-400 mt-2 mb-10 xl:text-lg text-[13px]">
             Let's continue your learning journey...
           </p>
-          
+
           {error && <p className="text-red-500 mb-4">{error}</p>}
 
           <div className="mb-8 space-y-6">
             <div>
-                <label className="text-gray-300 text-[15px] block mb-2">Email</label>
-                <div className="relative">
-                    <input
-                        type="email"
-                        placeholder="Email"
-                        value={email}
-                        onChange={(e) => setEmail(e.target.value)}
-                        onBlur={validateEmail}
-                        className="bg-[#2a2a2a] text-white px-4 py-4 rounded-lg border border-gray-700 outline-none w-full xl:text-lg text-base h-14 placeholder-gray-500 focus:border-[#00a67d] transition-colors"
-                    />
-                </div>
-                {emailWarning && <p className="text-red-500 text-xs mt-1">{emailWarning}</p>}
+              <label className="text-gray-300 text-[15px] block mb-2">Email</label>
+              <div className="relative">
+                <input
+                  type="email"
+                  placeholder="Email"
+                  value={email}
+                  onChange={(e) => setEmail(e.target.value)}
+                  onBlur={validateEmail}
+                  className="bg-[#2a2a2a] text-white px-4 py-4 rounded-lg border border-gray-700 outline-none w-full xl:text-lg text-base h-14 placeholder-gray-500 focus:border-[#00a67d] transition-colors"
+                />
+              </div>
+              {emailWarning && <p className="text-red-500 text-xs mt-1">{emailWarning}</p>}
             </div>
 
             <div>
-                <label className="text-gray-300 text-[15px] block mb-2">Password</label>
-                <div className="relative flex items-center">
-                    <input
-                        type={showPassword ? "text" : "password"}
-                        placeholder="Password"
-                        value={password}
-                        onChange={(e) => setPassword(e.target.value)}
-                        onKeyPress={(e) => e.key === 'Enter' && handleLogin()}
-                        className="bg-[#2a2a2a] text-white px-4 py-4 rounded-lg border border-gray-700 outline-none w-full xl:text-lg text-base h-14 placeholder-gray-500 focus:border-[#00a67d] transition-colors pr-12"
-                    />
-                     <button
-                        type="button"
-                        onClick={() => setShowPassword(!showPassword)}
-                        className="absolute right-4 text-gray-400 hover:text-white"
-                    >
-                        {showPassword ? <FaEyeSlash size={20} /> : <FaEye size={20} />}
-                    </button>
-                </div>
+              <label className="text-gray-300 text-[15px] block mb-2">Password</label>
+              <div className="relative flex items-center">
+                <input
+                  type={showPassword ? "text" : "password"}
+                  placeholder="Password"
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
+                  onKeyPress={(e) => e.key === 'Enter' && handleLogin()}
+                  className="bg-[#2a2a2a] text-white px-4 py-4 rounded-lg border border-gray-700 outline-none w-full xl:text-lg text-base h-14 placeholder-gray-500 focus:border-[#00a67d] transition-colors pr-12"
+                />
+                <button
+                  type="button"
+                  onClick={() => setShowPassword(!showPassword)}
+                  className="absolute right-4 text-gray-400 hover:text-white"
+                >
+                  {showPassword ? <FaEyeSlash size={20} /> : <FaEye size={20} />}
+                </button>
+              </div>
             </div>
-            
+
           </div>
 
-          <button 
+          <button
             onClick={handleLogin}
             disabled={loading}
             className="bg-white text-gray-800 w-full h-14 font-semibold py-4 xl:text-lg text-base rounded-lg hover:bg-gray-200 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
           >
             {loading ? "Logging in..." : "Next"}
           </button>
-          
+
           <div className="mt-6 text-center text-gray-400">
             Don't have an account? <Link to="/register" className="text-[#00a67d] hover:underline">Register here</Link>
           </div>

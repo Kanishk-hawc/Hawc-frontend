@@ -49,7 +49,7 @@ const UnifiedMeetingPage: React.FC = () => {
     try {
       console.log("🔑 Getting LiveKit token from backend API...");
       const response = await axios.post<LiveKitTokenResponse>(
-        "https://livekitbackend.hawc.in/api/livekit/token",
+        `${import.meta.env.VITE_LIVEKIT_BACKEND_URL}/api/livekit/token`,
         { meetingId },
         {
           headers: {
@@ -134,7 +134,7 @@ const UnifiedMeetingPage: React.FC = () => {
           console.log("Request body for Dyte token API:", requestBody);
 
           const response = await axios.post<TokenResponse>(
-            "https://lms.hawc.in/api/student/addusermeetingtoken",
+            `${import.meta.env.VITE_API_URL}/api/student/addusermeetingtoken`,
             requestBody,
             {
               headers: {

@@ -92,7 +92,7 @@
 //       const generateLiveKitToken = async () => {
 //         try {
 //           const response = await axios.post<TokenResponse>(
-//             "https://livekitbackend.hawc.in/api/livekit/token",
+//             `${import.meta.env.VITE_LIVEKIT_BACKEND_URL}/api/livekit/token`,
 //             { meetingId: stateData.meetingId },
 //             {
 //               headers: {
@@ -399,7 +399,7 @@
 //     const fetchToken = async () => {
 //       try {
 //         const response = await axios.post(
-//           "https://livekitbackend.hawc.in/api/livekit/token",
+//           `${import.meta.env.VITE_LIVEKIT_BACKEND_URL}/api/livekit/token`,
 //           { meetingId },
 //           {
 //             headers: {
@@ -543,7 +543,7 @@ const UnifiedMeetingPage: React.FC = () => {
     try {
       console.log("🔑 Getting LiveKit token from backend API...");
       const response = await axios.post<LiveKitTokenResponse>(
-        "https://livekitbackend.hawc.in/api/livekit/token",
+        `${import.meta.env.VITE_LIVEKIT_BACKEND_URL}/api/livekit/token`,
         { meetingId },
         {
           headers: {
@@ -626,7 +626,7 @@ const UnifiedMeetingPage: React.FC = () => {
 
         console.log("� Fetching data from staff myclassdetails API...");
         const res = await axios.get(
-          `https://lms.hawc.in/api/staff/myclassdetails?live_class_id=${classInfo.id}`,
+          `${import.meta.env.VITE_API_URL}/api/staff/myclassdetails?live_class_id=${classInfo.id}`,
           { headers: { Authorization: `Bearer ${bearerToken}` } }
         );
 
@@ -721,7 +721,7 @@ const UnifiedMeetingPage: React.FC = () => {
       };
 
       const response = await axios.post<DyteTokenResponse>(
-        "https://lms.hawc.in/api/student/addusermeetingtoken",
+        `${import.meta.env.VITE_API_URL}/api/student/addusermeetingtoken`,
         requestBody,
         {
           headers: {

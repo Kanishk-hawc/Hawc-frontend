@@ -110,7 +110,7 @@ import { AuthProvider, useAuth } from "../auth/AuthContext";
 import LecturerHeader from "./view/Header";
 import LecturerDashboard from "./view/Dashboard";
 import LecturerCourses from "./view/Courses";
-import LecturerSchedule from "./view/Schedule"; 
+import LecturerSchedule from "./view/Schedule";
 import LecturerStudents from "./view/Students";
 import DyteMain from "./view/components/dyte_main";
 import DyteJr from "./view/components/dyte_jr"
@@ -167,7 +167,7 @@ const LecturerAppContent: React.FC = () => {
   const resumeNotificationTimeoutRef = useRef<number | null>(null);
   const hasReceivedFirstMessage = useRef(false);
 
-  const {  } = useAuth();
+  const { } = useAuth();
 
   useEffect(() => {
     if (isDarkMode) {
@@ -176,7 +176,7 @@ const LecturerAppContent: React.FC = () => {
       document.documentElement.classList.remove('dark');
     }
   }, [isDarkMode]);
-  
+
   useEffect(() => {
     const fetchUserDataAndClasses = async () => {
       try {
@@ -195,7 +195,7 @@ const LecturerAppContent: React.FC = () => {
           }
         }
         if (!bearerToken || role !== "jr_lecturer") return;
-        const apiUrl = "https://lms.hawc.in/api/staff/mydoubtclasses";
+        const apiUrl = `${import.meta.env.VITE_API_URL}/api/staff/mydoubtclasses`;
         const response = await axios.get<ApiResponse>(apiUrl, {
           headers: { Authorization: `Bearer ${bearerToken}` },
         });
@@ -281,7 +281,7 @@ const LecturerAppContent: React.FC = () => {
             userRole: "participant",
           })
         );
-      
+
         pingIntervalRef.current = window.setInterval(() => {
           if (socket.readyState === WebSocket.OPEN) {
             socket.send(JSON.stringify({ type: "PING" }));
@@ -292,18 +292,18 @@ const LecturerAppContent: React.FC = () => {
       socket.onmessage = (event) => {
         try {
           const data = JSON.parse(event.data);
-          
+
           if (data.type === "PONG") {
             return;
           }
-          
+
           console.log("WebSocket message received:", data);
           if (!hasReceivedFirstMessage.current) {
             hasReceivedFirstMessage.current = true;
             console.log("First WebSocket message received, skipping notification");
-            return; 
+            return;
           }
-          
+
           if (data.type === "PAUSE_TOGGLE" && data.meetingId === meetingId) {
             console.log("PAUSE_TOGGLE received - Paused:", data.isPaused);
             if (data.isPaused) {
@@ -331,7 +331,7 @@ const LecturerAppContent: React.FC = () => {
       socket.onclose = (event) => {
         console.log("WebSocket connection closed:", event.code, event.reason);
         isConnectingRef.current = false;
-        hasReceivedFirstMessage.current = false; 
+        hasReceivedFirstMessage.current = false;
         if (pingIntervalRef.current) {
           clearInterval(pingIntervalRef.current);
         }
@@ -361,7 +361,7 @@ const LecturerAppContent: React.FC = () => {
       resumeNotificationTimeoutRef.current = null;
     }
     isConnectingRef.current = false;
-    hasReceivedFirstMessage.current = false; 
+    hasReceivedFirstMessage.current = false;
   };
 
   useEffect(() => {
@@ -392,7 +392,7 @@ const LecturerAppContent: React.FC = () => {
                   </p>
                 </div>
               </div>
-              <button 
+              <button
                 onClick={closePauseNotification}
                 className="relative ml-4 text-white hover:text-gray-200 transition-colors"
               >
@@ -417,7 +417,7 @@ const LecturerAppContent: React.FC = () => {
                   </p>
                 </div>
               </div>
-              <button 
+              <button
                 onClick={closeResumeNotification}
                 className="ml-4 text-white hover:text-gray-200 transition-colors"
               >
@@ -430,8 +430,8 @@ const LecturerAppContent: React.FC = () => {
         </div>
       )}
 
-      <LecturerHeader 
-        sidebarOpen={sidebarOpen} 
+      <LecturerHeader
+        sidebarOpen={sidebarOpen}
         setSidebarOpen={setSidebarOpen}
         isDarkMode={isDarkMode}
         toggleTheme={toggleTheme}
@@ -442,13 +442,13 @@ const LecturerAppContent: React.FC = () => {
             <Switch>
               <Route exact path="/" render={() => <Redirect to="/lecturer" />} />
               <Route exact path="/lecturer">
-                <LecturerDashboard  />
+                <LecturerDashboard />
               </Route>
               <Route path="/courses">
-                <LecturerCourses  />
+                <LecturerCourses />
               </Route>
               <Route path="/schedule">
-                <LecturerSchedule  />
+                <LecturerSchedule />
               </Route>
               <Route path="/students">
                 <LecturerStudents />

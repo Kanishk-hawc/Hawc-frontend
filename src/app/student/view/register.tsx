@@ -34,8 +34,8 @@ const GRADES = ["Class 9", "Class 10", "Class 11", "Class 12"];
 const COURSE_MAPPING: Record<string, string[]> = {
     "Class 9": ["ICSE", "CBSE"],
     "Class 10": ["ICSE", "CBSE"],
-    "Class 11": ["JEE", "NEET"],
-    "Class 12": ["JEE", "NEET"],
+    "Class 11": ["Engineering", "Medical", "CBSE"],
+    "Class 12": ["Engineering", "Medical", "CBSE"],
 };
 
 
@@ -68,7 +68,7 @@ const STEPS: Record<number, StepConfig> = {
     2: {
         title: "Course?",
         type: "course",
-        options: ["CBSE", "ICSE", "JEE", "NEET"],
+        options: ["CBSE", "ICSE", "Engineering", "Medical"],
         nextLabel: "Continue",
         icon: (
             <svg className="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
@@ -283,14 +283,41 @@ const RegisterPage: React.FC = () => {
 
         const { studentName, email, mobileNo, password, confirmPassword } = contactDetails;
 
-        let boardId: number | string = selectedCourse || "";
-        let classId: number | string = selectedGrade || "";
-        if (selectedCourse === "ICSE") boardId = 1;
-        else if (selectedCourse === "CBSE") boardId = 3;
+        let boardId: string = "";
+        let classId: string = "";
+        switch (selectedCourse) {
+            case "CBSE":
+                boardId = "A-CBSE-2026";
+                break;
+            case "ICSE":
+                boardId = "A-ICSE-2026";
+                break;
+            case "Engineering":
+                boardId = "A-ENG-2026";
+                break;
+            case "Medical":
+                boardId = "A-MED-2026";
+                break;
+            default:
+                boardId = selectedCourse || "";
+        }
 
-        if (selectedGrade === "Class 10" && selectedCourse === "ICSE") classId = 2;
-        else if (selectedGrade === "Class 10" && selectedCourse === "CBSE") classId = 4;
-        else if (selectedGrade === "Class 11" && selectedCourse === "CBSE") classId = 5;
+        switch (selectedGrade) {
+            case "Class 9":
+                classId = "A-9";
+                break;
+            case "Class 10":
+                classId = "A-10";
+                break;
+            case "Class 11":
+                classId = "A-11";
+                break;
+            case "Class 12":
+                classId = "A-12";
+                break;
+            default:
+                classId = selectedGrade || "";
+        }
 
         const requestData = {
             name: studentName,
@@ -305,9 +332,9 @@ const RegisterPage: React.FC = () => {
         console.log("Submitting Data:", requestData);
 
         try {
-            await axios.get("https://lms.hawc.in/sanctum/csrf-cookie", { withCredentials: true });
+            await axios.get(`${import.meta.env.VITE_API_URL}/sanctum/csrf-cookie`, { withCredentials: true });
 
-            const response = await axios.post("https://lms.hawc.in/api/register/student", requestData, {
+            const response = await axios.post(`${import.meta.env.VITE_API_URL}/api/register/student`, requestData, {
                 headers: {
                     "Content-Type": "application/json",
                     "Accept": "application/json",
@@ -404,7 +431,7 @@ const RegisterPage: React.FC = () => {
                     <h2 className="text-2xl md:text-3xl font-bold text-gray-800 self-center text-center mt-4 md:mt-8 mb-6 md:mb-12">{STEPS[2].title}</h2>
                     <p className="text-gray-600 text-base md:text-lg mb-6 md:mb-8 text-center px-2">Choose the educational board or program that matches your child's learning goals:</p>
 
-                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 md:gap-6 w-full max-w-lg px-2">
+                    <div className={`grid grid-cols-1 ${availableBoards.length > 2 ? 'sm:grid-cols-3 max-w-4xl' : 'sm:grid-cols-2 max-w-xl'} gap-4 md:gap-6 w-full px-2 transition-all duration-300`}>
                         {availableBoards.map((boardName, i) => {
                             const isSelected = selectedCourse === boardName;
                             const style = { '--slide-delay': `${i * 0.05}s` } as React.CSSProperties;
@@ -519,7 +546,7 @@ const RegisterPage: React.FC = () => {
                         className={`
                             w-36 h-10 text-xl font-bold rounded-xl transition-all duration-300 py-6 flex items-center justify-center mb-8
                             ${otp.length === 4 && !isSubmitting
-                                ? 'bg-[#FACC15] text-white shadow-lg transform hover:-translate-y-1 hover:shadow-xl active:scale-[0.98] cursor-pointer'
+                                ? 'bg-[#e0e7ff] text-black shadow-lg transform hover:-translate-y-1 hover:shadow-xl active:scale-[0.98] cursor-pointer'
                                 : 'bg-[#F3F4F6] text-gray-400 cursor-not-allowed'
                             }
                         `}
@@ -542,7 +569,7 @@ const RegisterPage: React.FC = () => {
         if (isSubmitting) return;
         setIsSubmitting(true);
         try {
-            const response = await axios.post("https://lms.hawc.in/api/verify_otp", {
+            const response = await axios.post(`${import.meta.env.VITE_API_URL}/api/verify_otp`, {
                 email: contactDetails.email,
                 otp: otp
             }, {
@@ -555,7 +582,7 @@ const RegisterPage: React.FC = () => {
             if (response.status === 200) {
                 // OTP verified successfully, now perform login
                 try {
-                    const loginResponse = await axios.post("https://lms.hawc.in/api/login", {
+                    const loginResponse = await axios.post(`${import.meta.env.VITE_API_URL}/api/login`, {
                         email: contactDetails.email,
                         password: contactDetails.password
                     }, {

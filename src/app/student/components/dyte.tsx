@@ -71,7 +71,7 @@
 //           return classInfo.token; 
 //         }
 //       }
-      
+
 //       const requestBody = {
 //         live_class_id: classInfo.id,
 //         meeting_id: classInfo.meetingId,
@@ -82,7 +82,7 @@
 //       console.log("Request body for token API:", requestBody);
 
 //       const response = await axios.post(
-//         "https://lms.hawc.in/api/student/addusermeetingtoken",
+//         `${import.meta.env.VITE_API_URL}/api/student/addusermeetingtoken`,
 //         requestBody,
 //         {
 //           headers: { 
@@ -111,7 +111,7 @@
 //     try {
 //       console.log("🔑 Generating LiveKit token...");
 //       const response = await axios.post<LiveKitTokenResponse>(
-//         "https://livekitbackend.hawc.in/api/livekit/token",
+//         `${import.meta.env.VITE_LIVEKIT_BACKEND_URL}/api/livekit/token`,
 //         { meetingId: classInfo.meetingId },
 //         {
 //           headers: {
@@ -119,7 +119,7 @@
 //           }
 //         }
 //       );
-      
+
 //       if (response.data.token) {
 //         console.log("✅ LiveKit token generated successfully");
 //         return response.data.token;
@@ -173,7 +173,7 @@
 //           if (data.type === "PONG") {
 //             return;
 //           }
-          
+
 //           if (data.type === "PAUSE_TOGGLE" && data.meetingId === meetingId) {
 //             setIsPaused(data.isPaused);
 //             if (data.isPaused) {
@@ -276,7 +276,7 @@
 //           // Use Dyte (assuming meeting_source_id === 1)
 //           console.log("🎯 Using Dyte for meeting");
 //           const extractedToken = await getToken(bearerToken);
-          
+
 //           if (extractedToken) {          
 //             try {
 //               const meetingInstance = await initDyteClient({
@@ -302,7 +302,7 @@
 //         // Fetch sub-topics
 //         if (classInfo?.id) {
 //           const res = await axios.get(
-//             `https://lms.hawc.in/api/student/myclassdetails?live_class_id=${classInfo.id}`,
+//             `${import.meta.env.VITE_API_URL}/api/student/myclassdetails?live_class_id=${classInfo.id}`,
 //             {
 //               headers: { Authorization: `Bearer ${bearerToken}` },
 //             }
@@ -329,12 +329,12 @@
 //       try {
 //         console.log("Trying fallback API call for meeting details");
 //         const res = await axios.get(
-//           `https://lms.hawc.in/api/student/myclassdetails?live_class_id=${classInfo.id}`,
+//           `${import.meta.env.VITE_API_URL}/api/student/myclassdetails?live_class_id=${classInfo.id}`,
 //           {
 //             headers: { Authorization: `Bearer ${bearerToken}` },
 //           }
 //         );
-        
+
 //         console.log("Fallback API response:", res.data);
 
 //         if (res.data?.success) {
@@ -342,9 +342,9 @@
 //           if (liveClassDetails) {
 //             const apiToken = liveClassDetails.token;
 //             const apiMeetingId = liveClassDetails.meeting_id;
-            
+
 //             console.log("Using token from API:", apiToken);
-            
+
 //             const meetingInstance = await initDyteClient({
 //               authToken: apiToken,
 //               defaults: { audio: true, video: true },
@@ -355,7 +355,7 @@
 //             await meetingInstance.join();
 //             setMeeting(meetingInstance);
 //             setMeetingId(apiMeetingId);
-            
+
 //             setSubTopics(liveClassDetails.my_sub_topic_list || []);
 //           }
 //         }
@@ -482,7 +482,7 @@
 //               </LiveKitRoom>
 //             </div>
 //           </div>
-          
+
 //           {/* Sidebar buttons and content (same as original) */}
 //           {!showSidebar && isPaused && (
 //             <button
@@ -493,7 +493,7 @@
 //               <FileText className="text-white" size={28} />
 //             </button>
 //           )}
-          
+
 //           {isPaused && showSidebar && (
 //             <div
 //               className="w-96 bg-[#141414] text-white p-4 shadow-xl flex flex-col"
@@ -504,7 +504,7 @@
 //                   <h2 className="text-lg font-bold">Meeting Paused</h2>
 //                   <p></p>
 //                   <p className="mt-4 text-sm">
-                    
+
 //                   </p>
 //                 </div>
 //                 <button
@@ -566,7 +566,7 @@
 //               >
 //                 <DyteMeeting mode="fill" meeting={dyteClient} />
 //               </div>
-              
+
 //               {!showSidebar && isPaused && (
 //                 <button
 //                   onClick={() => setShowSidebar(true)}
@@ -576,7 +576,7 @@
 //                   <FileText className="text-white" size={28} />
 //                 </button>
 //               )}
-              
+
 //               {isPaused && showSidebar && (
 //                 <div
 //                   className="w-96 bg-[#141414] text-white p-4 shadow-xl flex flex-col"
@@ -587,7 +587,7 @@
 //                       <h2 className="text-lg font-bold">Meeting Paused</h2>
 //                       <p></p>
 //                       <p className="mt-4 text-sm">
-                        
+
 //                       </p>
 //                     </div>
 //                     <button
@@ -735,9 +735,9 @@
 //   const getToken = async (bearerToken: string): Promise<string | null> => {
 //     try {
 //       console.log("🔍 Attempting to get token from liveClassDetails API...");
-      
+
 //       const response = await axios.get(
-//         `https://lms.hawc.in/api/student/myclassdetails?live_class_id=${classInfo.id}`,
+//         `${import.meta.env.VITE_API_URL}/api/student/myclassdetails?live_class_id=${classInfo.id}`,
 //         {
 //           headers: { 
 //             Authorization: `Bearer ${bearerToken}`,
@@ -769,16 +769,16 @@
 //   const generateLiveKitToken = async (bearerToken: string): Promise<string | null> => {
 //     try {
 //       console.log("🔑 Generating LiveKit token from liveClassDetails...");
-      
+
 //       const response = await axios.get(
-//         `https://lms.hawc.in/api/student/myclassdetails?live_class_id=${classInfo.id}`,
+//         `${import.meta.env.VITE_API_URL}/api/student/myclassdetails?live_class_id=${classInfo.id}`,
 //         {
 //           headers: {
 //             Authorization: `Bearer ${bearerToken}`
 //           }
 //         }
 //       );
-      
+
 //       console.log("✅ liveClassDetails API response for LiveKit:", response.data);
 
 //       if (response.data?.success) {
@@ -840,7 +840,7 @@
 //           if (data.type === "PONG") {
 //             return;
 //           }
-          
+
 //           if (data.type === "PAUSE_TOGGLE" && data.meetingId === meetingId) {
 //             setIsPaused(data.isPaused);
 //             if (data.isPaused) {
@@ -930,7 +930,7 @@
 
 //         console.log("📡 Fetching data from myclassdetails API...");
 //         const res = await axios.get(
-//           `https://lms.hawc.in/api/student/myclassdetails?live_class_id=${classInfo.id}`,
+//           `${import.meta.env.VITE_API_URL}/api/student/myclassdetails?live_class_id=${classInfo.id}`,
 //           {
 //             headers: { Authorization: `Bearer ${bearerToken}` },
 //           }
@@ -940,7 +940,7 @@
 
 //         if (res.data?.success) {
 //           const liveClassDetails = res.data?.data?.liveClassDetails;
-          
+
 //           if (liveClassDetails) {
 //             const apiMeetingId = liveClassDetails.meeting_id;
 //             console.log("📌 Meeting ID from API:", apiMeetingId);
@@ -948,16 +948,16 @@
 //             const apiMeetingSourceId = liveClassDetails.meeting_source_id;
 //             console.log("📌 Meeting Source ID from API:", apiMeetingSourceId);
 //             setMeetingSourceId(apiMeetingSourceId);
-          
+
 //             setSubTopics(liveClassDetails.my_sub_topic_list || []);
 //             console.log("📌 Subtopics from API:", liveClassDetails.my_sub_topic_list || []);
 //             if (apiMeetingSourceId === 0) {
 //               console.log("🎯 Using Dyte for meeting (meeting_source_id: 0)");
-            
+
 //               const dyteToken = liveClassDetails.token;
 //               if (dyteToken) {
 //                 console.log("✅ Dyte token from API:", dyteToken);
-                
+
 //                 try {
 //                   const meetingInstance = await initDyteClient({
 //                     authToken: dyteToken,
@@ -977,7 +977,7 @@
 //               }
 //             } else if (apiMeetingSourceId === 1) {
 //               console.log("🎯 Using LiveKit for meeting (meeting_source_id: 1)");
-            
+
 //               const liveKitToken = liveClassDetails.token;
 //               if (liveKitToken) {
 //                 console.log("✅ LiveKit token from API:", liveKitToken);
@@ -1115,7 +1115,7 @@
 //               </LiveKitRoom>
 //             </div>
 //           </div>
-          
+
 //           {/* Sidebar buttons and content */}
 //           {!showSidebar && isPaused && (
 //             <button
@@ -1126,7 +1126,7 @@
 //               <FileText className="text-white" size={28} />
 //             </button>
 //           )}
-          
+
 //           {isPaused && showSidebar && (
 //             <div
 //               className="w-96 bg-[#141414] text-white p-4 shadow-xl flex flex-col"
@@ -1137,7 +1137,7 @@
 //                   <h2 className="text-lg font-bold">Meeting Paused</h2>
 //                   <p></p>
 //                   <p className="mt-4 text-sm">
-                    
+
 //                   </p>
 //                 </div>
 //                 <button
@@ -1199,7 +1199,7 @@
 //               >
 //                 <DyteMeeting mode="fill" meeting={dyteClient} />
 //               </div>
-              
+
 //               {!showSidebar && isPaused && (
 //                 <button
 //                   onClick={() => setShowSidebar(true)}
@@ -1209,7 +1209,7 @@
 //                   <FileText className="text-white" size={28} />
 //                 </button>
 //               )}
-              
+
 //               {isPaused && showSidebar && (
 //                 <div
 //                   className="w-96 bg-[#141414] text-white p-4 shadow-xl flex flex-col"
@@ -1220,7 +1220,7 @@
 //                       <h2 className="text-lg font-bold">Meeting Paused</h2>
 //                       <p></p>
 //                       <p className="mt-4 text-sm">
-                        
+
 //                       </p>
 //                     </div>
 //                     <button
@@ -1336,10 +1336,10 @@
 //   const [showSidebar, setShowSidebar] = useState(false);
 //   const [showSubTopics, setShowSubTopics] = useState(false);
 //   const [subTopics, setSubTopics] = useState<any[]>([]);
-  
+
 //   // Static LiveKit token - replace with your actual token
 //   const [lkToken, setLkToken] = useState<string>("eyJhbGciOiJIUzI1NiJ9.eyJtZXRhZGF0YSI6IntcInJvbGVzXCI6W1wic3R1ZGVudFwiXX0iLCJuYW1lIjoic2FtIiwidmlkZW8iOnsicm9vbSI6ImNtamltdmtrdzAxZWF0bDFxeXEzN2hrNTIiLCJyb29tSm9pbiI6dHJ1ZSwiY2FuU3Vic2NyaWJlIjp0cnVlLCJjYW5QdWJsaXNoIjpmYWxzZSwiY2FuUHVibGlzaERhdGEiOnRydWV9LCJpc3MiOiJBUElLS0RxcGVwYzRIbjMiLCJleHAiOjE3NjY5MjAyODksIm5iZiI6MCwic3ViIjoiY21pZDNvNGFvMDAwM3FzMXF1ZTFxcGF4cSJ9.wR3W3GtEifyTIO_FwJuKip-J90yOe-s5F3s7f8apMvs");
-  
+
 //   // Use environment variable for server URL
 //   const LIVEKIT_SERVER_URL = import.meta.env.VITE_LIVEKIT_URL;
 
@@ -1444,7 +1444,7 @@
 //             </LiveKitRoom>
 //           </div>
 //         </div>
-        
+
 //         {/* Sidebar buttons and content */}
 //         {!showSidebar && isPaused && (
 //           <button
@@ -1455,7 +1455,7 @@
 //             <FileText className="text-white" size={28} />
 //           </button>
 //         )}
-        
+
 //         {isPaused && showSidebar && (
 //           <div
 //             className="w-96 bg-[#141414] text-white p-4 shadow-xl flex flex-col"
@@ -1610,9 +1610,9 @@
 //   const getToken = async (bearerToken: string): Promise<string | null> => {
 //     try {
 //       console.log("🔍 Attempting to get token from liveClassDetails API...");
-      
+
 //       const response = await axios.get(
-//         `https://lms.hawc.in/api/student/myclassdetails?live_class_id=${classInfo.id}`,
+//         `${import.meta.env.VITE_API_URL}/api/student/myclassdetails?live_class_id=${classInfo.id}`,
 //         {
 //           headers: { 
 //             Authorization: `Bearer ${bearerToken}`,
@@ -1645,16 +1645,16 @@
 //   const generateLiveKitToken = async (bearerToken: string): Promise<string | null> => {
 //     try {
 //       console.log("🔑 Generating LiveKit token from liveClassDetails...");
-      
+
 //       const response = await axios.get(
-//         `https://lms.hawc.in/api/student/myclassdetails?live_class_id=${classInfo.id}`,
+//         `${import.meta.env.VITE_API_URL}/api/student/myclassdetails?live_class_id=${classInfo.id}`,
 //         {
 //           headers: {
 //             Authorization: `Bearer ${bearerToken}`
 //           }
 //         }
 //       );
-      
+
 //       console.log("✅ liveClassDetails API response for LiveKit:", response.data);
 
 //       if (response.data?.success) {
@@ -1678,9 +1678,9 @@
 //   const getLiveKitTokenFromBackend = async (myClassDetailsToken: string): Promise<string | null> => {
 //     try {
 //       console.log("🔑 Getting LiveKit token from backend API...");
-      
+
 //       const response = await axios.post<LiveKitTokenResponse>(
-//         "https://livekitbackend.hawc.in/api/livekit/token",
+//         `${import.meta.env.VITE_LIVEKIT_BACKEND_URL}/api/livekit/token`,
 //         { meetingId: classInfo.meetingId },
 //         {
 //           headers: {
@@ -1744,7 +1744,7 @@
 //           if (data.type === "PONG") {
 //             return;
 //           }
-          
+
 //           if (data.type === "PAUSE_TOGGLE" && data.meetingId === meetingId) {
 //             setIsPaused(data.isPaused);
 //             if (data.isPaused) {
@@ -1834,7 +1834,7 @@
 
 //         console.log("📡 Fetching data from myclassdetails API...");
 //         const res = await axios.get(
-//           `https://lms.hawc.in/api/student/myclassdetails?live_class_id=${classInfo.id}`,
+//           `${import.meta.env.VITE_API_URL}/api/student/myclassdetails?live_class_id=${classInfo.id}`,
 //           {
 //             headers: { Authorization: `Bearer ${bearerToken}` },
 //           }
@@ -1844,7 +1844,7 @@
 
 //         if (res.data?.success) {
 //           const liveClassDetails = res.data?.data?.liveClassDetails;
-          
+
 //           if (liveClassDetails) {
 //             const apiMeetingId = liveClassDetails.meeting_id;
 //             console.log("📌 Meeting ID from API:", apiMeetingId);
@@ -1852,17 +1852,17 @@
 //             const apiMeetingSourceId = liveClassDetails.meeting_source_id;
 //             console.log("📌 Meeting Source ID from API:", apiMeetingSourceId);
 //             setMeetingSourceId(apiMeetingSourceId);
-          
+
 //             setSubTopics(liveClassDetails.my_sub_topic_list || []);
 //             console.log("📌 Subtopics from API:", liveClassDetails.my_sub_topic_list || []);
-            
+
 //             if (apiMeetingSourceId === 0) {
 //               console.log("🎯 Using Dyte for meeting (meeting_source_id: 0)");
-            
+
 //               const dyteToken = liveClassDetails.token;
 //               if (dyteToken) {
 //                 console.log("✅ Dyte token from API:", dyteToken);
-                
+
 //                 try {
 //                   const meetingInstance = await initDyteClient({
 //                     authToken: dyteToken,
@@ -1882,14 +1882,14 @@
 //               }
 //             } else if (apiMeetingSourceId === 1) {
 //               console.log("🎯 Using LiveKit for meeting (meeting_source_id: 1)");
-            
+
 //               const liveClassDetailsToken = liveClassDetails.token;
 //               if (liveClassDetailsToken) {
 //                 console.log("✅ Token from myclassdetails API for LiveKit:", liveClassDetailsToken);
-                
+
 //                 // First, try to use the token directly from myclassdetails
 //                 setLkToken(liveClassDetailsToken);
-                
+
 //                 // Note: We'll need to validate this token when connecting to LiveKit
 //                 // The validation happens when LiveKitRoom component tries to connect
 //               } else {
@@ -1931,7 +1931,7 @@
 //   // Function to handle LiveKit connection error and try getting token from backend
 //   const handleLiveKitError = async () => {
 //     console.log("🔄 LiveKit connection failed, attempting to get token from backend...");
-    
+
 //     const userData = localStorage.getItem("user");
 //     let bearerToken = "";
 
@@ -1951,7 +1951,7 @@
 
 //     // Get the myclassdetails token first
 //     const res = await axios.get(
-//       `https://lms.hawc.in/api/student/myclassdetails?live_class_id=${classInfo.id}`,
+//       `${import.meta.env.VITE_API_URL}/api/student/myclassdetails?live_class_id=${classInfo.id}`,
 //       {
 //         headers: { Authorization: `Bearer ${bearerToken}` },
 //       }
@@ -1960,7 +1960,7 @@
 //     if (res.data?.success) {
 //       const liveClassDetails = res.data?.data?.liveClassDetails;
 //       const myClassDetailsToken = liveClassDetails?.token;
-      
+
 //       if (myClassDetailsToken) {
 //         // Use this token to get LiveKit token from backend
 //         const backendToken = await getLiveKitTokenFromBackend(myClassDetailsToken);
@@ -2080,7 +2080,7 @@
 //               </LiveKitRoom>
 //             </div>
 //           </div>
-          
+
 //           {/* Sidebar buttons and content */}
 //           {!showSidebar && isPaused && (
 //             <button
@@ -2091,7 +2091,7 @@
 //               <FileText className="text-white" size={28} />
 //             </button>
 //           )}
-          
+
 //           {isPaused && showSidebar && (
 //             <div
 //               className="w-96 bg-[#141414] text-white p-4 shadow-xl flex flex-col"
@@ -2102,7 +2102,7 @@
 //                   <h2 className="text-lg font-bold">Meeting Paused</h2>
 //                   <p></p>
 //                   <p className="mt-4 text-sm">
-                    
+
 //                   </p>
 //                 </div>
 //                 <button
@@ -2164,7 +2164,7 @@
 //               >
 //                 <DyteMeeting mode="fill" meeting={dyteClient} />
 //               </div>
-              
+
 //               {!showSidebar && isPaused && (
 //                 <button
 //                   onClick={() => setShowSidebar(true)}
@@ -2174,7 +2174,7 @@
 //                   <FileText className="text-white" size={28} />
 //                 </button>
 //               )}
-              
+
 //               {isPaused && showSidebar && (
 //                 <div
 //                   className="w-96 bg-[#141414] text-white p-4 shadow-xl flex flex-col"
@@ -2185,7 +2185,7 @@
 //                       <h2 className="text-lg font-bold">Meeting Paused</h2>
 //                       <p></p>
 //                       <p className="mt-4 text-sm">
-                        
+
 //                       </p>
 //                     </div>
 //                     <button
@@ -2347,7 +2347,7 @@
 
 //       console.log("📡 Fetching data from myclassdetails API...");
 //       const res = await axios.get<MyClassDetailsResponse>(
-//         `https://lms.hawc.in/api/student/myclassdetails?live_class_id=${classId}`,
+//         `${import.meta.env.VITE_API_URL}/api/student/myclassdetails?live_class_id=${classId}`,
 //         {
 //           headers: { Authorization: `Bearer ${bearerToken}` },
 //         }
@@ -2376,9 +2376,9 @@
 // const getLiveKitTokenFromBackend = async (bearerToken: string, meetingId: string): Promise<string | null> => {
 //   try {
 //     console.log("🔑 Getting LiveKit token from backend API...");
-    
+
 //     const response = await axios.post<LiveKitTokenResponse>(
-//       "https://livekitbackend.hawc.in/api/livekit/token",
+//       `${import.meta.env.VITE_LIVEKIT_BACKEND_URL}/api/livekit/token`,
 //       { meetingId },
 //       {
 //         headers: {
@@ -2467,7 +2467,7 @@
 //           if (data.type === "PONG") {
 //             return;
 //           }
-          
+
 //           if (data.type === "PAUSE_TOGGLE" && data.meetingId === meetingId) {
 //             setIsPaused(data.isPaused);
 //             if (data.isPaused) {
@@ -2544,7 +2544,7 @@
 //     try {
 //       const parsedUserData = JSON.parse(userData);
 //       const bearerToken = parsedUserData.token || "";
-      
+
 //       if (!bearerToken) {
 //         console.error("No bearer token found in user data");
 //         return null;
@@ -2565,13 +2565,13 @@
 //         // Always fetch myclassdetails to get meeting_source_id
 //         console.log("📡 Fetching myclassdetails...");
 //         const fetchedData = await fetchMyClassDetails();
-        
+
 //         if (!fetchedData) {
 //           throw new Error("Failed to fetch myclassdetails");
 //         }
 
 //         const liveClassDetails = fetchedData.liveClassDetails;
-        
+
 //         if (!liveClassDetails) {
 //           throw new Error("No liveClassDetails found");
 //         }
@@ -2579,21 +2579,21 @@
 //         const apiMeetingId = liveClassDetails.meeting_id;
 //         console.log("📌 Meeting ID from API:", apiMeetingId);
 //         setMeetingId(apiMeetingId);
-        
+
 //         const apiMeetingSourceId = liveClassDetails.meeting_source_id;
 //         console.log("📌 Meeting Source ID from API:", apiMeetingSourceId);
 //         setMeetingSourceId(apiMeetingSourceId);
-        
+
 //         setSubTopics(liveClassDetails.my_sub_topic_list || []);
 //         console.log("📌 Subtopics from API:", liveClassDetails.my_sub_topic_list || []);
-        
+
 //         if (apiMeetingSourceId === 0) {
 //           console.log("🎯 Using Dyte for meeting (meeting_source_id: 0)");
-          
+
 //           const dyteToken = liveClassDetails.token;
 //           if (dyteToken) {
 //             console.log("✅ Dyte token from API:", dyteToken);
-            
+
 //             try {
 //               const meetingInstance = await initDyteClient({
 //                 authToken: dyteToken,
@@ -2613,7 +2613,7 @@
 //           }
 //         } else if (apiMeetingSourceId === 1) {
 //           console.log("🎯 Using LiveKit for meeting (meeting_source_id: 1)");
-          
+
 //           // Always fetch LiveKit token from the backend API
 //           // Pass the meetingId directly instead of using state
 //           const token = await fetchLiveKitToken(apiMeetingId);
@@ -2647,12 +2647,12 @@
 
 //   const handleLiveKitError = async () => {
 //     console.log("🔄 LiveKit connection failed, attempting to get new token...");
-    
+
 //     if (!meetingId) {
 //       console.error("No meeting ID available for LiveKit token request");
 //       return;
 //     }
-    
+
 //     const token = await fetchLiveKitToken(meetingId);
 //     if (token) {
 //       setLkToken(token);
@@ -2706,7 +2706,7 @@
 //       </div>
 //     );
 //   }
-  
+
 //   if (meetingSourceId === 0 && (!meeting || !dyteClient)) {
 //     return (
 //       <div className="flex items-center justify-center min-h-screen bg-transparent">
@@ -2724,7 +2724,7 @@
 //       </div>
 //     );
 //   }
-  
+
 //   if (meetingSourceId === 1 && !lkToken) {
 //     return (
 //       <div className="flex items-center justify-center min-h-screen bg-transparent">
@@ -2782,7 +2782,7 @@
 //               </LiveKitRoom>
 //             </div>
 //           </div>
-          
+
 //           {!showSidebar && isPaused && (
 //             <button
 //               onClick={() => setShowSidebar(true)}
@@ -2792,7 +2792,7 @@
 //               <FileText className="text-white" size={28} />
 //             </button>
 //           )}
-          
+
 //           {isPaused && showSidebar && (
 //             <div
 //               className="w-96 bg-[#141414] text-white p-4 shadow-xl flex flex-col"
@@ -2803,7 +2803,7 @@
 //                   <h2 className="text-lg font-bold">Meeting Paused</h2>
 //                   <p></p>
 //                   <p className="mt-4 text-sm">
-                    
+
 //                   </p>
 //                 </div>
 //                 <button
@@ -2864,7 +2864,7 @@
 //               >
 //                 <DyteMeeting mode="fill" meeting={dyteClient} />
 //               </div>
-              
+
 //               {!showSidebar && isPaused && (
 //                 <button
 //                   onClick={() => setShowSidebar(true)}
@@ -2874,7 +2874,7 @@
 //                   <FileText className="text-white" size={28} />
 //                 </button>
 //               )}
-              
+
 //               {isPaused && showSidebar && (
 //                 <div
 //                   className="w-96 bg-[#141414] text-white p-4 shadow-xl flex flex-col"
@@ -2885,7 +2885,7 @@
 //                       <h2 className="text-lg font-bold">Meeting Paused</h2>
 //                       <p></p>
 //                       <p className="mt-4 text-sm">
-                        
+
 //                       </p>
 //                     </div>
 //                     <button
@@ -2984,7 +2984,7 @@
 //     const fetchToken = async () => {
 //       try {
 //         const response = await axios.post(
-//           "https://livekitbackend.hawc.in/api/livekit/token",
+//           `${import.meta.env.VITE_LIVEKIT_BACKEND_URL}/api/livekit/token`,
 //           { meetingId },
 //           {
 //             headers: {
@@ -3134,7 +3134,7 @@ const UnifiedMeetingPage: React.FC = () => {
     try {
       console.log("🔑 Getting LiveKit token from backend API...");
       const response = await axios.post<LiveKitTokenResponse>(
-        "https://livekitbackend.hawc.in/api/livekit/token",
+        `${import.meta.env.VITE_LIVEKIT_BACKEND_URL}/api/livekit/token`,
         { meetingId },
         {
           headers: {
@@ -3262,7 +3262,7 @@ const UnifiedMeetingPage: React.FC = () => {
       if (!bearerToken || !classInfo?.id) return;
 
       const res = await axios.get(
-        `https://lms.hawc.in/api/student/myclassdetails?live_class_id=${classInfo.id}`,
+        `${import.meta.env.VITE_API_URL}/api/student/myclassdetails?live_class_id=${classInfo.id}`,
         { headers: { Authorization: `Bearer ${bearerToken}` } }
       );
 
@@ -3284,7 +3284,7 @@ const UnifiedMeetingPage: React.FC = () => {
     }
   };
   useEffect(() => {
-    if (!classInfo) return; 
+    if (!classInfo) return;
 
     const generateDyteToken = async (bearerToken: string): Promise<string | null> => {
       if (!classInfo) return null;
@@ -3299,7 +3299,7 @@ const UnifiedMeetingPage: React.FC = () => {
         console.log("Request body for Dyte token API:", requestBody);
 
         const response = await axios.post(
-          "https://lms.hawc.in/api/student/addusermeetingtoken",
+          `${import.meta.env.VITE_API_URL}/api/student/addusermeetingtoken`,
           requestBody,
           {
             headers: {
@@ -3345,7 +3345,7 @@ const UnifiedMeetingPage: React.FC = () => {
 
         console.log("📡 Fetching data from myclassdetails API...");
         const res = await axios.get(
-          `https://lms.hawc.in/api/student/myclassdetails?live_class_id=${classInfo.id}`,
+          `${import.meta.env.VITE_API_URL}/api/student/myclassdetails?live_class_id=${classInfo.id}`,
           { headers: { Authorization: `Bearer ${bearerToken}` } }
         );
 

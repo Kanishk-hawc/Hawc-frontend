@@ -78,9 +78,9 @@ const UpcomingLive = () => {
 
         let apiUrl = "";
         if (role === "jr_lecturer") {
-          apiUrl = "https://lms.hawc.in/api/staff/mydoubtclasses";
+          apiUrl = `${import.meta.env.VITE_API_URL}/api/staff/mydoubtclasses`;
         } else if (role === "main_lecturer") {
-          apiUrl = "https://lms.hawc.in/api/staff/myclasses";
+          apiUrl = `${import.meta.env.VITE_API_URL}/api/staff/myclasses`;
         } else {
           setError("Unknown user role");
           setLoading(false);
@@ -93,17 +93,17 @@ const UpcomingLive = () => {
 
         if (response.data.success) {
           const now = new Date();
-        
+
           const filteredClasses = response.data.data.liveClasses.filter(classItem => {
             const endDate = new Date(classItem.end_date);
-            return endDate > now; 
+            return endDate > now;
           });
 
           const sortedClasses = filteredClasses.sort((a, b) => {
             return new Date(a.start_date).getTime() - new Date(b.start_date).getTime();
           });
-          
-          const remainingClasses = sortedClasses.slice(1); 
+
+          const remainingClasses = sortedClasses.slice(1);
           setUpcomingClasses(remainingClasses);
         } else {
           setError("Failed to fetch live classes");
@@ -118,7 +118,7 @@ const UpcomingLive = () => {
 
     fetchLiveClasses();
   }, []);
-  
+
   const LiveCourses = [
     {
       id: 1,
@@ -228,7 +228,7 @@ const UpcomingLive = () => {
       views: 1123
     },
   ];
-  
+
   const formatDateTime = (startDate: string) => {
     const date = new Date(startDate);
     const formattedDate = date.toLocaleDateString("en-US", {
@@ -243,7 +243,7 @@ const UpcomingLive = () => {
     });
     return { formattedDate, formattedTime };
   };
-  
+
   const getStaticImage = (index: number) => {
     const images = [mathsImage1, mathsImage2, mathsImage3, mathsImage4, image5, image3];
     return images[index % images.length];
@@ -273,33 +273,30 @@ const UpcomingLive = () => {
       <div className="flex justify-center mb-8">
         <div className="flex rounded-lg gap-2 p-1">
           <button
-            className={`px-6 py-2 rounded-md font-medium text-sm transition-colors bg-black flex items-center gap-2 ${
-              activeTab === "upcoming"
+            className={`px-6 py-2 rounded-md font-medium text-sm transition-colors bg-black flex items-center gap-2 ${activeTab === "upcoming"
                 ? "bg-[#1a1a1a] text-white"
                 : "text-gray-300 hover:text-white"
-            }`}
+              }`}
             onClick={() => setActiveTab("upcoming")}
           >
             <FaCalendarAlt className="text-xs" />
             {activeTab === "upcoming" && "Upcoming"}
           </button>
           <button
-            className={`px-6 py-2 rounded-md font-medium text-sm transition-colors bg-black flex items-center gap-2 ${
-              activeTab === "live"
+            className={`px-6 py-2 rounded-md font-medium text-sm transition-colors bg-black flex items-center gap-2 ${activeTab === "live"
                 ? "bg-[#1a1a1a] text-white"
                 : "text-gray-300 hover:text-white"
-            }`}
+              }`}
             onClick={() => setActiveTab("live")}
           >
             <FaVideo className="text-xs" />
             {activeTab === "live" && "Live Courses"}
           </button>
           <button
-            className={`px-6 py-2 rounded-md font-medium text-sm transition-colors bg-black flex items-center gap-2 ${
-              activeTab === "recorded"
+            className={`px-6 py-2 rounded-md font-medium text-sm transition-colors bg-black flex items-center gap-2 ${activeTab === "recorded"
                 ? "bg-[#1a1a1a] text-white"
                 : "text-gray-300 hover:text-white"
-            }`}
+              }`}
             onClick={() => setActiveTab("recorded")}
           >
             <FaRegPlayCircle className="text-xs" />
@@ -318,9 +315,9 @@ const UpcomingLive = () => {
             <div className="flex flex-wrap gap-6 justify-center">
               {upcomingClasses.map((classItem, index) => {
                 const { formattedDate, formattedTime } = formatDateTime(classItem.start_date);
-                
+
                 return (
-                  <div 
+                  <div
                     key={classItem.id}
                     className="bg-[#1a1a1a] rounded-xl shadow-lg overflow-hidden w-80 flex flex-col"
                   >
@@ -349,7 +346,7 @@ const UpcomingLive = () => {
                           Live Class
                         </span>
                       </div>
-                      
+
                       <h3 className="text-lg font-semibold mb-2 text-white">{classItem.long_name}</h3>
                       <p className="text-sm text-gray-400 leading-relaxed mb-4">
                         {classItem.description || "Join this live class to enhance your knowledge and skills."}
@@ -363,10 +360,10 @@ const UpcomingLive = () => {
                           <FaClock className="text-xs" /> {formattedTime}
                         </span>
                       </div>
-                      
+
                       <div className="mt-3 text-sm text-gray-400 flex items-center gap-1">
                         <span>🌐</span>
-                        <span>English</span> 
+                        <span>English</span>
                       </div>
 
                       <div className="mt-3 text-sm text-gray-400">
@@ -389,7 +386,7 @@ const UpcomingLive = () => {
       {activeTab === "live" && (
         <div className="flex flex-wrap gap-6 justify-center">
           {LiveCourses.map((classItem) => (
-            <div 
+            <div
               key={classItem.id}
               className="bg-[#1a1a1a] rounded-xl shadow-lg overflow-hidden w-80 flex flex-col"
             >
@@ -409,15 +406,15 @@ const UpcomingLive = () => {
               <div className="p-5 flex-1">
                 <div className="flex gap-2 mb-3 flex-wrap">
                   {classItem.genres.map((genre, index) => (
-                    <span 
-                      key={index} 
+                    <span
+                      key={index}
                       className="px-2 py-1 bg-gray-700 text-gray-200 rounded-full text-xs"
                     >
                       {genre}
                     </span>
                   ))}
                 </div>
-                
+
                 <h3 className="text-lg font-semibold mb-2 text-white">{classItem.topic}</h3>
                 <p className="text-sm text-gray-400 leading-relaxed mb-4">{classItem.description}</p>
 
@@ -429,12 +426,12 @@ const UpcomingLive = () => {
                     <FaClock className="text-xs" /> {classItem.duration}
                   </span>
                 </div>
-                
+
                 <div className="mt-3 text-sm text-gray-400 flex items-center gap-1">
                   <span>🌐</span>
                   <span>{classItem.language}</span>
                 </div>
-                
+
                 <div className="mt-3 text-sm text-gray-400">
                   <span>{classItem.viewers} viewers</span>
                 </div>
@@ -453,7 +450,7 @@ const UpcomingLive = () => {
       {activeTab === "recorded" && (
         <div className="flex flex-wrap gap-6 justify-center">
           {RecordedCourses.map((classItem) => (
-            <div 
+            <div
               key={classItem.id}
               className="bg-[#1a1a1a] rounded-xl shadow-lg overflow-hidden w-80 flex flex-col"
             >
@@ -470,15 +467,15 @@ const UpcomingLive = () => {
               <div className="p-5 flex-1">
                 <div className="flex gap-2 mb-3 flex-wrap">
                   {classItem.genres.map((genre, index) => (
-                    <span 
-                      key={index} 
+                    <span
+                      key={index}
                       className="px-2 py-1 bg-gray-700 text-gray-200 rounded-full text-xs"
                     >
                       {genre}
                     </span>
                   ))}
                 </div>
-                
+
                 <h3 className="text-lg font-semibold mb-2 text-white">{classItem.topic}</h3>
                 <p className="text-sm text-gray-400 leading-relaxed mb-4">{classItem.description}</p>
 
@@ -490,12 +487,12 @@ const UpcomingLive = () => {
                     <FaClock className="text-xs" /> {classItem.duration}
                   </span>
                 </div>
-                
+
                 <div className="mt-3 text-sm text-gray-400 flex items-center gap-1">
                   <span>🌐</span>
                   <span>{classItem.language}</span>
                 </div>
-                
+
                 <div className="mt-3 text-sm text-gray-400">
                   <span>{classItem.views} views</span>
                 </div>

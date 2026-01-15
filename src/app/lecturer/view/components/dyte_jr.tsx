@@ -37,28 +37,28 @@ interface DyteTokenResponse {
 
 const UnifiedMeetingPage: React.FC = () => {
   const location = useLocation();
-  
+
   const [classInfo, setClassInfo] = useState<LiveClassData | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string>("");
-  
+
   const [meeting, setMeeting] = useState<any>(null);
   const [dyteClient, initDyteClient] = useDyteClient();
-  
+
   const [lkToken, setLkToken] = useState<string>("");
   const LIVEKIT_SERVER_URL = import.meta.env.VITE_LIVEKIT_URL;
 
   useEffect(() => {
     console.log("📦 Location state:", location.state);
-    
+
     if (location.state) {
       const classData = location.state as LiveClassData;
       console.log("📋 Raw data received from previous page:", classData);
       console.log("🔍 meeting_source_id value:", classData.meeting_source_id);
       console.log("🔍 meeting_source_id type:", typeof classData.meeting_source_id);
-      
+
       setClassInfo(classData);
-      
+
       // FIXED: meeting_source_id === 1 uses LiveKit, === 0 uses Dyte
       if (classData.meeting_source_id === 1) {
         console.log("🎯 Using LiveKit for meeting (meeting_source_id = 1)");
@@ -82,7 +82,7 @@ const UnifiedMeetingPage: React.FC = () => {
     try {
       console.log("🔑 Generating LiveKit token...");
       const response = await axios.post<LiveKitTokenResponse>(
-        "https://livekitbackend.hawc.in/api/livekit/token",
+        `${import.meta.env.VITE_LIVEKIT_BACKEND_URL}/api/livekit/token`,
         { meetingId: classData.meetingId },
         {
           headers: {
@@ -90,7 +90,7 @@ const UnifiedMeetingPage: React.FC = () => {
           }
         }
       );
-      
+
       if (response.data.token) {
         console.log("✅ LiveKit token generated successfully");
         setLkToken(response.data.token);
@@ -122,17 +122,17 @@ const UnifiedMeetingPage: React.FC = () => {
       const requestBody = {
         live_class_id: classData.id,
         meeting_id: classData.meetingId,
-        meeting_type: 2, 
-        preset: "livestream_host" 
+        meeting_type: 2,
+        preset: "livestream_host"
       };
 
       console.log("Request body for Dyte token API:", requestBody);
 
       const response = await axios.post<DyteTokenResponse>(
-        "https://lms.hawc.in/api/student/addusermeetingtoken",
+        `${import.meta.env.VITE_API_URL}/api/student/addusermeetingtoken`,
         requestBody,
         {
-          headers: { 
+          headers: {
             Authorization: `Bearer ${bearerToken}`,
             "Content-Type": "application/json"
           },
@@ -160,10 +160,10 @@ const UnifiedMeetingPage: React.FC = () => {
 
       try {
         console.log("🚀 Initializing Dyte meeting...");
-        
+
         let authToken = classInfo.token;
         let tokenNeedsRefresh = false;
-        
+
         // Check if we need to use API token
         if (!authToken || authToken === "" || authToken === "null") {
           console.log("Token not found or invalid in classInfo, fetching from API...");
@@ -193,7 +193,7 @@ const UnifiedMeetingPage: React.FC = () => {
         // If we need a new token
         if (tokenNeedsRefresh) {
           authToken = await generateDyteToken(classInfo);
-          
+
           const instance = await initDyteClient({
             authToken: authToken,
             defaults: { audio: true, video: false },
@@ -309,13 +309,13 @@ const UnifiedMeetingPage: React.FC = () => {
               {children}
             </div>
           </div>
-          
+
           <div className="hidden md:block lg:hidden w-full">
             <div className="h-[75vh] max-h-[700px] min-h-[500px] w-full border border-gray-700 rounded-2xl shadow-lg overflow-hidden">
               {children}
             </div>
           </div>
-          
+
           <div className="hidden lg:block w-full">
             <div className="h-[600px] w-full border border-gray-700 rounded-2xl shadow-lg overflow-hidden">
               {children}
@@ -348,7 +348,7 @@ const UnifiedMeetingPage: React.FC = () => {
               },
             }}
           >
-            <VideoConference 
+            <VideoConference
               chatMessageFormatter={(message) => {
                 return message;
               }}
@@ -365,10 +365,10 @@ const UnifiedMeetingPage: React.FC = () => {
       <DyteProvider value={meeting}>
         <DyteUiProvider>
           <ResponsiveContainer>
-            <DyteMeeting 
-              mode="fill" 
-              meeting={dyteClient} 
-              showSetupScreen 
+            <DyteMeeting
+              mode="fill"
+              meeting={dyteClient}
+              showSetupScreen
             />
           </ResponsiveContainer>
         </DyteUiProvider>

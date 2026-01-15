@@ -8,7 +8,7 @@ import {
   FaUsers,
   FaUserGraduate,
   FaStar,
-  
+
 } from "react-icons/fa";
 import { useHistory } from "react-router-dom";
 import maths from "../../assets/images/maths.jpg";
@@ -40,7 +40,7 @@ interface LiveClass {
   token: string | string[];
   main_meetingId: string;
   preset?: string;
-  meeting_source_id:number;
+  meeting_source_id: number;
   topic_short_name?: string;
   topic_long_name?: string;
 }
@@ -87,9 +87,9 @@ const LiveClass = () => {
         }
         let apiUrl = "";
         if (role === "jr_lecturer") {
-          apiUrl = "https://lms.hawc.in/api/staff/mydoubtclasses";
+          apiUrl = `${import.meta.env.VITE_API_URL}/api/staff/mydoubtclasses`;
         } else if (role === "main_lecturer") {
-          apiUrl = "https://lms.hawc.in/api/staff/myclasses";
+          apiUrl = `${import.meta.env.VITE_API_URL}/api/staff/myclasses`;
         } else {
           setError("Unknown user role");
           setLoading(false);
@@ -133,10 +133,10 @@ const LiveClass = () => {
   }, []);
 
   const handleStartClass = (liveClass: LiveClass) => {
-    const token = Array.isArray(liveClass.token) 
-      ? liveClass.token[0] 
+    const token = Array.isArray(liveClass.token)
+      ? liveClass.token[0]
       : liveClass.token;
-    
+
     const classData = {
       id: liveClass.id,
       meetingId: liveClass.meeting_id,
@@ -148,9 +148,9 @@ const LiveClass = () => {
       duration: liveClass.duration,
       start_date: liveClass.start_date,
       end_date: liveClass.end_date,
-      preset: liveClass.preset ,
+      preset: liveClass.preset,
     };
-    
+
     if (userRole === "jr_lecturer") {
       navigate.push({
         pathname: "/live-doubt",

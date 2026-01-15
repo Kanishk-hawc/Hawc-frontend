@@ -73,7 +73,7 @@ const MainJrClass: React.FC = () => {
         return;
       }
 
-      const apiUrl = "https://lms.hawc.in/api/staff/mydoubtclasses";
+      const apiUrl = `${import.meta.env.VITE_API_URL}/api/staff/mydoubtclasses`;
 
       const response = await axios.get<ApiResponse>(apiUrl, {
         headers: { Authorization: `Bearer ${bearerToken}` },
@@ -178,7 +178,7 @@ const MainJrClass: React.FC = () => {
   if (error) {
     return <div className="p-4 text-red-500">{error}</div>;
   }
-  const containerClasses = upcomingClasses.length > 0 
+  const containerClasses = upcomingClasses.length > 0
     ? "bg-[#4A3AFF] w-screen relative left-1/2 md:left-[49%] right-1/2 -mx-[50vw]"
     : "";
   return (
@@ -222,16 +222,16 @@ const MainJrClass: React.FC = () => {
                   <h3 className="font-semibold text-white text-base md:text-lg">{classItem.main_meeting_short_name}</h3>
                   <CountdownTimer startDate={classItem.main_class_starting_date} />
                   {/* <div className="text-right"> */}
-                    {/* <span className={`px-2 py-1 rounded text-xs font-medium ${
+                  {/* <span className={`px-2 py-1 rounded text-xs font-medium ${
                       isLive
                         ? "bg-red-100 text-red-800"
                         : isStartingSoon
                           ? "bg-orange-100 text-orange-800"
                           : "bg-green-100 text-green-800"
                     }`}> */}
-                      {/* {isLive ? "LIVE" : isStartingSoon ? "STARTING SOON" : "UPCOMING"} */}
-                    {/* </span> */}
-                    {/* {isUpcoming && (
+                  {/* {isLive ? "LIVE" : isStartingSoon ? "STARTING SOON" : "UPCOMING"} */}
+                  {/* </span> */}
+                  {/* {isUpcoming && (
                       <CountdownTimer startDate={classItem.main_class_starting_date} />
                     )} */}
                   {/* </div> */}
