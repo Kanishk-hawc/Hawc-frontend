@@ -18,7 +18,7 @@ type CheckoutData = {
   subjectPrices: Record<string, number>;
   totalPrice: number;
   boardGrade?: string;
-  academicMasterIds:string
+  academicMasterIds: string
 };
 
 const CheckoutPanel: React.FC<CheckoutPanelProps> = ({ isOpen, onClose }) => {
@@ -73,7 +73,7 @@ const CheckoutPanel: React.FC<CheckoutPanelProps> = ({ isOpen, onClose }) => {
         body: JSON.stringify({
           user_id: 4,
           Bearrer_token: token,
-          failure_response:paymentData.failure_response || null ,
+          failure_response: paymentData.failure_response || null,
           razorpay_payment_id: paymentData.payment_id,
           razorpay_order_id: paymentData.order_id,
           razorpay_signature: paymentData.signature,
@@ -158,13 +158,13 @@ const CheckoutPanel: React.FC<CheckoutPanelProps> = ({ isOpen, onClose }) => {
 
       const orderData = await response.json();
       const order = orderData.data;
-      
+
       if (!order || !order.order_id) {
         throw new Error("Invalid order data received from server");
       }
 
       const options = {
-        key: "rzp_test_R8jWiMbBmD7tA5", 
+        key: "rzp_test_R8jWiMbBmD7tA5",
         amount: amount,
         currency: "INR",
         name: "HAWC",
@@ -174,7 +174,7 @@ const CheckoutPanel: React.FC<CheckoutPanelProps> = ({ isOpen, onClose }) => {
         prefill: {
           name: user_name,
           email: user_email || "student@example.com",
-          contact: "9000000000" 
+          contact: "9000000000"
         },
         notes: {
           address: "HAWC Education"
@@ -182,33 +182,33 @@ const CheckoutPanel: React.FC<CheckoutPanelProps> = ({ isOpen, onClose }) => {
         theme: {
           color: "#3399cc"
         },
-        handler: async function(response: any) {
+        handler: async function (response: any) {
           try {
             const paymentData = {
               // payment_id: String(response.razorpay_payment_id || "").substring(0, 255),
               // order_id: String(response.razorpay_order_id || "").substring(0, 255),
               // signature: String(response.razorpay_signature || "").substring(0, 255),
-              payment_id: response.razorpay_payment_id ,
+              payment_id: response.razorpay_payment_id,
               order_id: response.razorpay_order_id,
-              signature:response.razorpay_signature,
-              failure_response:response.razorpay_failure_response || null
+              signature: response.razorpay_signature,
+              failure_response: response.razorpay_failure_response || null
 
             };
 
             console.log("Payment Data:", paymentData);
             await sendPaymentResponse(paymentData);
-            
+
             // alert("Payment successful! Your subscription has been activated.");
             // onClose();
             history.push("./");
-            
+
           } catch (error) {
             console.error("Payment verification failed:", error);
             alert("Payment completed but verification failed. Please contact support.");
           }
         },
         modal: {
-          ondismiss: function() {
+          ondismiss: function () {
             console.log("Checkout form closed");
             setIsProcessing(false);
           }
@@ -216,8 +216,8 @@ const CheckoutPanel: React.FC<CheckoutPanelProps> = ({ isOpen, onClose }) => {
       };
 
       const rzp1 = new (window as any).Razorpay(options);
-      
-      rzp1.on('payment.failed', function(response: any) {
+
+      rzp1.on('payment.failed', function (response: any) {
         console.error("Payment failed", response.error);
         alert(`Payment failed: ${response.error.description}`);
         setIsProcessing(false);
@@ -299,14 +299,12 @@ const CheckoutPanel: React.FC<CheckoutPanelProps> = ({ isOpen, onClose }) => {
         flex flex-col overflow-y-auto`}
       >
         <div
-          className={`flex items-center justify-between px-4 py-3 border-b ${
-            isDarkMode ? "border-gray-700" : "border-gray-200"
-          }`}
+          className={`flex items-center justify-between px-4 py-3 border-b ${isDarkMode ? "border-gray-700" : "border-gray-200"
+            }`}
         >
           <h2
-            className={`flex-grow text-center text-lg md:text-2xl font-semibold ${
-              isDarkMode ? "text-white" : "text-gray-900"
-            }`}
+            className={`flex-grow text-center text-lg md:text-2xl font-semibold ${isDarkMode ? "text-white" : "text-gray-900"
+              }`}
           >
             Checkout
           </h2>
@@ -323,9 +321,8 @@ const CheckoutPanel: React.FC<CheckoutPanelProps> = ({ isOpen, onClose }) => {
         </div>
         <div className="flex flex-col p-4 flex-1">
           <h2
-            className={`text-sm md:text-xl font-semibold mb-4 md:mb-6 ${
-              isDarkMode ? "text-white" : "text-gray-800"
-            }`}
+            className={`text-sm md:text-xl font-semibold mb-4 md:mb-6 ${isDarkMode ? "text-white" : "text-gray-800"
+              }`}
           >
             Order Summary - Class:{" "}
             <span className={isDarkMode ? "text-white" : "text-gray-800"}>
@@ -351,8 +348,8 @@ const CheckoutPanel: React.FC<CheckoutPanelProps> = ({ isOpen, onClose }) => {
                 </span>
               </div>
               <div className={`text-xs md:text-sm mt-1 ${isDarkMode ? "text-gray-300" : "text-gray-600"}`}>
-                {getPeriodForDisplay(plan.id) === "day" ? "Daily" : 
-                 getPeriodForDisplay(plan.id) === "year" ? "Yearly" : "Monthly"} access
+                {getPeriodForDisplay(plan.id) === "day" ? "Daily" :
+                  getPeriodForDisplay(plan.id) === "year" ? "Yearly" : "Monthly"} access
               </div>
             </div>
           </div>
@@ -364,16 +361,13 @@ const CheckoutPanel: React.FC<CheckoutPanelProps> = ({ isOpen, onClose }) => {
               {subjects.map((subject, index) => (
                 <div
                   key={index}
-                  className={`flex justify-between items-center rounded-sm p-2 md:p-3 ${
-                    isDarkMode ? "bg-gray-800" : "bg-gray-100"
-                  }`}
+                  className={`flex justify-between items-center rounded-sm p-2 md:p-3 ${isDarkMode ? "bg-gray-800" : "bg-gray-100"
+                    }`}
                 >
                   <span className={isDarkMode ? "text-white" : "text-gray-800"}>
                     {subject}
                   </span>
-                  <span className={isDarkMode ? "text-white" : "text-gray-800"}>
-                    {plan.currency} {subjectPrices[subject]}
-                  </span>
+
                 </div>
               ))}
             </div>
@@ -394,8 +388,8 @@ const CheckoutPanel: React.FC<CheckoutPanelProps> = ({ isOpen, onClose }) => {
             disabled={!razorpayLoaded || isProcessing}
             className="w-full self-center bg-[#65c7f7] hover:bg-[#034289] hover:text-white text-[#01486bfc] font-bold py-2 md:py-3 px-4 rounded-sm mt-4 md:mt-6 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
           >
-            {isProcessing ? "Processing..." : 
-             !razorpayLoaded ? "Loading Payment..." : "Complete Purchase"}
+            {isProcessing ? "Processing..." :
+              !razorpayLoaded ? "Loading Payment..." : "Complete Purchase"}
           </button>
         </div>
       </div>

@@ -6,7 +6,7 @@
 //   FaEllipsisV,
 //   FaUserCircle,
 //   FaLock,
-  
+
 // } from "react-icons/fa";
 // import { useHistory } from "react-router-dom";
 // import image1 from "../assets/chemistry/01.png";
@@ -541,7 +541,7 @@
 //         {reversedChapters.slice(0, visibleChapters).map((chapter, chapterIndex) => {
 //           // Calculate the original index for proper chapter numbering
 //           const originalIndex = subject.chapters.length - 1 - chapterIndex;
-          
+
 //           return (
 //             <div
 //               key={chapter.chapterId}
@@ -656,14 +656,14 @@
 //                                 className="absolute inset-0 w-full h-full object-cover"
 //                               />
 //                               <div className="absolute inset-0 bg-black/60"></div>
-                              
+
 //                               {isHovered && (
 //                                 <div className="absolute inset-0 flex flex-col items-center justify-center text-white z-10">
-                                  
+
 //                                   <p className="text-sm font-medium">Sign in to view the course</p>
 //                                 </div>
 //                               )}
-                              
+
 //                               <div className="absolute top-2 right-2 bg-black/70 rounded-full p-1.5 z-10">
 //                                 <FaLock size={12} className="text-white" />
 //                               </div>
@@ -791,7 +791,7 @@
 //                             <h1 className="text-sm relative bottom-3 left-7 opacity-70">
 //                               pts
 //                             </h1>
-                            
+
 //                           </div>
 //                           <div className="justify r-between mt-0">
 //                             <p className="text-xs opacity-80 line-clamp-2 leading-tight">
@@ -845,7 +845,7 @@ import {
   FaEllipsisV,
   FaUserCircle,
   FaLock,
-  
+
 } from "react-icons/fa";
 import { useHistory } from "react-router-dom";
 import image1 from "../assets/chemistry/01.png";
@@ -1037,7 +1037,7 @@ const SubjectTopic: React.FC<SubjectTopicProps> = ({
 
     const cardWidth = container.querySelector(".card-item")?.clientWidth || 300;
     const gap = 24;
-    const scrollAmount = cardWidth + gap; 
+    const scrollAmount = cardWidth + gap;
     const maxScrollLeft = container.scrollWidth - container.clientWidth;
     const currentPosition = scrollPositions[`${index}`] || 0;
 
@@ -1326,9 +1326,8 @@ const SubjectTopic: React.FC<SubjectTopicProps> = ({
   if (!subject) {
     return (
       <div
-        className={`p-6 flex justify-center items-center ${
-          isDarkMode ? "bg- text-white" : "bg-white text-black"
-        }`}
+        className={`p-6 flex justify-center items-center ${isDarkMode ? "bg- text-white" : "bg-white text-black"
+          }`}
       >
         <p>No subject selected</p>
       </div>
@@ -1338,9 +1337,8 @@ const SubjectTopic: React.FC<SubjectTopicProps> = ({
 
   return (
     <div
-      className={`px-2 py-8 relative bottom-20 md:bottom-0 ${
-        isDarkMode ? "bg-transparent text-white" : "bg-white text-black"
-      }`}
+      className={`px-2 py-8 relative bottom-20 md:bottom-0 ${isDarkMode ? "bg-transparent text-white" : "bg-white text-black"
+        }`}
     >
       <h2 className="text-3xl font-semibold mb-4">{subject.name} Recorded Lectures</h2>
 
@@ -1377,7 +1375,7 @@ const SubjectTopic: React.FC<SubjectTopicProps> = ({
         {reversedChapters.slice(0, visibleChapters).map((chapter, chapterIndex) => {
           // Calculate the original index for proper chapter numbering
           const originalIndex = subject.chapters.length - 1 - chapterIndex;
-          
+
           return (
             <div
               key={chapter.chapterId}
@@ -1391,11 +1389,10 @@ const SubjectTopic: React.FC<SubjectTopicProps> = ({
                 </h3>
                 <button
                   onClick={() => handleViewAllClick(chapter, originalIndex)}
-                  className={`text-xs px-3 py-1 rounded underline  ${
-                    isDarkMode 
-                      ? "  text-[#61C0EF]" 
-                      : "  text-black"
-                  }`}
+                  className={`text-xs px-3 py-1 rounded underline  ${isDarkMode
+                    ? "  text-[#61C0EF]"
+                    : "  text-black"
+                    }`}
                 >
                   View All
                 </button>
@@ -1413,14 +1410,13 @@ const SubjectTopic: React.FC<SubjectTopicProps> = ({
                         onClick={() => scrollCards(chapterIndex, "left")}
                         onMouseEnter={() => handleArrowHover(chapterIndex, "left")}
                         onMouseLeave={handleArrowLeave}
-                        className={`pointer-events-auto p-2 transition-all duration-200 rounded-r-lg ${
-                          (hoveredContainerSide.index === chapterIndex && hoveredContainerSide.side === "left") ||
+                        className={`pointer-events-auto p-2 transition-all duration-200 rounded-r-lg ${(hoveredContainerSide.index === chapterIndex && hoveredContainerSide.side === "left") ||
                           (hoveredArrow.index === chapterIndex && hoveredArrow.side === "left")
-                            ? "opacity-100 scale-110 bg-black/20 h-full flex items-center"
-                            : "opacity-0"
-                        }`}
-                        style={{ 
-                          borderTopRightRadius: '7000px', 
+                          ? "opacity-100 scale-110 bg-black/20 h-full flex items-center"
+                          : "opacity-0"
+                          }`}
+                        style={{
+                          borderTopRightRadius: '7000px',
                           borderBottomRightRadius: '7000px',
                           borderTopLeftRadius: '0',
                           borderBottomLeftRadius: '0'
@@ -1435,14 +1431,13 @@ const SubjectTopic: React.FC<SubjectTopicProps> = ({
                         onClick={() => scrollCards(chapterIndex, "right")}
                         onMouseEnter={() => handleArrowHover(chapterIndex, "right")}
                         onMouseLeave={handleArrowLeave}
-                        className={`pointer-events-auto p-2 transition-all duration-200 rounded-l-lg ${
-                          (hoveredContainerSide.index === chapterIndex && hoveredContainerSide.side === "right") ||
+                        className={`pointer-events-auto p-2 transition-all duration-200 rounded-l-lg ${(hoveredContainerSide.index === chapterIndex && hoveredContainerSide.side === "right") ||
                           (hoveredArrow.index === chapterIndex && hoveredArrow.side === "right")
-                            ? "opacity-100 scale-110 bg-black/20 h-full flex items-center"
-                            : "opacity-0"
-                        }`}
-                        style={{ 
-                          borderTopLeftRadius: '700px', 
+                          ? "opacity-100 scale-110 bg-black/20 h-full flex items-center"
+                          : "opacity-0"
+                          }`}
+                        style={{
+                          borderTopLeftRadius: '700px',
                           borderBottomLeftRadius: '700px',
                           borderTopRightRadius: '0',
                           borderBottomRightRadius: '0'
@@ -1458,11 +1453,10 @@ const SubjectTopic: React.FC<SubjectTopicProps> = ({
                   ref={(el) => {
                     scrollRefs.current[chapterIndex] = el;
                   }}
-                  className={`flex gap-6 py-2 ${
-                    isMobile
-                      ? "overflow-x-auto overflow-y-hidden scrollbar-hide"
-                      : "overflow-x-hidden overflow-y-hidden"
-                  }`}
+                  className={`flex gap-6 py-2 ${isMobile
+                    ? "overflow-x-auto overflow-y-hidden scrollbar-hide"
+                    : "overflow-x-hidden overflow-y-hidden"
+                    }`}
                 >
                   {getInfiniteTopics(chapter.topics).map((topic, topicIndex) => {
                     const uniqueId = `${chapterIndex}-${topicIndex}`;
@@ -1492,14 +1486,14 @@ const SubjectTopic: React.FC<SubjectTopicProps> = ({
                                 className="absolute inset-0 w-full h-full object-cover"
                               />
                               <div className="absolute inset-0 bg-black/60"></div>
-                              
+
                               {isHovered && (
                                 <div className="absolute inset-0 flex flex-col items-center justify-center text-white z-10">
-                                  
+
                                   <p className="text-sm font-medium">Sign in to view the course</p>
                                 </div>
                               )}
-                              
+
                               <div className="absolute top-2 right-2 bg-black/70 rounded-full p-1.5 z-10">
                                 <FaLock size={12} className="text-white" />
                               </div>
@@ -1574,22 +1568,20 @@ const SubjectTopic: React.FC<SubjectTopicProps> = ({
                                     e.stopPropagation();
                                     handleMenuToggle(uniqueId, e);
                                   }}
-                                  className={`p-1 rounded-full transition-colors ${
-                                    isDarkMode
-                                      ? "hover:bg-gray-700 text-gray-300"
-                                      : "hover:bg-gray-200 text-gray-600"
-                                  }`}
+                                  className={`p-1 rounded-full transition-colors ${isDarkMode
+                                    ? "hover:bg-gray-700 text-gray-300"
+                                    : "hover:bg-gray-200 text-gray-600"
+                                    }`}
                                 >
                                   <FaEllipsisV size={14} />
                                 </button>
 
                                 {isMenuOpen && (
                                   <div
-                                    className={`absolute bottom-full right-0 mb-1 w-32 rounded-lg shadow-lg border z-30 ${
-                                      isDarkMode
-                                        ? "bg-gray-800 border-gray-600"
-                                        : "bg-white border-gray-200"
-                                    }`}
+                                    className={`absolute bottom-full right-0 mb-1 w-32 rounded-lg shadow-lg border z-30 ${isDarkMode
+                                      ? "bg-gray-800 border-gray-600"
+                                      : "bg-white border-gray-200"
+                                      }`}
                                   >
                                     <button
                                       onClick={(e) => {
@@ -1627,7 +1619,7 @@ const SubjectTopic: React.FC<SubjectTopicProps> = ({
                             <h1 className="text-sm relative bottom-3 left-7 opacity-70">
                               pts
                             </h1>
-                            
+
                           </div>
                           <div className="justify r-between mt-0">
                             <p className="text-xs opacity-80 line-clamp-2 leading-tight">
@@ -1656,8 +1648,8 @@ const SubjectTopic: React.FC<SubjectTopicProps> = ({
             </h3>
             <div className={`h-5 w-16 rounded ${isDarkMode ? "bg-gray-700 animate-pulse" : "bg-gray-300 animate-pulse"}`}></div>
           </div>
-          <div className="flex gap-6 py-2">
-            {[1, 2, 3, 4].map((skeletonIndex) => (
+          <div className="flex gap-6 py-2 overflow-hidden">
+            {[1, 2, 3, 4, 5, 6].map((skeletonIndex) => (
               <div key={skeletonIndex} className="flex-shrink-0 w-64">
                 <div className={`h-40 w-full rounded-lg ${isDarkMode ? "bg-gray-700 animate-pulse" : "bg-gray-300 animate-pulse"}`}></div>
                 <div className="mt-3">
@@ -1685,7 +1677,6 @@ const SubjectTopic: React.FC<SubjectTopicProps> = ({
 
       {visibleChapters < reversedChapters.length && (
         <div ref={loadMoreRef} className="h-20 flex justify-center items-center">
-          {/* <p className="text-sm opacity-70">Scroll down to load more chapters</p> */}
         </div>
       )}
     </div>

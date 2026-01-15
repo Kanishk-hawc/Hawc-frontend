@@ -553,11 +553,34 @@ const RegisterPage: React.FC = () => {
             });
 
             if (response.status === 200) {
-                const data = response.data;
-                if (data && (data.user || data.data)) {
-                    // Log the user in
-                    login(data.user || data.data);
+                // OTP verified successfully, now perform login
+                try {
+                    const loginResponse = await axios.post("https://lms.hawc.in/api/login", {
+                        email: contactDetails.email,
+                        password: contactDetails.password
+                    }, {
+                        withCredentials: true
+                    });
+
+                    const { data: loginData } = loginResponse.data;
+                    if (loginData) {
+                        const userData = {
+                            token: loginData.token,
+                            name: loginData.name,
+                            email: loginData.email_id,
+                            role: loginData.role_name?.toLowerCase(),
+                            role_id: loginData.role_id,
+                            board_id: loginData.board_id,
+                            class_id: loginData.class_id,
+                            ...loginData
+                        };
+                        login(userData);
+                    }
+                } catch (loginError) {
+                    console.error("Auto-login failed:", loginError);
+                    // Fallback: still show complete even if auto-login fails, user can try manually
                 }
+
                 setIsComplete(true);
             }
         } catch (error: any) {

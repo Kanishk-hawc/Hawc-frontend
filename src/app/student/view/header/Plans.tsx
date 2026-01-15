@@ -1826,7 +1826,7 @@ export default function Plans() {
   const history = useHistory();
   // const [showLogin, setShowLogin] = useState(false);
   const [planType, setPlanType] = useState<"stranded" | "premium">("stranded");
-  const [plans, setPlans] = useState(getPlans("IN", "stranded"));
+  const [plans, setPlans] = useState<any[]>([]);
   const [isMobile, setIsMobile] = useState(false);
   const [selectedSubjects, setSelectedSubjects] = useState<string[]>([]);
   const [hoveredSubject, setHoveredSubject] = useState<string | null>(null);
@@ -1836,8 +1836,9 @@ export default function Plans() {
   // const [activeTab, setActiveTab] = useState("11th-cbse");
   const [expandedCardId, setExpandedCardId] = useState("");
   const [showCheckout, setShowCheckout] = useState(false);
-  const [hasActivePlan, setHasActivePlan] = useState<boolean | null>(null);
+  const [hasActivePlan, setHasActivePlan] = useState<any | null>(null);
   const [loading, setLoading] = useState(true);
+  const [apiPlans, setApiPlans] = useState<any[]>([]);
 
   const subjectIdMap: { [key: string]: string } = {
     "Chemistry": "16",
@@ -1866,7 +1867,35 @@ export default function Plans() {
 
   useEffect(() => {
     const checkUserPlan = async () => {
+      setLoading(true);
+      console.log("Checking user plan... LoggedIn:", isLoggedIn);
+
+      const fetchPublicPlans = async () => {
+        try {
+          console.log("Fetching public plans from https://lms.hawc.in/api/allplans");
+          const publicResponse = await axios.get("https://lms.hawc.in/api/allplans");
+          console.log("Public plans response:", publicResponse.data);
+          if (publicResponse.data.success && publicResponse.data.data.subscription_plans) {
+            console.log("Setting API plans:", publicResponse.data.data.subscription_plans);
+            setApiPlans(publicResponse.data.data.subscription_plans);
+          }
+        } catch (error) {
+          console.error("Error fetching public plans:", error);
+          // Fallback to HTTP if HTTPS fails
+          try {
+            console.log("Retrying with HTTP...");
+            const publicResponseHTTP = await axios.get("http://lms.hawc.in/api/allplans");
+            if (publicResponseHTTP.data.success && publicResponseHTTP.data.data.subscription_plans) {
+              setApiPlans(publicResponseHTTP.data.data.subscription_plans);
+            }
+          } catch (retryError) {
+            console.error("HTTP retry failed:", retryError);
+          }
+        }
+      };
+
       if (!isLoggedIn || !user) {
+        await fetchPublicPlans();
         setLoading(false);
         return;
       }
@@ -1874,20 +1903,41 @@ export default function Plans() {
       try {
         const bearerToken = user.token;
         const response = await axios.get(
-          "https://lms.hawc.in/api/staff/myclasses",
+          "https://lms.hawc.in/api/student/allplans",
           {
             headers: { Authorization: `Bearer ${bearerToken}` },
           }
         );
 
         if (response.data.success) {
-          setHasActivePlan(response.data.data.liveClasses.length > 0);
+          const apiData = response.data.data;
+          const activeSub = apiData.active_subscription;
+          const hasActive = activeSub && activeSub.is_active;
+
+          if (hasActive) {
+            setHasActivePlan(activeSub);
+          } else {
+            setHasActivePlan(null);
+          }
+
+          if (!hasActive) {
+            if (apiData.subscription_plans && apiData.subscription_plans.length > 0) {
+              setApiPlans(apiData.subscription_plans);
+            } else {
+              console.log("Logged in but no student specific plans found, falling back to public plans");
+              await fetchPublicPlans();
+            }
+          }
         } else {
           setHasActivePlan(false);
+          console.log("Student plans API success=false, falling back to public plans");
+          await fetchPublicPlans();
         }
       } catch (error) {
         console.error("Error checking user plan:", error);
         setHasActivePlan(false);
+        console.log("Error checking user plan, falling back to public plans");
+        await fetchPublicPlans();
       } finally {
         setLoading(false);
       }
@@ -1897,8 +1947,39 @@ export default function Plans() {
   }, [isLoggedIn, user]);
 
   useEffect(() => {
-    setPlans(getPlans("IN", planType));
-  }, [planType]);
+    if (apiPlans.length > 0) {
+      const subjectCount = selectedSubjects.length;
+      const uiPlans = apiPlans.map((p: any) => {
+        let priceStr = "0";
+        let originalPriceStr = "0";
+
+        if (subjectCount === 1) {
+          priceStr = planType === 'stranded' ? p.amount_single_subjects_with_ad : p.amount_single_subjects_without_ad;
+          originalPriceStr = p.amount_single_subjects_without_ad;
+        } else if (subjectCount === 2) {
+          priceStr = planType === 'stranded' ? p.amount_dual_subjects_with_ad : p.amount_dual_subjects_without_ad;
+          originalPriceStr = p.amount_dual_subjects_without_ad;
+        } else {
+          // 3 or more subjects
+          priceStr = planType === 'stranded' ? p.amount_all_subjects_with_ad : p.amount_all_subjects_without_ad;
+          originalPriceStr = p.amount_all_subjects_without_ad;
+        }
+
+        return {
+          id: String(p.id),
+          name: p.title,
+          price: parseFloat(priceStr),
+          currency: p.currency === "INR" ? "₹" : p.currency,
+          originalPrice: parseFloat(originalPriceStr),
+          discountText: "",
+          perks: [p.description, "Access to all subjects", "Live classes"],
+          raw: p
+        };
+      });
+      setPlans(uiPlans);
+
+    }
+  }, [planType, isLoggedIn, apiPlans, selectedSubjects]);
 
   useEffect(() => {
     if (selectedBoardGrade) {
@@ -2021,54 +2102,24 @@ export default function Plans() {
   const calculateBasePrice = () => {
     if (!selectedPlan || !selectedBoardGrade) return 0;
     if (selectedPlan.price === 0) return 0;
+    if ((selectedPlan as any).raw) {
+      const p = (selectedPlan as any).raw;
+      const subjectCount = selectedSubjects.length;
+      let priceStr = "0";
 
-    const subjectCount = selectedSubjects.length;
-    const planId = selectedPlan.id;
-    const period = getPeriodForDisplay(planId);
-
-    if (planType === "stranded") {
-      if (period === "day") {
-        if (subjectCount === 1) return 199;
-        if (subjectCount === 2) return 249;
-        if (subjectCount === 3) return 399;
-        if (subjectCount === 4) return 499;
-        return 599;
-      } else if (period === "month") {
-        if (subjectCount === 1) return 3499;
-        if (subjectCount === 2) return 4999;
-        if (subjectCount === 3) return 7999;
-        if (subjectCount === 4) return 9999;
-        return 11999;
-      } else if (period === "year") {
-        if (subjectCount === 1) return 34999;
-        if (subjectCount === 2) return 49999;
-        if (subjectCount === 3) return 79999;
-        if (subjectCount === 4) return 99999;
-        return 119999;
+      if (planType === "stranded") {
+        if (subjectCount === 1) priceStr = p.amount_single_subjects_with_ad;
+        else if (subjectCount === 2) priceStr = p.amount_dual_subjects_with_ad;
+        else priceStr = p.amount_all_subjects_with_ad;
+      } else {
+        if (subjectCount === 1) priceStr = p.amount_single_subjects_without_ad;
+        else if (subjectCount === 2) priceStr = p.amount_dual_subjects_without_ad;
+        else priceStr = p.amount_all_subjects_without_ad;
       }
+      return parseFloat(priceStr);
     }
 
-    else if (planType === "premium") {
-      if (period === "day") {
-        if (subjectCount === 1) return 499;
-        if (subjectCount === 2) return 799;
-        if (subjectCount === 3) return 999;
-        if (subjectCount === 4) return 1299;
-        return 1499;
-      } else if (period === "month") {
-        if (subjectCount === 1) return 9999;
-        if (subjectCount === 2) return 16999;
-        if (subjectCount === 3) return 19999;
-        if (subjectCount === 4) return 24999;
-        return 29999;
-      } else if (period === "year") {
-        if (subjectCount === 1) return 89999;
-        if (subjectCount === 2) return 149999;
-        if (subjectCount === 3) return 210000;
-        if (subjectCount === 4) return 249999;
-        return 299999;
-      }
-    }
+
 
     return 0;
   };
@@ -2077,37 +2128,7 @@ export default function Plans() {
     return calculateBasePrice();
   };
 
-  const getSubjectPrices = () => {
-    if (!selectedPlan || !selectedBoardGrade) return {};
 
-    if (selectedPlan.price === 0) {
-      const prices: { [key: string]: number } = {};
-      selectedSubjects.forEach(subject => {
-        prices[subject] = 0;
-      });
-      return prices;
-    }
-
-    const subjectCount = selectedSubjects.length;
-    const basePrice = calculateBasePrice();
-
-    if (subjectCount === 1) {
-      return { [selectedSubjects[0]]: basePrice };
-    }
-
-    const prices: { [key: string]: number } = {};
-    const pricePerSubject = Math.floor(basePrice / subjectCount);
-
-    selectedSubjects.forEach((subject, index) => {
-      if (index === subjectCount - 1) {
-        prices[subject] = basePrice - (pricePerSubject * (subjectCount - 1));
-      } else {
-        prices[subject] = pricePerSubject;
-      }
-    });
-
-    return prices;
-  };
   const getAcademicMasterIds = () => {
     const ids = selectedSubjects.map(subject => subjectIdMap[subject] || "");
     return ids.filter(id => id).join(",");
@@ -2125,7 +2146,7 @@ export default function Plans() {
         period: getPeriodForDisplay(selectedPlan.id),
       },
       subjects: selectedSubjects,
-      subjectPrices: getSubjectPrices(),
+      subjectPrices: {},
       totalPrice: calculateTotalPrice(),
       boardGrade: selectedBoardGrade,
       academicMasterIds: getAcademicMasterIds()
@@ -2172,22 +2193,77 @@ export default function Plans() {
   }
 
   if (hasActivePlan) {
+    const activeSub = hasActivePlan as any;
+
     return (
-      <div className={`flex flex-col md:px-4 sm:px-8 xl:px-20 min-h-screen items-center justify-center ${isDarkMode ? "bg-transparent" : "bg-white"
-        }`}>
-        <div className={`text-center max-w-md p-8 rounded-lg ${isDarkMode ? "bg-transparent text-white" : "bg-gray-100 text-gray-800"
-          }`}>
-          {/* <div className="text-4xl mb-4">🎉</div> */}
-          <h2 className="text-2xl font-bold mb-4">Your Plan is Active!</h2>
-          <p className="mb-6">
-            You already have an active subscription. You can access all your classes and materials.
-          </p>
+      <div className={`flex flex-col md:px-4 sm:px-8 xl:px-20 min-h-screen items-center justify-center ${isDarkMode ? "bg-transparent" : "bg-white"}`}>
+        <div className="flex flex-col items-center w-full max-w-md">
+          {/* <div className="mb-8 relative">
+            <div className="absolute inset-0 bg-blue-100 rounded-full animate-ping opacity-75"></div>
+            <div className="relative w-20 h-20 bg-gradient-to-r from-[#65c7f7] to-[#024a6d] rounded-full flex items-center justify-center shadow-lg">
+              <svg className="w-10 h-10 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 a9 9 0 0118 0z" />
+              </svg>
+            </div>
+          </div> */}
+
+          <h2 className={`text-3xl md:text-4xl font-extrabold mb-8 text-center ${isDarkMode ? "text-white" : "text-gray-900"}`}>
+            Welcome Back!
+          </h2>
+
+          {/* Premium Card Design */}
+          <div className="w-full relative overflow-hidden rounded-3xl shadow-2xl transition-all hover:scale-[1.02] duration-300">
+
+            {/* Background Gradient */}
+            <div className="absolute inset-0 bg-gradient-to-br from-[#024a6d] via-[#035d87] to-[#65c7f7]"></div>
+
+            {/* Decorative Circles */}
+            <div className="absolute -top-10 -right-10 w-40 h-40 bg-white opacity-10 rounded-full blur-2xl"></div>
+            <div className="absolute -bottom-10 -left-10 w-40 h-40 bg-[#65c7f7] opacity-20 rounded-full blur-3xl"></div>
+
+            <div className="relative p-8 flex flex-col items-center text-white">
+
+              <div className="inline-block px-4 py-1.5 rounded-full bg-white/20 backdrop-blur-sm border border-white/30 text-xs font-bold tracking-widest uppercase mb-6 shadow-sm">
+                Active Subscription
+              </div>
+
+              <h3 className="text-3xl font-bold text-center mb-2 leading-tight">
+                {activeSub.subscription_type?.title || "Premium Member"}
+              </h3>
+
+              <p className="text-blue-100 text-sm mb-8 font-medium">
+                Unlock your potential with full access
+              </p>
+
+              <div className="w-full border-t border-white/20 my-2"></div>
+
+              <div className="w-full flex justify-between items-center mt-6">
+                <div className="flex flex-col">
+                  <span className="text-blue-200 text-xs uppercase tracking-wider font-semibold">Valid Until</span>
+                  <span className="text-lg font-bold">
+                    {new Date(activeSub.subscription_expiry_date).toLocaleDateString('en-IN', {
+                      day: 'numeric', month: 'short', year: 'numeric'
+                    })}
+                  </span>
+                </div>
+                <div className="h-10 w-10 bg-white/20 rounded-full flex items-center justify-center backdrop-blur-md">
+                  <svg className="w-5 h-5 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
+                  </svg>
+                </div>
+              </div>
+            </div>
+          </div>
           <button
             onClick={() => window.location.href = "/"}
-            className="px-6 py-3 bg-[#65c7f7] text-[#01486bfc] font-medium rounded-xl hover:bg-[#5ab5e0] transition-colors"
+            className="mt-10 w-full max-w-xs px-8 py-4 bg-[#65c7f7] text-[#024a6d] text-lg font-bold rounded-2xl hover:bg-[#5bc0f0] hover:shadow-lg hover:-translate-y-1 transition-all duration-300 flex items-center justify-center gap-2"
           >
-            Go to My Classes
+            <span>Continue Learning</span>
+            <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M13 7l5 5m0 0l-5 5m5-5H6" />
+            </svg>
           </button>
+
         </div>
       </div>
     );
@@ -2209,36 +2285,44 @@ export default function Plans() {
               : "bg-gray-200 text-gray-700 hover:bg-gray-300 dark:bg-gray-700 dark:text-gray-300 dark:hover:bg-gray-600"
               }`}
           >
-            {type === "stranded" ? "Ads Free" : "Premium Model"}
+            {type === "stranded" ? "Ads" : "Premium Model"}
           </button>
         ))}
       </div>
 
       <div className="flex flex-1">
         <div className="flex-1 transition-all duration-300">
-          <div className={`p-4 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4 justify-items-center md:mb-20 mx-auto max-w-5xl ${!isLoggedIn ? "blur-sm opacity-70" : ""
+          <div className={`p-4 grid grid-cols-1 md:flex md:flex-wrap md:justify-center gap-6 md:mb-20 mx-auto max-w-6xl ${!isLoggedIn ? "blur-sm opacity-70" : ""
             }`}>
-            {plans.map((p, i) => (
-              <div key={p.id} className="w-full flex justify-center">
-                <PlanCard
-                  id={p.id}
-                  name={p.name}
-                  price={`${p.currency} ${p.price}`}
-                  originalPrice={p.originalPrice}
-                  discountText={p.discountText}
-                  period={getPeriodForDisplay(p.id)}
-                  perks={p.perks}
-                  popular={i === 2}
-                  onSelect={() => handlePlanSelection(p.id)}
-                  onCardClick={() => handlePlanSelection(p.id)}
-                  isSelected={selectedPlanId === p.id}
-                  type={getPlanType(p.name)}
-                  isMobile={isMobile}
-                  expandedCardId={expandedCardId}
-                  setExpandedCardId={setExpandedCardId}
-                />
+            {plans.length === 0 && apiPlans.length === 0 && !loading ? (
+              <div className="w-full text-center py-10">
+                <p className={`text-xl font-semibold ${isDarkMode ? "text-red-400" : "text-red-600"}`}>
+                  Network Issue: Unable to load plans. Please check your connection.
+                </p>
               </div>
-            ))}
+            ) : (
+              plans.map((p, i) => (
+                <div key={p.id} className="flex justify-center">
+                  <PlanCard
+                    id={p.id}
+                    name={p.name}
+                    price={`${p.currency} ${p.price}`}
+                    originalPrice={p.originalPrice}
+                    discountText={p.discountText}
+                    period={getPeriodForDisplay(p.id)}
+                    perks={p.perks}
+                    popular={i === 2}
+                    onSelect={() => handlePlanSelection(p.id)}
+                    onCardClick={() => handlePlanSelection(p.id)}
+                    isSelected={selectedPlanId === p.id}
+                    type={getPlanType(p.name)}
+                    isMobile={isMobile}
+                    expandedCardId={expandedCardId}
+                    setExpandedCardId={setExpandedCardId}
+                  />
+                </div>
+              ))
+            )}
           </div>
 
           {!isLoggedIn && (
