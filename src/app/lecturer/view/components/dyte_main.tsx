@@ -946,7 +946,7 @@ const UnifiedMeetingPage: React.FC = () => {
   }
 
   const CommonUI = ({ children }: { children: React.ReactNode }) => (
-    <div className="flex flex-col bg-black min-h-screen">
+    <div className="flex flex-col bg-black h-screen overflow-hidden">
       {/* <div className="bg-[#141414] text-white p-4">
         <div className="max-w-6xl mx-auto flex flex-col md:flex-row justify-between items-center">
           <div>
@@ -980,9 +980,9 @@ const UnifiedMeetingPage: React.FC = () => {
         </div>
       </div> */}
 
-      <div className="flex-1 p-4">
-        <div className="max-w-auto mx-auto">
-          <div className="h-[calc(100vh-110px)] border border-gray-800 rounded-2xl shadow-lg overflow-hidden">
+      <div className="flex-1 p-0 md:p-2">
+        <div className="w-full h-full">
+          <div className="h-full border border-gray-800 rounded-lg shadow-lg overflow-hidden">
             {children}
           </div>
         </div>
@@ -1011,7 +1011,7 @@ const UnifiedMeetingPage: React.FC = () => {
               },
             }}
           >
-            <GoogleMeetLayout />
+            <GoogleMeetLayout role="teacher" />
           </LiveKitRoom>
         </div>
       </CommonUI>

@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from "react";
+import React, { useMemo, useState, useEffect, useRef } from "react";
 import {
     useTracks,
     VideoTrack,
@@ -20,14 +20,36 @@ import {
     X,
 } from "lucide-react";
 
-export function GoogleMeetLayout() {
+export function GoogleMeetLayout({ role }) {
     const [showChat, setShowChat] = useState(false);
     const [showParticipants, setShowParticipants] = useState(false);
     const [pinnedId, setPinnedId] = useState(null);
-
+    const [toastMsg, setToastMsg] = useState(null); 
     const remotes = useRemoteParticipants();
     const { localParticipant } = useLocalParticipant();
     const { chatMessages, send } = useChat();
+    const prevMsgCount = useRef(0);
+    const [unreadMsgCount, setUnreadMsgCount] = useState(0);
+    useEffect(() => {
+        if (chatMessages.length > prevMsgCount.current) {
+            const latestMsg = chatMessages[chatMessages.length - 1];
+            if (latestMsg && !latestMsg.from?.isLocal && !showChat) {
+                setToastMsg(latestMsg);
+                setUnreadMsgCount(prev => prev + 1);
+                const timer = setTimeout(() => {
+                    setToastMsg(null);
+                }, 4000);
+                return () => clearTimeout(timer);
+            }
+        }
+        prevMsgCount.current = chatMessages.length;
+    }, [chatMessages, showChat]);
+    useEffect(() => {
+        if (showChat) {
+            setUnreadMsgCount(0);
+        }
+    }, [showChat]);
+
 
     const allParticipants = useMemo(() => {
         return [localParticipant, ...remotes];
@@ -35,6 +57,9 @@ export function GoogleMeetLayout() {
     const allCameraTracks = useTracks([Track.Source.Camera], { onlySubscribed: false, showLocal: true });
     const screenShareTracks = useTracks([Track.Source.ScreenShare], { onlySubscribed: true });
     const activeScreenShareTrack = screenShareTracks[0];
+
+    useMemo(() => {
+    }, []);
 
     const pinnedParticipant = useMemo(() => {
         if (!pinnedId) return null;
@@ -195,11 +220,34 @@ export function GoogleMeetLayout() {
                 )}
             </div>
 
+            {toastMsg && (
+                <div className="absolute bottom-24 right-6 bg-[#3c4043] text-white p-4 rounded-xl shadow-2xl border border-gray-600 max-w-sm z-50 animate-fade-in-up">
+                    <div className="flex items-start gap-3">
+                        <div className="w-8 h-8 rounded-full bg-blue-600 flex items-center justify-center text-xs font-bold shrink-0">
+                            {(toastMsg.from?.name || toastMsg.from?.identity || "?").charAt(0).toUpperCase()}
+                        </div>
+                        <div>
+                            <div className="font-bold text-sm text-blue-300 mb-0.5">
+                                {toastMsg.from?.name || toastMsg.from?.identity}
+                            </div>
+                            <div className="text-sm text-gray-200 line-clamp-2">
+                                {toastMsg.message}
+                            </div>
+                        </div>
+                        <button onClick={() => setToastMsg(null)} className="text-gray-400 hover:text-white ml-2">
+                            <X size={16} />
+                        </button>
+                    </div>
+                </div>
+            )}
+
             <BottomBar
                 showChat={showChat}
                 setShowChat={(val) => { setShowChat(val); if (val) setShowParticipants(false); }}
                 showParticipants={showParticipants}
                 setShowParticipants={(val) => { setShowParticipants(val); if (val) setShowChat(false); }}
+                userRole={role}
+                unreadMsgCount={unreadMsgCount}
             />
 
             <RoomAudioRenderer />
@@ -278,14 +326,54 @@ function ParticipantTile({ participant, layoutMode, totalCount, onPin }) {
     );
 }
 
-function BottomBar({ showChat, setShowChat, showParticipants, setShowParticipants }) {
+function BottomBar({ showChat, setShowChat, showParticipants, setShowParticipants, userRole, unreadMsgCount }) {
     const { buttonProps } = useDisconnectButton({ stopTracks: true });
     const { localParticipant } = useLocalParticipant();
 
-    // Check permissions
-    // If localParticipant is not ready, assume false or wait
-    const canPublish = localParticipant?.permissions?.canPublish ?? true;
-    const canPublishData = localParticipant?.permissions?.canPublishData ?? true;
+    const canPublish = useMemo(() => {
+        if (userRole === "teacher" || userRole === "lecturer" || userRole === "admin") {
+            return true;
+        }
+        let isStudent = false;
+        let isExplicitTeacher = false;
+
+        if (localParticipant?.metadata) {
+            try {
+                const meta = JSON.parse(localParticipant.metadata);
+                const roles = meta.roles || [];
+                if (roles.includes("student")) {
+                    isStudent = true;
+                }
+                if (roles.some(r => ["teacher", "lecturer", "admin", "host", "faculty"].includes(r.toLowerCase()))) {
+                    isExplicitTeacher = true;
+                }
+            } catch (e) {
+                console.warn("Failed to parse participant metadata", e);
+            }
+        }
+
+        if (isExplicitTeacher) return true;
+        if (isStudent) return localParticipant?.permissions?.canPublish ?? false;
+
+        return true; 
+    }, [localParticipant?.metadata, localParticipant?.permissions, userRole]);
+
+    const canChat = useMemo(() => {
+        if (userRole === "teacher" || userRole === "lecturer" || userRole === "admin") return true;
+        let isStudent = false;
+        if (localParticipant?.metadata) {
+            try {
+                const meta = JSON.parse(localParticipant.metadata);
+                if (meta.roles?.includes("student")) isStudent = true;
+            } catch (e) { }
+        }
+
+        if (isStudent) {
+            return localParticipant?.permissions?.canPublishData ?? true;
+        }
+
+        return true;
+    }, [localParticipant?.metadata, localParticipant?.permissions, userRole]);
 
     return (
         <div className="h-20 flex items-center justify-between px-6 bg-[#202124] mb-2">
@@ -322,12 +410,17 @@ function BottomBar({ showChat, setShowChat, showParticipants, setShowParticipant
                 >
                     <Users size={20} fill={showParticipants ? "black" : "none"} />
                 </button>
-                {canPublishData && (
+                {canChat && (
                     <button
                         onClick={() => setShowChat(!showChat)}
-                        className={`p-3 rounded-full text-white transition-colors ${showChat ? 'bg-[#8ab4f8] text-black' : 'hover:bg-[#3c4043]'}`}
+                        className={`p-3 rounded-full text-white transition-colors relative ${showChat ? 'bg-[#8ab4f8] text-black' : 'hover:bg-[#3c4043]'}`}
                     >
                         <MessageSquare size={20} fill={showChat ? "black" : "none"} />
+                        {unreadMsgCount > 0 && (
+                            <div className="absolute -top-1 -right-1 bg-red-600 text-white text-[10px] font-bold w-5 h-5 flex items-center justify-center rounded-full border-2 border-[#202124]">
+                                {unreadMsgCount > 9 ? "9+" : unreadMsgCount}
+                            </div>
+                        )}
                     </button>
                 )}
             </div>

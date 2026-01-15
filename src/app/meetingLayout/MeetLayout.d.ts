@@ -1,3 +1,3 @@
 import React from 'react';
 
-export function GoogleMeetLayout(): JSX.Element;
+export function GoogleMeetLayout(props: { role?: string }): JSX.Element;
