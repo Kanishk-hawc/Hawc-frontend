@@ -3522,7 +3522,7 @@ const UnifiedMeetingPage: React.FC = () => {
         </button>
         <button
           className="flex items-center gap-2 p-2 rounded hover:bg-gray-100 hover:text-black"
-          onClick={() => setShowSubTopics(!showSubTopics)}
+          onClick={() => window.open("https://exams.hawc.in/signin/index", "_blank")}
         >
           <HelpCircle size={20} />
           Ask Doubt

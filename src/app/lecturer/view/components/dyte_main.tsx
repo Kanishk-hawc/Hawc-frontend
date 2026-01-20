@@ -494,7 +494,7 @@ import { DyteMeeting, DyteUiProvider } from "@dytesdk/react-ui-kit";
 import { LiveKitRoom } from "@livekit/components-react";
 import { GoogleMeetLayout } from "../../../meetingLayout/MeetLayout";
 import "@livekit/components-styles";
-// import { FaPlay, FaPause } from "react-icons/fa";
+import { FaPlay, FaPause } from "react-icons/fa";
 import logo from "./assets/logo.png";
 
 interface LiveClassData {
@@ -586,7 +586,6 @@ const UnifiedMeetingPage: React.FC = () => {
     initializeClassInfo();
   }, [location]);
 
-  // Fetch server config for WebSocket
   useEffect(() => {
     const fetchServerConfig = async () => {
       try {
@@ -603,7 +602,6 @@ const UnifiedMeetingPage: React.FC = () => {
     fetchServerConfig();
   }, []);
 
-  // Fetch meeting details from API
   useEffect(() => {
     const fetchMeetingDetails = async () => {
       if (!classInfo) return;
@@ -647,21 +645,36 @@ const UnifiedMeetingPage: React.FC = () => {
             console.log("📌 Meeting Source ID:", apiMeetingSourceId);
 
             if (apiMeetingSourceId === 0) {
-              if (!apiToken) {
-                console.log("⚠️ No Dyte token, generating...");
-                apiToken = await generateDyteToken(classInfo);
-              }
-
-              if (apiToken) {
+              const initDyte = async (token: string) => {
                 console.log("✅ Initializing Dyte with token");
-                const instance = await initDyteClient({
-                  authToken: apiToken,
+                return await initDyteClient({
+                  authToken: token,
                   defaults: { audio: true, video: true },
                 });
+              };
+
+              try {
+                if (!apiToken) {
+                  console.log("⚠️ No Dyte token, generating...");
+                  apiToken = await generateDyteToken(classInfo, apiMeetingId);
+                }
+
+                let instance;
+                try {
+                  instance = await initDyte(apiToken);
+                } catch (dyteError: any) {
+                  if (dyteError?.message?.includes("Invalid auth token") || dyteError?.toString().includes("Invalid auth token")) {
+                    console.log("⚠️ Used invalid/expired token, regenerating...");
+                    apiToken = await generateDyteToken(classInfo, apiMeetingId);
+                    instance = await initDyte(apiToken);
+                  } else {
+                    throw dyteError;
+                  }
+                }
+
                 if (instance) {
                   await instance.join();
                   setMeeting(instance);
-                  // Handle resume
                   if (apiMeetingId && serverConfig) {
                     try {
                       await axios.post(`${SERVER_URL}/api/resume`, {
@@ -674,6 +687,8 @@ const UnifiedMeetingPage: React.FC = () => {
                     }
                   }
                 }
+              } catch (innerErr) {
+                console.error("Failed to initialize Dyte meeting:", innerErr);
               }
             } else if (apiMeetingSourceId === 1) {
               if (apiToken) {
@@ -699,9 +714,7 @@ const UnifiedMeetingPage: React.FC = () => {
 
     fetchMeetingDetails();
   }, [classInfo, initDyteClient, getLiveKitTokenFromBackend, serverConfig]);
-
-  // Generate Dyte token function
-  const generateDyteToken = async (classData: LiveClassData): Promise<string> => {
+  const generateDyteToken = async (classData: LiveClassData, overrideMeetingId?: string): Promise<string> => {
     try {
       const userData = localStorage.getItem("user");
       let bearerToken = "";
@@ -717,7 +730,7 @@ const UnifiedMeetingPage: React.FC = () => {
 
       const requestBody = {
         live_class_id: classData.id,
-        meeting_id: classData.meetingId,
+        meeting_id: overrideMeetingId || classData.meetingId,
         meeting_type: 1,
         preset: classData.preset || "webinar_presenter"
       };
@@ -861,35 +874,36 @@ const UnifiedMeetingPage: React.FC = () => {
     };
   }, [meetingId, serverConfig]);
 
-  // const togglePause = async () => {
-  //   try {
-  //     if (!meetingId) return;
 
-  //     setIsPaused(prev => !prev);
+  const togglePause = async () => {
+    try {
+      if (!meetingId) return;
 
-  //     if (!isPaused) {
-  //       console.log("⏸️ Sending pause request...");
-  //       const response = await axios.post(`${SERVER_URL}/api/pause`, {
-  //         meetingId,
-  //         name: "teacher"
-  //       });
-  //       console.log("Pause response:", response.data);
-  //     } else {
-  //       console.log("▶️ Sending resume request...");
-  //       const response = await axios.post(`${SERVER_URL}/api/resume`, {
-  //         meetingId,
-  //         name: "teacher"
-  //       });
-  //       console.log("Resume response:", response.data);
-  //     }
-  //   } catch (err) {
-  //     setIsPaused(prev => !prev);
-  //     console.error("Pause toggle error:", err);
-  //     if (axios.isAxiosError(err)) {
-  //       console.error("Axios error details:", err.response?.data);
-  //     }
-  //   }
-  // };
+      setIsPaused(prev => !prev);
+
+      if (!isPaused) {
+        console.log("⏸️ Sending pause request...");
+        const response = await axios.post(`${SERVER_URL}/api/pause`, {
+          meetingId,
+          name: "teacher"
+        });
+        console.log("Pause response:", response.data);
+      } else {
+        console.log("▶️ Sending resume request...");
+        const response = await axios.post(`${SERVER_URL}/api/resume`, {
+          meetingId,
+          name: "teacher"
+        });
+        console.log("Resume response:", response.data);
+      }
+    } catch (err) {
+      setIsPaused(prev => !prev);
+      console.error("Pause toggle error:", err);
+      if (axios.isAxiosError(err)) {
+        console.error("Axios error details:", err.response?.data);
+      }
+    }
+  };
 
   if (loading) {
     return (
@@ -947,38 +961,40 @@ const UnifiedMeetingPage: React.FC = () => {
 
   const CommonUI = ({ children }: { children: React.ReactNode }) => (
     <div className="flex flex-col bg-black h-screen overflow-hidden">
-      {/* <div className="bg-[#141414] text-white p-4">
-        <div className="max-w-6xl mx-auto flex flex-col md:flex-row justify-between items-center">
-          <div>
-            <h1 className="text-xl font-bold">{classInfo.className}</h1>
-            <p className="text-gray-400 text-sm">{classInfo.shortName}</p>
-          </div>
-          <div className="mt-2 md:mt-0 flex items-center space-x-4">
-            <p className="text-sm">
-              Duration: {classInfo.duration} mins
-            </p>
-            <button
-              onClick={togglePause}
-              className={`px-6 py-3 rounded-lg font-medium shadow flex items-center transition-colors ${isPaused
-                ? "bg-green-600 hover:bg-green-700 text-white"
-                : "bg-yellow-500 hover:bg-yellow-600 text-black"
-                }`}
-            >
-              {isPaused ? (
-                <>
-                  <FaPlay className="mr-2" />
-                  Resume
-                </>
-              ) : (
-                <>
-                  <FaPause className="mr-2" />
-                  Pause
-                </>
-              )}
-            </button>
+      {meetingSourceId === 0 && (
+        <div className="bg-[#141414] text-white p-4">
+          <div className="max-w-6xl mx-auto flex flex-col md:flex-row justify-between items-center">
+            <div>
+              <h1 className="text-xl font-bold">{classInfo.className}</h1>
+              <p className="text-gray-400 text-sm">{classInfo.shortName}</p>
+            </div>
+            <div className="mt-2 md:mt-0 flex items-center space-x-4">
+              <p className="text-sm">
+                Duration: {classInfo.duration} mins
+              </p>
+              <button
+                onClick={togglePause}
+                className={`px-6 py-3 rounded-lg font-medium shadow flex items-center transition-colors ${isPaused
+                  ? "bg-green-600 hover:bg-green-700 text-white"
+                  : "bg-yellow-500 hover:bg-yellow-600 text-black"
+                  }`}
+              >
+                {isPaused ? (
+                  <>
+                    <FaPlay className="mr-2" />
+                    Resume
+                  </>
+                ) : (
+                  <>
+                    <FaPause className="mr-2" />
+                    Pause
+                  </>
+                )}
+              </button>
+            </div>
           </div>
         </div>
-      </div> */}
+      )}
 
       <div className="flex-1 p-0 md:p-2">
         <div className="w-full h-full">
