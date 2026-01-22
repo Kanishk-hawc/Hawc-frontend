@@ -3567,7 +3567,7 @@ const UnifiedMeetingPage: React.FC = () => {
                 serverUrl={LIVEKIT_SERVER_URL}
                 onDisconnected={() => {
                   console.log("Disconnected from LiveKit room");
-                  handleLiveKitError();
+                  history.goBack();
                 }}
                 onError={(error) => {
                   console.error("LiveKit connection error:", error);

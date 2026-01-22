@@ -1327,7 +1327,7 @@ const LiveClass: React.FC<LiveClassProps> = ({
         }
 
         const response = await axios.get<ApiResponse>(
-          `${import.meta.env.VITE_API_URL}/api/staff/myclasses`,
+          `${import.meta.env.VITE_API_URL}/api/student/myclasses`,
           {
             headers: { Authorization: `Bearer ${bearerToken}` },
           }
