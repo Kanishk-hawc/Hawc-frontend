@@ -116,6 +116,7 @@ import DyteMain from "./view/components/dyte_main";
 import DyteJr from "./view/components/dyte_jr"
 import ProfilePage from "./view/Profile";
 import MainJrClass from "./view/components/main_jr_dyte";
+import CompletedClasses from "./view/CompletedClasses";
 import axios from "axios";
 
 interface LiveClass {
@@ -437,7 +438,7 @@ const LecturerAppContent: React.FC = () => {
         toggleTheme={toggleTheme}
       />
       <div className="flex pt-14">
-        <main className={`flex-1 transition-all duration-300 ${sidebarOpen ? "md:ml-72" : "md:ml-8"}`}>
+        <main className={`flex-1 transition-all duration-300 ${sidebarOpen ? "md:ml-96" : "md:ml-14"}`}>
           <div className=" mx-auto  px-4 md:px-6">
             <Switch>
               <Route exact path="/" render={() => <Redirect to="/lecturer" />} />
@@ -464,6 +465,9 @@ const LecturerAppContent: React.FC = () => {
               </Route>
               <Route path="/main_jr_class">
                 <MainJrClass />
+              </Route>
+              <Route path="/completed-classes">
+                <CompletedClasses />
               </Route>
             </Switch>
           </div>
