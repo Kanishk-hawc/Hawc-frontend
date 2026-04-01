@@ -1,6 +1,6 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState } from 'react';
 import { useAuth } from '../../../auth/AuthContext';
-import { Lock, ChevronLeft, ChevronRight, CheckCircle2, XCircle, RotateCcw, Timer, Award, FlaskConical, Atom, Binary, Dna, ArrowLeft, Terminal, Globe } from 'lucide-react';
+import { Lock, ChevronLeft, ChevronRight, XCircle, Timer, Award, FlaskConical, Atom, Binary, Dna, ArrowLeft, Terminal, Globe } from 'lucide-react';
 
 interface Question {
   id: number;

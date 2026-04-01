@@ -3107,7 +3107,7 @@ const UnifiedMeetingPage: React.FC = () => {
   const [meetingId, setMeetingId] = useState<string | null>(null);
   const [dyteClient, initDyteClient] = useDyteClient();
 
-  const [showSubTopics, setShowSubTopics] = useState(false);
+  const [showSubTopics] = useState(false);
   const [subTopics, setSubTopics] = useState<SubTopic[]>([]);
   const [lkToken, setLkToken] = useState<string>("");
   const [meetingSourceId, setMeetingSourceId] = useState<number>(0);
