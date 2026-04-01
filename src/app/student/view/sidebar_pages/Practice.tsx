@@ -1,4 +1,6 @@
 import React, { useState, useEffect } from 'react';
+import { useAuth } from '../../../auth/AuthContext';
+import { Lock, ChevronLeft, ChevronRight, CheckCircle2, XCircle, RotateCcw, Timer, Award, FlaskConical, Atom, Binary, Dna, ArrowLeft, Terminal, Globe } from 'lucide-react';
 
 interface Question {
   id: number;
@@ -8,127 +10,136 @@ interface Question {
   explanation: string;
 }
 
+interface PracticeSection {
+  id: string;
+  title: string;
+  icon: React.ReactNode;
+  description: string;
+  questions: Question[];
+}
+
 const PracticeQuestion: React.FC<{ isDarkMode: boolean }> = ({ isDarkMode }) => {
+  const { user } = useAuth();
+  const [selectedSection, setSelectedSection] = useState<PracticeSection | null>(null);
   const [selectedOption, setSelectedOption] = useState<number | null>(null);
   const [showExplanation, setShowExplanation] = useState(false);
   const [isCorrect, setIsCorrect] = useState<boolean | null>(null);
-  const [questions, setQuestions] = useState<Question[]>([]);
   const [currentQuestionIndex, setCurrentQuestionIndex] = useState(0);
-  
-  useEffect(() => {
-    const chemistryQuestions: Question[] = [
-      {
-        id: 1,
-        question: "What is the atomic number of Carbon?",
-        options: [
-          "6",
-          "12",
-          "14",
-          "8"
-        ],
-        correctAnswer: 0,
-        explanation: "Carbon has an atomic number of 6, which means it has 6 protons in its nucleus. The atomic mass is approximately 12, but the atomic number is always 6."
-      },
-      {
-        id: 2,
-        question: "Which of the following is a noble gas?",
-        options: [
-          "Chlorine",
-          "Oxygen",
-          "Argon",
-          "Nitrogen"
-        ],
-        correctAnswer: 2,
-        explanation: "Argon is a noble gas located in Group 18 of the periodic table. Noble gases are characterized by their full valence electron shells, making them generally unreactive."
-      },
-      {
-        id: 3,
-        question: "What type of bond involves the sharing of electron pairs between atoms?",
-        options: [
-          "Ionic bond",
-          "Covalent bond",
-          "Hydrogen bond",
-          "Metallic bond"
-        ],
-        correctAnswer: 1,
-        explanation: "A covalent bond involves the sharing of electron pairs between atoms. This type of bonding typically occurs between non-metal atoms."
-      },
-      {
-        id: 4,
-        question: "What is the pH of a neutral solution at 25°C?",
-        options: [
-          "0",
-          "7",
-          "14",
-          "10"
-        ],
-        correctAnswer: 1,
-        explanation: "A pH of 7 indicates a neutral solution at 25°C. pH values below 7 are acidic, while values above 7 are basic or alkaline."
-      },
-      {
-        id: 5,
-        question: "Which element is the most electronegative?",
-        options: [
-          "Oxygen",
-          "Nitrogen",
-          "Fluorine",
-          "Chlorine"
-        ],
-        correctAnswer: 2,
-        explanation: "Fluorine is the most electronegative element with a Pauling electronegativity value of 3.98. Electronegativity increases across a period and decreases down a group in the periodic table."
-      },
-      {
-        id: 6,
-        question: "What is the chemical formula for water?",
-        options: [
-          "HO₂",
-          "H₂O",
-          "H₂O₂",
-          "OH"
-        ],
-        correctAnswer: 1,
-        explanation: "The chemical formula for water is H₂O, meaning each molecule contains two hydrogen atoms bonded to one oxygen atom."
-      },
-      {
-        id: 7,
-        question: "Which process describes the change from solid to gas without passing through the liquid phase?",
-        options: [
-          "Evaporation",
-          "Condensation",
-          "Sublimation",
-          "Deposition"
-        ],
-        correctAnswer: 2,
-        explanation: "Sublimation is the process where a solid changes directly to a gas without going through the liquid phase. A common example is dry ice (solid CO₂) turning into carbon dioxide gas."
-      },
-      {
-        id: 8,
-        question: "What is the molar mass of sulfuric acid (H₂SO₄)?",
-        options: [
-          "49 g/mol",
-          "98 g/mol",
-          "82 g/mol",
-          "116 g/mol"
-        ],
-        correctAnswer: 1,
-        explanation: "The molar mass of H₂SO₄ is approximately 98 g/mol. Calculation: 2(1) + 32 + 4(16) = 2 + 32 + 64 = 98 g/mol."
-      }
-    ];
-    setQuestions(chemistryQuestions);
-  }, []);
 
-  const currentQuestion = questions[currentQuestionIndex];
+  const bgColor = isDarkMode ? "bg-transparent text-gray-100" : "bg-white";
+  const cardColor = isDarkMode ? "bg-white/5 border-white/10" : "bg-white border-gray-100 shadow-xl";
+
+  const allSections: PracticeSection[] = [
+    {
+      id: 'chem',
+      title: 'Chemistry',
+      icon: <FlaskConical size={24} />,
+      description: 'Master chemical bonds, redox reactions, and molecular structures.',
+      questions: [
+        {
+          id: 1,
+          question: "According to Le Chatelier's Principle, how does an increase in pressure affect a gaseous equilibrium with more moles on the reactant side?",
+          options: ["Equilibrium shifts to reactants", "Equilibrium shifts to products", "No change", "K increases"],
+          correctAnswer: 1,
+          explanation: "Increasing pressure shifts equilibrium toward fewer gas moles. Here, it shifts to products."
+        },
+        {
+          id: 2,
+          question: "What occurs during oxidation?",
+          options: ["Gain of electrons", "Loss of electrons", "Gain of protons", "No heat change"],
+          correctAnswer: 1,
+          explanation: "Oxidation is defined as the loss of one or more electrons by an atom or ion."
+        }
+      ]
+    },
+    {
+      id: 'phys',
+      title: 'Physics',
+      icon: <Atom size={24} />,
+      description: 'Explore quantum mechanics, motion, and universal forces.',
+      questions: [
+        {
+          id: 1,
+          question: "What does the Heisenberg Uncertainty Principle state?",
+          options: ["Exact position is known", "Impossible to know both position and momentum exactly", "Electrons are in fixed orbits", "Energy is continuous"],
+          correctAnswer: 1,
+          explanation: "Fundamental limit on knowing position and momentum simultaneously with perfect accuracy."
+        }
+      ]
+    },
+    {
+      id: 'math',
+      title: 'Mathematics',
+      icon: <Binary size={24} />,
+      description: 'Advanced calculus, algebra, and geometrical theorems.',
+      questions: [
+        {
+          id: 1,
+          question: "What is the derivative of sin(x)?",
+          options: ["cos(x)", "-cos(x)", "tan(x)", "sin(x)"],
+          correctAnswer: 0,
+          explanation: "In calculus, the rate of change of the sine function is the cosine function."
+        }
+      ]
+    },
+    {
+      id: 'bio',
+      title: 'Biology',
+      icon: <Dna size={24} />,
+      description: 'Human anatomy, genetics, and evolutionary biological systems.',
+      questions: [
+        {
+          id: 1,
+          question: "Which organelle is known as the powerhouse of the cell?",
+          options: ["Nucleus", "Ribosome", "Mitochondria", "Golgi Apparatus"],
+          correctAnswer: 2,
+          explanation: "Mitochondria are responsible for ATP production through cellular respiration."
+        }
+      ]
+    },
+    {
+      id: 'cs',
+      title: 'Computer Science',
+      icon: <Terminal size={24} />,
+      description: 'Algorithms, data structures, and fundamental logic.',
+      questions: [
+        {
+          id: 1,
+          question: "What is the time complexity of binary search?",
+          options: ["O(n)", "O(log n)", "O(n^2)", "O(1)"],
+          correctAnswer: 1,
+          explanation: "Binary search divides the search space in half each step, leading to logarithmic complexity."
+        }
+      ]
+    },
+    {
+      id: 'gk',
+      title: 'General Knowledge',
+      icon: <Globe size={24} />,
+      description: 'World history, geography, and current global affairs.',
+      questions: [
+        {
+          id: 1,
+          question: "Which is the largest continent by land area?",
+          options: ["Africa", "Asia", "Europe", "North America"],
+          correctAnswer: 1,
+          explanation: "Asia is the largest continent, covering about 30% of Earth's total land area."
+        }
+      ]
+    }
+  ];
+
+  const currentQuestions = selectedSection?.questions || [];
+  const currentQuestion = currentQuestions[currentQuestionIndex];
 
   const handleOptionSelect = (index: number) => {
     if (showExplanation) return; 
-    
     setSelectedOption(index);
     setIsCorrect(null);
   };
 
   const checkAnswer = () => {
     if (selectedOption === null) return;
-    
     const correct = selectedOption === currentQuestion.correctAnswer;
     setIsCorrect(correct);
     setShowExplanation(true);
@@ -141,7 +152,7 @@ const PracticeQuestion: React.FC<{ isDarkMode: boolean }> = ({ isDarkMode }) => 
   };
 
   const nextQuestion = () => {
-    if (currentQuestionIndex < questions.length - 1) {
+    if (currentQuestionIndex < currentQuestions.length - 1) {
       setCurrentQuestionIndex(currentQuestionIndex + 1);
       resetQuestion();
     }
@@ -154,138 +165,217 @@ const PracticeQuestion: React.FC<{ isDarkMode: boolean }> = ({ isDarkMode }) => 
     }
   };
 
-  if (questions.length === 0) {
-    return <div>Loading questions...</div>;
-  }
+  const enterSection = (section: PracticeSection) => {
+    setSelectedSection(section);
+    setCurrentQuestionIndex(0);
+    resetQuestion();
+  };
+
+  const leaveSection = () => {
+    setSelectedSection(null);
+  };
 
   return (
-    <div className={`min-h-screen mb-20 md:mb-0 flex items-center justify-center p-4 transition-colors duration-300 ${isDarkMode ? 'bg-transparent' : 'bg-gradient-to-br from-blue-50 to-indigo-100'}`}>
-      <div className={`w-full max-w-2xl rounded-xl shadow-2xl p-6 transition-all duration-300 ${isDarkMode ? 'bg-transparent text-white' : 'bg-white text-gray-800'}`}>
-        <div className="mb-6 flex justify-between items-center">
-          <h1 className="text-2xl font-bold">Chemistry Practice Questions</h1>
-          <span className={`px-3 py-1 rounded-full text-sm font-semibold ${isDarkMode ? 'bg-purple-600/30 text-purple-200' : 'bg-purple-100 text-purple-800'}`}>
-            Question {currentQuestionIndex + 1} of {questions.length}
-          </span>
-        </div>
+    <div className={`min-h-screen md:mb-0 relative overflow-hidden flex flex-col ${bgColor} font-sans selection:bg-emerald-500/30`}>
+      
+      {/* Background Decorative Elements */}
+      <div className="absolute top-[-10%] left-[-10%] w-[40%] h-[40%] bg-emerald-500/10 blur-[120px] rounded-full pointer-events-none"></div>
+      <div className="absolute bottom-[-10%] right-[-10%] w-[40%] h-[40%] bg-blue-500/10 blur-[120px] rounded-full pointer-events-none"></div>
+
+      {/* Main Content */}
+      <div className={`flex-1 flex flex-col items-center justify-center p-6 relative ${!user ? 'blur-[8px] pointer-events-none grayscale-[0.5]' : ''}`}>
         
-        <div className={`p-6 rounded-lg mb-6 transition-colors duration-300 ${isDarkMode ? 'bg-gray-700/50' : 'bg-blue-50'}`}>
-          <h2 className="text-xl font-semibold mb-4">{currentQuestion.question}</h2>
-          
-          <div className="space-y-3">
-            {currentQuestion.options.map((option, index) => (
-              <div
-                key={index}
-                onClick={() => handleOptionSelect(index)}
-                className={`p-4 rounded-lg cursor-pointer transition-all duration-200 border ${
-                  selectedOption === index
-                    ? isDarkMode 
-                      ? 'border-purple-400 bg-purple-900/30' 
-                      : 'border-blue-500 bg-blue-100'
-                    : isDarkMode 
-                      ? 'border-gray-600 hover:border-gray-400 bg-gray-700/30 hover:bg-gray-600/50' 
-                      : 'border-gray-200 hover:border-gray-300 bg-white hover:bg-gray-50'
-                }`}
-              >
-                <div className="flex items-center">
-                  <div className={`flex-shrink-0 h-6 w-6 rounded-full flex items-center justify-center mr-3 ${
-                    selectedOption === index
-                      ? isDarkMode
-                        ? 'bg-purple-500'
-                        : 'bg-blue-500'
-                      : isDarkMode
-                        ? 'bg-gray-600'
-                        : 'bg-gray-200'
-                  }`}>
-                    {selectedOption === index && (
-                      <svg className="h-4 w-4 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="3" d="M5 13l4 4L19 7" />
-                      </svg>
-                    )}
-                  </div>
-                  <span>{option}</span>
-                </div>
-              </div>
-            ))}
-          </div>
-        </div>
-        
-        {showExplanation && (
-          <div className={`p-4 rounded-lg mb-6 transition-all duration-300 ${isCorrect ? (isDarkMode ? 'bg-green-900/30 border border-green-700' : 'bg-green-100 border border-green-200') : (isDarkMode ? 'bg-red-900/30 border border-red-700' : 'bg-red-100 border border-red-200')}`}>
-            <div className="flex items-start">
-              <div className={`flex-shrink-0 h-6 w-6 rounded-full flex items-center justify-center mr-3 mt-1 ${isCorrect ? (isDarkMode ? 'bg-green-500' : 'bg-green-400') : (isDarkMode ? 'bg-red-500' : 'bg-red-400')}`}>
-                {isCorrect ? (
-                  <svg className="h-4 w-4 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="3" d="M5 13l4 4L19 7" />
-                  </svg>
-                ) : (
-                  <svg className="h-4 w-4 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="3" d="M6 18L18 6M6 6l12 12" />
-                  </svg>
-                )}
-              </div>
-              <div>
-                <p className="font-semibold">{isCorrect ? "Correct!" : "Incorrect!"}</p>
-                <p className="mt-2">{currentQuestion.explanation}</p>
-              </div>
-            </div>
+        {/* Header Section */}
+        {!selectedSection && (
+          <div className="text-center mb-12">
+             <h1 className={`text-5xl font-black mb-3 tracking-tighter ${isDarkMode ? 'text-white' : 'text-gray-900'}`}>Study <span className="text-emerald-500">Modules</span></h1>
+             <p className="text-gray-400 text-sm font-medium">Select a module to begin your practice simulation.</p>
           </div>
         )}
-        
-        <div className="flex justify-between">
-          <button
-            onClick={prevQuestion}
-            disabled={currentQuestionIndex === 0}
-            className={`px-4 py-2 rounded-lg font-medium transition-colors duration-200 ${currentQuestionIndex === 0 ? 'opacity-50 cursor-not-allowed' : ''} ${
-              isDarkMode ? 'bg-gray-700 hover:bg-gray-600' : 'bg-gray-200 hover:bg-gray-300'
-            }`}
-          >
-            Previous
-          </button>
-          
-          {!showExplanation ? (
-            <button
-              onClick={checkAnswer}
-              disabled={selectedOption === null}
-              className={`px-4 py-2 rounded-lg font-medium transition-colors duration-200 ${selectedOption === null ? 'opacity-50 cursor-not-allowed' : ''} ${
-                isDarkMode ? 'bg-purple-600 hover:bg-purple-500' : 'bg-purple-500 hover:bg-purple-400 text-white'
-              }`}
-            >
-              Check Answer
-            </button>
-          ) : (
-            <button
-              onClick={resetQuestion}
-              className={`px-4 py-2 rounded-lg font-medium transition-colors duration-200 ${
-                isDarkMode ? 'bg-blue-600 hover:bg-blue-500' : 'bg-blue-500 hover:bg-blue-400 text-white'
-              }`}
-            >
-              Try Again
-            </button>
-          )}
-          
-          <button
-            onClick={nextQuestion}
-            disabled={currentQuestionIndex === questions.length - 1}
-            className={`px-4 py-2 rounded-lg font-medium transition-colors duration-200 ${currentQuestionIndex === questions.length - 1 ? 'opacity-50 cursor-not-allowed' : ''} ${
-              isDarkMode ? 'bg-gray-700 hover:bg-gray-600' : 'bg-gray-200 hover:bg-gray-300'
-            }`}
-          >
-            Next
-          </button>
-        </div>
-        
-        <div className="mt-8 pt-6 border-t border-gray-200 dark:border-gray-700">
-          <div className="flex items-center">
-            <div className={`h-3 flex-1 rounded-full ${isDarkMode ? 'bg-gray-700' : 'bg-gray-200'}`}>
-              <div 
-                className="h-3 rounded-full bg-gradient-to-r from-blue-400 to-purple-500" 
-                style={{ width: `${((currentQuestionIndex + 1) / questions.length) * 100}%` }}
-              ></div>
-            </div>
-            <span className="ml-4 text-sm font-medium">{Math.round(((currentQuestionIndex + 1) / questions.length) * 100)}% Complete</span>
+
+        {/* Section Selection Grid */}
+        {!selectedSection ? (
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 w-full max-w-6xl">
+             {allSections.map((section) => (
+               <button 
+                key={section.id}
+                onClick={() => enterSection(section)}
+                className={`p-8 rounded-[40px] border text-left group ${cardColor} hover:border-emerald-500/30`}
+               >
+                  <div className="flex items-start gap-6">
+                     <div className="p-5 rounded-3xl bg-emerald-500 text-white shadow-xl shadow-emerald-500/20">
+                        {section.icon}
+                     </div>
+                     <div>
+                        <h3 className={`text-2xl font-black mb-2 ${isDarkMode ? 'text-white' : 'text-gray-900'}`}>{section.title}</h3>
+                        <p className="text-sm text-gray-500 font-medium leading-relaxed mb-6">{section.description}</p>
+                        <div className="flex items-center gap-2 text-emerald-500 text-xs font-black uppercase tracking-widest">
+                           <span>Initialize</span>
+                           <ArrowLeft size={16} className="rotate-180" />
+                        </div>
+                     </div>
+                  </div>
+               </button>
+             ))}
           </div>
-        </div>
+        ) : (
+          /* Quiz Practice View */
+          <div className="w-full max-w-3xl">
+             <button 
+              onClick={leaveSection}
+              className="flex items-center gap-2 mb-8 text-gray-400 hover:text-emerald-500 font-black uppercase tracking-widest text-[10px]"
+             >
+                <ArrowLeft size={16} />
+                <span>Return to Modules</span>
+             </button>
+
+             <div className={`rounded-[32px] border ${cardColor} p-8 hover:border-emerald-500/20 group`}>
+                <div className="flex justify-between items-center mb-10 pb-6 border-b border-white/5">
+                  <div>
+                    <h2 className={`text-xl font-bold tracking-tight ${isDarkMode ? 'text-white' : 'text-gray-900'}`}>{selectedSection.title} Verification</h2>
+                    <div className="flex items-center gap-4 mt-2">
+                       <div className="flex items-center gap-1.5 text-xs font-bold text-gray-500">
+                          <Timer size={14} className="text-emerald-500" />
+                          <span>SESSION ACTIVE</span>
+                       </div>
+                       <div className="flex items-center gap-1.5 text-xs font-bold text-gray-500">
+                          <Award size={14} className="text-blue-500" />
+                          <span>Q: {currentQuestionIndex + 1}/{currentQuestions.length}</span>
+                       </div>
+                    </div>
+                  </div>
+                </div>
+                
+                <div className="mb-8">
+                  <h3 className={`text-2xl font-bold leading-tight mb-8 ${isDarkMode ? 'text-white' : 'text-gray-900'}`}>
+                    {currentQuestion.question}
+                  </h3>
+                  
+                  <div className="grid grid-cols-1 gap-4">
+                    {currentQuestion.options.map((option, index) => (
+                      <button
+                        key={index}
+                        onClick={() => handleOptionSelect(index)}
+                        className={`relative p-5 rounded-2xl text-left border ${
+                          selectedOption === index
+                            ? 'border-emerald-500 bg-emerald-500/10'
+                            : isDarkMode 
+                              ? 'border-white/5 bg-white/5 hover:border-white/20 hover:bg-white/[0.07]'
+                              : 'border-gray-200 bg-gray-50 hover:border-emerald-200 hover:bg-emerald-50'
+                        } ${showExplanation && index === currentQuestion.correctAnswer ? 'border-emerald-500/50 bg-emerald-500/5' : ''}`}
+                      >
+                        <div className="flex items-center gap-4">
+                          <div className={`w-10 h-10 rounded-xl flex items-center justify-center font-black text-sm ${
+                            selectedOption === index
+                              ? 'bg-emerald-500 text-white shadow-lg shadow-emerald-500/40'
+                              : isDarkMode 
+                                ? 'bg-white/5 text-gray-400'
+                                : 'bg-gray-200 text-gray-500'
+                          }`}>
+                            {String.fromCharCode(65 + index)}
+                          </div>
+                          <span className={`text-base font-medium ${selectedOption === index ? (isDarkMode ? 'text-white' : 'text-emerald-700') : (isDarkMode ? 'text-gray-300' : 'text-gray-700')}`}>
+                            {option}
+                          </span>
+                        </div>
+                      </button>
+                    ))}
+                  </div>
+                </div>
+
+                {showExplanation && (
+                  <div className={`p-6 rounded-2xl mb-8 border ${
+                    isCorrect 
+                      ? 'bg-emerald-500/10 border-emerald-500/20' 
+                      : 'bg-red-500/10 border-red-500/20'
+                  }`}>
+                    <div className="flex items-start gap-4">
+                      <div className={`p-2 rounded-lg ${isCorrect ? 'bg-emerald-500/20 text-emerald-500' : 'bg-red-500/20 text-red-500'}`}>
+                         {isCorrect ? <Award size={20} /> : <XCircle size={20} />}
+                      </div>
+                      <div>
+                        <p className={`text-sm font-black uppercase tracking-wider mb-2 ${isCorrect ? 'text-emerald-500' : 'text-red-500'}`}>
+                          {isCorrect ? "Perfectly Answered" : "Incorrect Analysis"}
+                        </p>
+                        <p className={`text-sm leading-relaxed font-medium ${isDarkMode ? 'text-gray-300' : 'text-gray-600'}`}>
+                          {currentQuestion.explanation}
+                        </p>
+                      </div>
+                    </div>
+                  </div>
+                )}
+                
+                <div className="flex justify-between items-center pt-8 border-t border-white/5">
+                  <button
+                    onClick={prevQuestion}
+                    disabled={currentQuestionIndex === 0}
+                    className={`flex items-center gap-2 px-6 py-3 rounded-xl font-bold ${
+                      currentQuestionIndex === 0 
+                        ? 'opacity-20 cursor-not-allowed' 
+                        : `text-gray-400 hover:text-emerald-500 active:scale-95`
+                    }`}
+                  >
+                    <ChevronLeft size={20} />
+                    <span>Back</span>
+                  </button>
+                  
+                  <div className="flex gap-3">
+                    {!showExplanation ? (
+                      <button
+                        onClick={checkAnswer}
+                        disabled={selectedOption === null}
+                        className={`px-10 py-3 rounded-xl font-black tracking-wider shadow-xl active:scale-95 uppercase text-xs ${
+                          selectedOption === null 
+                            ? 'bg-gray-800 text-gray-600 opacity-50 cursor-not-allowed' 
+                            : 'bg-emerald-500 text-white shadow-emerald-500/20 hover:bg-emerald-400'
+                        }`}
+                      >
+                        Confirm
+                      </button>
+                    ) : (
+                      <button
+                        onClick={nextQuestion}
+                        disabled={currentQuestionIndex === currentQuestions.length - 1}
+                        className={`flex items-center gap-2 px-10 py-3 rounded-xl font-black tracking-wider shadow-xl active:scale-95 uppercase text-xs ${
+                          currentQuestionIndex === currentQuestions.length - 1
+                            ? (isDarkMode ? 'bg-gray-800 text-gray-600' : 'bg-gray-100 text-gray-400') + ' opacity-50 cursor-not-allowed'
+                            : 'bg-blue-600 text-white shadow-blue-500/20 hover:bg-blue-500'
+                        }`}
+                      >
+                        <span>Next</span>
+                        <ChevronRight size={18} />
+                      </button>
+                    )}
+                  </div>
+                </div>
+             </div>
+          </div>
+        )}
       </div>
+
+      {/* Locked Overlay */}
+      {!user && (
+        <div className="absolute inset-0 z-50 flex items-center justify-center p-6">
+           <div className={`absolute inset-0 ${isDarkMode ? 'bg-black/60' : 'bg-white/60'} backdrop-blur-[2px]`}></div>
+           <div className="relative flex flex-col items-center">
+              <div className="w-40 h-40 relative flex items-center justify-center">
+                 <div className="absolute inset-0 bg-emerald-500/20 blur-[60px] rounded-full"></div>
+                 <div className="w-24 h-24 bg-[#1a1a1c] border border-white/10 rounded-[32px] flex items-center justify-center relative shadow-2xl">
+                    <Lock size={48} className="text-emerald-500" />
+                 </div>
+              </div>
+              <div className="text-center mt-6">
+                 <p className="text-gray-400 max-w-sm font-medium">Please sign in to your dashboard to unlock advanced practice modules and performance tracking.</p>
+                 <button 
+                  onClick={() => window.location.href = '/login'}
+                  className="mt-8 px-10 py-4 bg-emerald-500 text-white rounded-2xl font-black tracking-widest text-xs uppercase shadow-xl shadow-emerald-500/30 hover:bg-emerald-400"
+                 >
+                    Login Now
+                 </button>
+              </div>
+           </div>
+        </div>
+      )}
     </div>
   );
 };

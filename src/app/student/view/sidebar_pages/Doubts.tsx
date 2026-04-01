@@ -1,4 +1,17 @@
 import React, { useState } from "react";
+import { useAuth } from '../../../auth/AuthContext';
+import { 
+  HelpCircle, 
+  MessageSquare, 
+  Send, 
+  CheckCircle2, 
+  ArrowRight, 
+  Search, 
+  BookOpen, 
+  Layers, 
+  Lock,
+  X
+} from "lucide-react";
 
 interface Doubt {
   id: string;
@@ -9,11 +22,8 @@ interface Doubt {
   class: string;
 }
 
-interface DoubtPageProps {
-  isDarkMode?: boolean;
-}
-
-const DoubtPage: React.FC<DoubtPageProps> = ({ isDarkMode = false }) => {
+const DoubtPage: React.FC<{ isDarkMode: boolean }> = ({ isDarkMode }) => {
+  const { user } = useAuth();
   const [title, setTitle] = useState("");
   const [description, setDescription] = useState("");
   const [className, setClassName] = useState("");
@@ -23,8 +33,7 @@ const DoubtPage: React.FC<DoubtPageProps> = ({ isDarkMode = false }) => {
   const [activeSubjectTab, setActiveSubjectTab] = useState("All");
 
   const subjects = [
-    "Mathematics", "Physics", "Chemistry", "Biology", "Zoology",
-     "English", 
+    "Mathematics", "Physics", "Chemistry", "Biology", "Zoology", "English", 
   ];
 
   const commonDoubts: Doubt[] = [
@@ -37,39 +46,6 @@ const DoubtPage: React.FC<DoubtPageProps> = ({ isDarkMode = false }) => {
       class: "Class 10"
     },
     {
-      id: "math2",
-      title: "What are trigonometric identities?",
-      description: "Basic trigonometric identities and their applications.",
-      solution: "Key identities: sin²θ + cos²θ = 1, 1 + tan²θ = sec²θ, 1 + cot²θ = cosec²θ. Also sum and difference formulas, double angle formulas, etc.",
-      subject: "Mathematics",
-      class: "Class 10"
-    },
-    {
-      id: "math3",
-      title: "Understanding probability concepts",
-      description: "Basic probability formulas and when to use them.",
-      solution: "Probability = Favorable outcomes / Total outcomes. For independent events: P(A and B) = P(A) × P(B). For mutually exclusive events: P(A or B) = P(A) + P(B).",
-      subject: "Mathematics",
-      class: "Class 9"
-    },
-    {
-      id: "math4",
-      title: "Calculus differentiation rules",
-      description: "Basic rules of differentiation.",
-      solution: "Power rule: d/dx(xⁿ) = nxⁿ⁻¹, Product rule: d/dx(uv) = u'v + uv', Quotient rule: d/dx(u/v) = (u'v - uv')/v², Chain rule: d/dx(f(g(x))) = f'(g(x))·g'(x)",
-      subject: "Mathematics",
-      class: "Class 11"
-    },
-    {
-      id: "math5",
-      title: "Matrix operations",
-      description: "How to perform matrix addition and multiplication?",
-      solution: "Matrix addition: Add corresponding elements. Matrix multiplication: Row of first matrix multiplied by column of second matrix. Number of columns in first must equal rows in second.",
-      subject: "Mathematics",
-      class: "Class 12"
-    },
-
-    {
       id: "phy1",
       title: "Newton's Laws of Motion",
       description: "Explanation of Newton's three laws with examples.",
@@ -78,140 +54,24 @@ const DoubtPage: React.FC<DoubtPageProps> = ({ isDarkMode = false }) => {
       class: "Class 9"
     },
     {
-      id: "phy2",
-      title: "Ohm's Law and electrical circuits",
-      description: "Understanding voltage, current, and resistance relationship.",
-      solution: "Ohm's Law: V = IR, where V=voltage, I=current, R=resistance. In series circuits: R_total = R1 + R2 + ... In parallel: 1/R_total = 1/R1 + 1/R2 + ...",
-      subject: "Physics",
-      class: "Class 10"
-    },
-    {
-      id: "phy3",
-      title: "Thermodynamics laws",
-      description: "Basic principles of thermodynamics.",
-      solution: "1st Law: Energy cannot be created or destroyed. 2nd Law: Entropy of isolated system always increases. 3rd Law: Absolute zero cannot be reached.",
-      subject: "Physics",
-      class: "Class 11"
-    },
-    {
-      id: "phy4",
-      title: "Quantum mechanics basics",
-      description: "Introduction to quantum concepts.",
-      solution: "Wave-particle duality, Heisenberg uncertainty principle, Quantum superposition, Quantum entanglement. Particles exhibit both wave and particle properties.",
-      subject: "Physics",
-      class: "Class 12"
-    },
-    {
-      id: "phy5",
-      title: "Optics and lenses",
-      description: "How lenses form images?",
-      solution: "Convex lenses converge light rays, concave lenses diverge them. Lens formula: 1/f = 1/v - 1/u where f=focal length, v=image distance, u=object distance.",
-      subject: "Physics",
-      class: "Class 10"
-    },
-
-    {
       id: "chem1",
-      title: "What is the difference between an element and a compound?",
-      description: "I'm confused about the basic difference between elements and compounds.",
-      solution: "An element is a pure substance made up of only one type of atom (e.g., Oxygen O₂, Gold Au). A compound is a substance formed when two or more elements chemically combine in fixed proportions (e.g., Water H₂O, Carbon dioxide CO₂).",
+      title: "Element vs Compound",
+      description: "Basic difference between elements and compounds.",
+      solution: "An element is a pure substance made up of only one type of atom. A compound is formed when two or more elements chemically combine in fixed proportions.",
       subject: "Chemistry",
       class: "Class 9"
-    },
-    {
-      id: "chem2",
-      title: "How to balance chemical equations?",
-      description: "Struggling with balancing chemical equations properly.",
-      solution: "Follow these steps: 1) Write the unbalanced equation. 2) Count atoms on both sides. 3) Use coefficients to balance atoms. 4) Start with elements that appear only once on each side. 5) Check your work.",
-      subject: "Chemistry",
-      class: "Class 10"
-    },
-    {
-      id: "chem3",
-      title: "What is the pH scale?",
-      description: "Need explanation about pH scale and its significance.",
-      solution: "The pH scale measures how acidic or basic a solution is. It ranges from 0-14. pH 7 is neutral, below 7 is acidic, above 7 is basic. It's a logarithmic scale where each unit represents a 10-fold difference in acidity.",
-      subject: "Chemistry",
-      class: "Class 10"
-    },
-    {
-      id: "chem4",
-      title: "Organic chemistry nomenclature",
-      description: "How to name organic compounds?",
-      solution: "Identify longest carbon chain, number it to give substituents lowest numbers, name substituents in alphabetical order, use di-, tri- prefixes for multiple identical substituents.",
-      subject: "Chemistry",
-      class: "Class 11"
-    },
-    {
-      id: "chem5",
-      title: "Chemical bonding types",
-      description: "Different types of chemical bonds.",
-      solution: "Ionic bonds: electron transfer between metals and non-metals. Covalent bonds: electron sharing. Metallic bonds: electron sea model. Hydrogen bonds: weak dipole-dipole interactions.",
-      subject: "Chemistry",
-      class: "Class 11"
-    },
-    {
-      id: "bio1",
-      title: "Photosynthesis process",
-      description: "Steps involved in photosynthesis.",
-      solution: "6CO₂ + 6H₂O + light → C₆H₁₂O₆ + 6O₂. Occurs in chloroplasts. Two stages: Light-dependent reactions and Calvin cycle.",
-      subject: "Biology",
-      class: "Class 10"
-    },
-    {
-      id: "bio2",
-      title: "Human digestive system",
-      description: "Organs and their functions in digestion.",
-      solution: "Mouth (mechanical digestion), Esophagus (transport), Stomach (acid digestion), Small intestine (nutrient absorption), Large intestine (water absorption), Liver & Pancreas (enzyme production).",
-      subject: "Biology",
-      class: "Class 10"
-    },
-    {
-      id: "bio3",
-      title: "DNA replication process",
-      description: "How DNA copies itself?",
-      solution: "Semi-conservative process: 1) Helicase unwinds DNA, 2) Primase adds RNA primers, 3) DNA polymerase adds nucleotides, 4) Leading strand continuous, lagging strand Okazaki fragments, 5) Ligase seals fragments.",
-      subject: "Biology",
-      class: "Class 12"
-    },
-    {
-      id: "bio4",
-      title: "Mitosis vs Meiosis",
-      description: "Differences between cell division types.",
-      solution: "Mitosis: produces 2 identical diploid cells, for growth and repair. Meiosis: produces 4 genetically different haploid cells, for sexual reproduction. Meiosis has two divisions.",
-      subject: "Biology",
-      class: "Class 11"
-    },
-    {
-      id: "bio5",
-      title: "Evolution evidence",
-      description: "What evidence supports evolution?",
-      solution: "Fossil records, comparative anatomy, embryology, molecular biology (DNA similarities), biogeography, observed evolutionary changes (like antibiotic resistance).",
-      subject: "Biology",
-      class: "Class 12"
-    },
-    {
-      id: "eng1",
-      title: "Active vs Passive voice",
-      description: "When to use active and passive voice?",
-      solution: "Active voice: subject performs action (The cat chased the mouse). Passive voice: subject receives action (The mouse was chased by the cat). Use active for direct, clear writing.",
-      subject: "English",
-      class: "Class 9"
-    },
+    }
   ];
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-
     const doubtData = { title, description, class: className, subject };
-
     try {
-      const res = await fetch("http://localhost:5000/api/doubts", {
+      const res = await fetch("https://lms-backend.hawc.in/api/doubts", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(doubtData),
       });
-
       if (res.ok) {
         setSubmitted(true);
         setTitle("");
@@ -225,225 +85,259 @@ const DoubtPage: React.FC<DoubtPageProps> = ({ isDarkMode = false }) => {
     }
   };
 
-  const openDoubtSolution = (doubt: Doubt) => {
-    setSelectedDoubt(doubt);
-  };
-
-  const closeDoubtSolution = () => {
-    setSelectedDoubt(null);
-  };
-
   const filteredDoubts = activeSubjectTab === "All" 
     ? commonDoubts 
     : commonDoubts.filter(doubt => doubt.subject === activeSubjectTab);
 
-  const bgColor = isDarkMode ? "bg-transparent" : "bg-gray-100";
-  const cardBg = isDarkMode ? "bg-transparent" : "bg-white";
-  const textColor = isDarkMode ? "text-white" : "text-gray-800";
-  const borderColor = isDarkMode ? "border-gray-700" : "border-gray-200";
-  const inputBg = isDarkMode ? "bg-white text-black" : "bg-white";
-  const modalBg = isDarkMode ? "bg-transparent" : "bg-white";
+  const bgColor = isDarkMode ? "bg-transparent text-gray-100" : "bg-white text-gray-900";
+  const cardColor = isDarkMode ? "bg-white/5 border-white/10 backdrop-blur-md" : "bg-white border-gray-100 shadow-xl";
 
   return (
-    <div className={`min-h-screen p-4 ${bgColor} ${textColor}`}>
-      <div className="max-w-6xl mx-auto">
-        {/* <h1 className="text-3xl font-bold text-center mb-6">Doubt Solver</h1> */}
+    <div className={`min-h-screen p-6 md:p-10 transition-colors duration-500 ${bgColor} relative overflow-hidden flex flex-col font-sans`}>
+      <div className="absolute top-[-20%] left-[-10%] w-[60%] h-[60%] bg-emerald-500/5 blur-[150px] rounded-full pointer-events-none"></div>
+
+      <div className={`max-w-7xl mx-auto w-full flex-1 flex flex-col transition-all duration-700 ${!user ? 'blur-[8px] pointer-events-none grayscale-[0.5]' : ''}`}>
         
-        <div className={`${cardBg}   p-4 mb-6 ${borderColor} `}>
-          <h2 className="text-xl font-bold mb-3 text-center">Submit Your Doubt</h2>
+        {/* Header (Minimal as per user preference) */}
+        <header className="mb-12 flex flex-col md:flex-row md:items-end justify-between gap-8">
+           <div>
+              <h1 className={`text-5xl font-black mb-3 tracking-tighter ${isDarkMode ? 'text-white' : 'text-gray-900'}`}>Doubt <span className="text-emerald-500">Concierge</span></h1>
+              <p className="text-gray-400 text-sm font-medium max-w-md leading-relaxed">
+                 Direct access to academic experts and our comprehensive archive of verified solutions.
+              </p>
+           </div>
 
-          {submitted && (
-            <div className="mb-3 p-2 bg-green-100 text-green-700 rounded-lg text-sm">
-              Doubt submitted successfully!
-            </div>
-          )}
-
-          <form onSubmit={handleSubmit} className="space-y-3">
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-              <div>
-                <label className="block text-sm font-medium mb-1">Title</label>
-                <input
-                  type="text"
-                  value={title}
-                  onChange={(e) => setTitle(e.target.value)}
-                  className={`w-full border ${borderColor} rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-400 ${inputBg}`}
-                  placeholder="Enter your doubt title"
-                  required
+           <div className="flex-1 max-w-sm">
+             <div className="relative group">
+                <Search size={18} className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-400 group-focus-within:text-emerald-500" />
+                <input 
+                  type="text" 
+                  placeholder="Scan archives for solutions..." 
+                  className={`w-full border rounded-2xl py-4 pl-12 pr-4 text-sm font-medium focus:outline-none focus:border-emerald-500/50 ${isDarkMode ? 'bg-white/5 border-white/10' : 'bg-gray-50 border-gray-200'}`}
                 />
-              </div>
-
-              <div>
-                <label className="block text-sm font-medium mb-1">Class</label>
-                <select
-                  value={className}
-                  onChange={(e) => setClassName(e.target.value)}
-                  className={`w-full border ${borderColor} rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-400 ${inputBg}`}
-                  required
-                >
-                  <option value="">Select Class</option>
-                  {/* <option value="Class 6">Class 6</option>
-                  <option value="Class 7">Class 7</option>
-                  <option value="Class 8">Class 8</option> */}
-                  <option value="Class 9">Class 9</option>
-                  <option value="Class 10">Class 10</option>
-                  <option value="Class 11">Class 11</option>
-                  <option value="Class 12">Class 12</option>
-                </select>
-              </div>
-            </div>
-
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-              <div>
-                <label className="block text-sm font-medium mb-1">Subject</label>
-                <select
-                  value={subject}
-                  onChange={(e) => setSubject(e.target.value)}
-                  className={`w-full border ${borderColor} rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-400 ${inputBg}`}
-                  required
-                >
-                  <option value="">Select Subject</option>
-                  {subjects.map((sub) => (
-                    <option key={sub} value={sub}>{sub}</option>
-                  ))}
-                </select>
-              </div>
-
-              <div className="md:col-span-2">
-                <label className="block text-sm font-medium mb-1">Description</label>
-                <textarea
-                  value={description}
-                  onChange={(e) => setDescription(e.target.value)}
-                  className={`w-full border ${borderColor} rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-400 ${inputBg}`}
-                  placeholder="Describe your doubt in detail..."
-                  rows={2}
-                  required
-                />
-              </div>
-            </div>
-
-            <button
-              type="submit"
-              className="w-full bg-blue-500 text-white py-2 rounded-lg hover:bg-blue-600 transition font-medium"
-            >
-              Submit Doubt
-            </button>
-          </form>
-        </div>
-        <div className="mb-6">
-          <div className="flex flex-wrap gap-2">
-            <button
-              onClick={() => setActiveSubjectTab("All")}
-              className={`px-4 py-2 rounded-lg font-medium transition ${
-                activeSubjectTab === "All" 
-                  ? "bg-blue-500 text-white" 
-                  : `${isDarkMode ? "bg-transparent text-gray-300" : "bg-gray-200 text-gray-700"}`
-              }`}
-            >
-              All Subjects
-            </button>
-            {subjects.map((subject) => (
-              <button
-                key={subject}
-                onClick={() => setActiveSubjectTab(subject)}
-                className={`px-4 py-2 rounded-lg font-medium transition ${
-                  activeSubjectTab === subject 
-                    ? "bg-blue-500 text-white" 
-                    : `${isDarkMode ? "bg-transparent text-gray-300" : "bg-gray-200 text-gray-700"}`
-                }`}
-              >
-                {subject}
-              </button>
-            ))}
+             </div>
           </div>
-        </div>
+        </header>
 
-        <div className={`${cardBg}  p-6 ${borderColor} `}>
-          <h2 className="text-2xl font-bold mb-4 text-blue-600 border-b-2 border-blue-200 pb-2">
-            {activeSubjectTab === "All" ? "All Doubts" : `${activeSubjectTab} Doubts`}
-          </h2>
-          
-          {filteredDoubts.length === 0 ? (
-            <div className="text-center py-8 text-gray-500">
-              No doubts found for {activeSubjectTab}
-            </div>
-          ) : (
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-              {filteredDoubts.map((doubt) => (
-                <div
-                  key={doubt.id}
-                  className={`border ${borderColor} rounded-lg p-4 hover:shadow-md transition cursor-pointer ${
-                    isDarkMode ? "bg-transparent hover:bg-gray-600" : "bg-gray-50 hover:bg-white"
-                  }`}
-                  onClick={() => openDoubtSolution(doubt)}
-                >
-                  <h3 className="font-semibold text-lg mb-2 line-clamp-2">
-                    {doubt.title}
-                  </h3>
-                  <p className={`text-sm mb-2 line-clamp-2 ${isDarkMode ? "text-gray-300" : "text-gray-600"}`}>
-                    {doubt.description}
-                  </p>
-                  <div className="flex justify-between items-center text-xs">
-                    <span className={isDarkMode ? "text-gray-400" : "text-gray-500"}>
-                      {doubt.class}
-                    </span>
-                    <span className="bg-blue-100 text-blue-600 px-2 py-1 rounded">
-                      View Solution
-                    </span>
-                  </div>
-                </div>
-              ))}
-            </div>
-          )}
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 mb-10">
+           {/* Submission Form */}
+           <div className="lg:col-span-5">
+              <div className={`p-8 rounded-[40px] border ${cardColor}`}>
+                 <div className="flex items-center gap-3 mb-8">
+                    <div className="p-3 rounded-2xl bg-emerald-500 text-white">
+                       <HelpCircle size={24} />
+                    </div>
+                    <h2 className="text-2xl font-black tracking-tight uppercase">Request Expert Insight</h2>
+                 </div>
+
+                 {submitted && (
+                    <div className="mb-6 p-4 bg-emerald-500/10 border border-emerald-500/20 rounded-2xl flex items-center gap-3 text-emerald-500 text-sm font-bold">
+                       <CheckCircle2 size={18} />
+                       <span>Doubt transmitted successfully!</span>
+                    </div>
+                 )}
+
+                 <form onSubmit={handleSubmit} className="space-y-5">
+                    <div>
+                       <label className="text-[10px] font-black uppercase tracking-widest text-gray-500 mb-2 block">Doubt Essence (Title)</label>
+                       <input
+                          type="text"
+                          value={title}
+                          onChange={(e) => setTitle(e.target.value)}
+                          className={`w-full rounded-2xl p-4 text-sm font-medium border focus:outline-none focus:border-emerald-500/50 ${isDarkMode ? 'bg-white/5 border-white/10 text-white' : 'bg-gray-50 border-gray-100 text-gray-900'}`}
+                          placeholder="What is your doubt about?"
+                          required
+                       />
+                    </div>
+
+                    <div className="grid grid-cols-2 gap-4">
+                       <div>
+                          <label className="text-[10px] font-black uppercase tracking-widest text-gray-500 mb-2 block">Grade Level</label>
+                          <select
+                             value={className}
+                             onChange={(e) => setClassName(e.target.value)}
+                             className={`w-full rounded-2xl p-4 text-xs font-bold border focus:outline-none focus:border-emerald-500/50 appearance-none cursor-pointer ${isDarkMode ? 'bg-white/5 border-white/10 text-emerald-400' : 'bg-gray-50 border-gray-100 text-emerald-600'}`}
+                             required
+                          >
+                             <option value="">Select Class</option>
+                             <option value="Class 9">Grade 9</option>
+                             <option value="Class 10">Grade 10</option>
+                             <option value="Class 11">Grade 11</option>
+                             <option value="Class 12">Grade 12</option>
+                          </select>
+                       </div>
+                       <div>
+                          <label className="text-[10px] font-black uppercase tracking-widest text-gray-500 mb-2 block">Discipline</label>
+                          <select
+                             value={subject}
+                             onChange={(e) => setSubject(e.target.value)}
+                             className={`w-full rounded-2xl p-4 text-xs font-bold border focus:outline-none focus:border-emerald-500/50 appearance-none cursor-pointer ${isDarkMode ? 'bg-white/5 border-white/10 text-emerald-400' : 'bg-gray-50 border-gray-100 text-emerald-600'}`}
+                             required
+                          >
+                             <option value="">Select Subject</option>
+                             {subjects.map((sub) => (
+                                <option key={sub} value={sub}>{sub}</option>
+                             ))}
+                          </select>
+                       </div>
+                    </div>
+
+                    <div>
+                       <label className="text-[10px] font-black uppercase tracking-widest text-gray-500 mb-2 block">Detailed Analysis (Description)</label>
+                       <textarea
+                          value={description}
+                          onChange={(e) => setDescription(e.target.value)}
+                          className={`w-full rounded-2xl p-4 text-sm font-medium border focus:outline-none focus:border-emerald-500/50 min-h-[120px] resize-none ${isDarkMode ? 'bg-white/5 border-white/10 text-white' : 'bg-gray-50 border-gray-100 text-gray-900'}`}
+                          placeholder="Provide the context of your inquiry..."
+                          required
+                       />
+                    </div>
+
+                    <button
+                       type="submit"
+                       className="w-full py-5 rounded-2xl bg-emerald-500 text-white font-black uppercase tracking-widest text-xs hover:bg-emerald-400 shadow-xl shadow-emerald-500/20 transition-all flex items-center justify-center gap-3 group"
+                    >
+                       <Send size={16} />
+                       Transmit Inquiry
+                    </button>
+                 </form>
+              </div>
+           </div>
+
+           {/* Archive List */}
+           <div className="lg:col-span-7 flex flex-col">
+              <div className={`flex flex-wrap gap-2 p-1.5 rounded-[22px] border mb-8 w-fit ${isDarkMode ? 'bg-white/5 border-white/5' : 'bg-gray-50 border-gray-100'}`}>
+                 <button
+                    onClick={() => setActiveSubjectTab("All")}
+                    className={`px-6 py-2.5 rounded-2xl text-[10px] font-black uppercase tracking-widest transition-all ${
+                       activeSubjectTab === "All" 
+                          ? "bg-emerald-500 text-white shadow-lg shadow-emerald-500/20" 
+                          : "text-gray-500 hover:text-emerald-500"
+                    }`}
+                 >
+                    All Inquiries
+                 </button>
+                 {subjects.map((sub) => (
+                    <button
+                       key={sub}
+                       onClick={() => setActiveSubjectTab(sub)}
+                       className={`px-6 py-2.5 rounded-2xl text-[10px] font-black uppercase tracking-widest transition-all ${
+                          activeSubjectTab === sub 
+                             ? "bg-emerald-500 text-white shadow-lg shadow-emerald-500/20" 
+                             : "text-gray-500 hover:text-emerald-500"
+                       }`}
+                    >
+                       {sub}
+                    </button>
+                 ))}
+              </div>
+
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                 {filteredDoubts.map((doubt) => (
+                    <button
+                       key={doubt.id}
+                       onClick={() => setSelectedDoubt(doubt)}
+                       className={`p-6 rounded-[34px] border text-left flex flex-col group transition-all h-full ${cardColor} hover:border-emerald-500/30`}
+                    >
+                       <div className="flex justify-between items-start mb-4">
+                          <div className={`p-2.5 rounded-xl ${isDarkMode ? 'bg-white/5 text-emerald-500' : 'bg-emerald-50 text-emerald-600'}`}>
+                             <MessageSquare size={18} />
+                          </div>
+                          <span className={`text-[9px] font-black uppercase tracking-widest px-2 py-1 rounded-lg ${isDarkMode ? 'bg-emerald-500/20 text-emerald-400' : 'bg-emerald-50 text-emerald-600'}`}>
+                             {doubt.class}
+                          </span>
+                       </div>
+                       <h3 className={`text-lg font-bold mb-2 line-clamp-1 ${isDarkMode ? 'text-white' : 'text-gray-800'}`}>
+                          {doubt.title}
+                       </h3>
+                       <p className={`text-xs font-medium line-clamp-2 mb-6 flex-1 ${isDarkMode ? 'text-gray-500' : 'text-gray-500'}`}>
+                          {doubt.description}
+                       </p>
+                       <div className="flex items-center justify-between pt-4 border-t border-white/5">
+                          <span className="text-[10px] font-black uppercase tracking-widest text-emerald-500 group-hover:underline">View Hypothesis</span>
+                          <ArrowRight size={14} className="text-gray-700 group-hover:text-emerald-500" />
+                       </div>
+                    </button>
+                 ))}
+              </div>
+
+              {filteredDoubts.length === 0 && (
+                 <div className="flex-1 flex flex-col items-center justify-center p-12 rounded-[40px] border border-dashed border-white/10 bg-white/[0.02]">
+                    <Layers className="text-gray-700 mb-4" size={48} />
+                    <p className="text-sm font-black text-gray-500 uppercase tracking-widest">No Archived Inquiries</p>
+                 </div>
+              )}
+           </div>
         </div>
       </div>
 
+      {/* Locked Overlay */}
+      {!user && (
+        <div className="absolute inset-0 z-50 flex items-center justify-center p-6">
+           <div className={`absolute inset-0 ${isDarkMode ? 'bg-black/60' : 'bg-white/60'} backdrop-blur-[2px]`}></div>
+           <div className="relative flex flex-col items-center">
+              <div className="w-40 h-40 relative flex items-center justify-center">
+                 <div className="absolute inset-0 bg-emerald-500/20 blur-[60px] rounded-full"></div>
+                 <div className="w-24 h-24 bg-[#1a1a1c] border border-white/10 rounded-[32px] flex items-center justify-center relative shadow-2xl">
+                    <Lock size={48} className="text-emerald-500" />
+                 </div>
+              </div>
+              <div className="text-center mt-6">
+                 <p className="text-gray-400 max-w-sm font-medium">Please sign in to your dashboard to unlock advanced practice modules and performance tracking.</p>
+                 <button 
+                  onClick={() => window.location.href = '/login'}
+                  className="mt-8 px-10 py-4 bg-emerald-500 text-white rounded-2xl font-black tracking-widest text-xs uppercase shadow-xl shadow-emerald-500/30 hover:bg-emerald-400"
+                 >
+                    Login Now
+                 </button>
+              </div>
+           </div>
+        </div>
+      )}
+
+      {/* Solution Modal */}
       {selectedDoubt && (
-        <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center p-4 z-50">
-          <div className={`${modalBg} rounded-xl max-w-2xl w-full max-h-[90vh] overflow-y-auto ${textColor}`}>
-            <div className="p-6">
-              <div className="flex justify-between items-start mb-4">
-                <h2 className="text-2xl font-bold">
-                  {selectedDoubt.title}
-                </h2>
-                <button
-                  onClick={closeDoubtSolution}
-                  className="text-gray-500 hover:text-gray-700 text-2xl"
-                >
-                  ×
-                </button>
-              </div>
-              
-              <div className="mb-4">
-                <span className="inline-block bg-blue-100 text-blue-600 px-3 py-1 rounded-full text-sm font-medium mr-2">
-                  {selectedDoubt.subject}
-                </span>
-                <span className="inline-block bg-green-100 text-green-600 px-3 py-1 rounded-full text-sm font-medium">
-                  {selectedDoubt.class}
-                </span>
-              </div>
-
-              <div className="mb-6">
-                <h3 className="font-semibold mb-2">Question:</h3>
-                <p className={`p-4 rounded-lg ${isDarkMode ? "bg-gray-700" : "bg-gray-50"}`}>
-                  {selectedDoubt.description}
-                </p>
-              </div>
-
-              <div>
-                <h3 className="font-semibold mb-2">Solution:</h3>
-                <p className={`p-4 rounded-lg leading-relaxed ${isDarkMode ? "bg-blue-900" : "bg-blue-50"}`}>
-                  {selectedDoubt.solution}
-                </p>
-              </div>
-
-              <button
-                onClick={closeDoubtSolution}
-                className="w-full mt-6 bg-blue-500 text-white py-2 rounded-lg hover:bg-blue-600 transition font-medium"
+        <div className="fixed inset-0 z-[100] flex items-center justify-center p-6">
+           <div className="absolute inset-0 bg-black/80 backdrop-blur-sm" onClick={() => setSelectedDoubt(null)}></div>
+           <div className={`relative w-full max-w-2xl rounded-[40px] border overflow-hidden p-8 ${cardColor} max-h-[80vh] overflow-y-auto`}>
+              <button 
+                onClick={() => setSelectedDoubt(null)}
+                className="absolute top-6 right-6 p-2 rounded-xl bg-white/5 hover:bg-white/10 text-gray-400 transition-colors"
               >
-                Close
+                 <X size={20} />
               </button>
-            </div>
-          </div>
+
+              <div className="flex items-center gap-3 mb-6">
+                 <span className={`text-[10px] font-black uppercase tracking-widest px-3 py-1 rounded-full ${isDarkMode ? 'bg-emerald-500/20 text-emerald-400' : 'bg-emerald-50 text-emerald-600'}`}>
+                    {selectedDoubt.subject}
+                 </span>
+                 <span className={`text-[10px] font-black uppercase tracking-widest px-3 py-1 rounded-full ${isDarkMode ? 'bg-white/5 text-gray-400' : 'bg-gray-100 text-gray-600'}`}>
+                    {selectedDoubt.class}
+                 </span>
+              </div>
+
+              <h2 className="text-3xl font-black mb-6 tracking-tight">{selectedDoubt.title}</h2>
+
+              <div className="space-y-8">
+                 <div>
+                    <h3 className="text-[10px] font-black uppercase tracking-widest text-emerald-500 mb-3 flex items-center gap-2">
+                       <HelpCircle size={14} /> The Inquiry
+                    </h3>
+                    <p className={`text-sm leading-relaxed p-6 rounded-3xl ${isDarkMode ? 'bg-white/5 text-gray-300' : 'bg-gray-50 text-gray-700'}`}>
+                       {selectedDoubt.description}
+                    </p>
+                 </div>
+
+                 <div>
+                    <h3 className="text-[10px] font-black uppercase tracking-widest text-blue-500 mb-3 flex items-center gap-2">
+                       <BookOpen size={14} /> Academic Solution
+                    </h3>
+                    <p className={`text-sm leading-relaxed p-6 rounded-3xl border border-blue-500/20 ${isDarkMode ? 'bg-blue-500/5 text-gray-300' : 'bg-blue-50 text-gray-700'}`}>
+                       {selectedDoubt.solution}
+                    </p>
+                 </div>
+              </div>
+           </div>
         </div>
       )}
     </div>

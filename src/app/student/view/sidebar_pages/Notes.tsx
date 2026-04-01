@@ -1,269 +1,17 @@
-// import React, { useState, useEffect } from 'react';
-// import { FileText, Plus, Save, Trash2, Edit3 } from 'lucide-react';
-
-// interface Note {
-//   id: string;
-//   title: string;
-//   content: string;
-//   createdAt: Date;
-//   updatedAt: Date;
-// }
-
-// interface NotesProps {
-//   isDarkMode: boolean;
-// }
-
-// const Notes: React.FC<NotesProps> = ({ isDarkMode }) => {
-//   const [notes, setNotes] = useState<Note[]>([]);
-//   const [selectedNote, setSelectedNote] = useState<Note | null>(null);
-//   const [isEditingTitle, setIsEditingTitle] = useState(false);
-
-//   useEffect(() => {
-//     const savedNotes = localStorage.getItem('notes');
-//     if (savedNotes) {
-//       try {
-//         const parsedNotes = JSON.parse(savedNotes).map((note: any) => ({
-//           ...note,
-//           createdAt: new Date(note.createdAt),
-//           updatedAt: new Date(note.updatedAt)
-//         }));
-//         setNotes(parsedNotes);
-//       } catch (error) {
-//         console.error('Error parsing notes from localStorage:', error);
-//       }
-//     }
-//   }, []);
-
-//   useEffect(() => {
-//     localStorage.setItem('notes', JSON.stringify(notes));
-//   }, [notes]);
-
-//   const createNewNote = () => {
-//     const newNote: Note = {
-//       id: Date.now().toString(),
-//       title: 'Untitled Document',
-//       content: '',
-//       createdAt: new Date(),
-//       updatedAt: new Date()
-//     };
-    
-//     setNotes(prevNotes => [newNote, ...prevNotes]);
-//     setSelectedNote(newNote);
-//     setIsEditingTitle(true);
-//   };
-
-//   const updateNoteContent = (content: string) => {
-//     if (!selectedNote) return;
-
-//     const updatedNote = {
-//       ...selectedNote,
-//       content,
-//       updatedAt: new Date()
-//     };
-
-//     setSelectedNote(updatedNote);
-//     setNotes(prevNotes =>
-//       prevNotes.map(note =>
-//         note.id === selectedNote.id ? updatedNote : note
-//       )
-//     );
-//   };
-
-//   const updateNoteTitle = (title: string) => {
-//     if (!selectedNote) return;
-
-//     const updatedNote = {
-//       ...selectedNote,
-//       title: title || 'Untitled Document',
-//       updatedAt: new Date()
-//     };
-
-//     setSelectedNote(updatedNote);
-//     setNotes(prevNotes =>
-//       prevNotes.map(note =>
-//         note.id === selectedNote.id ? updatedNote : note
-//       )
-//     );
-//     setIsEditingTitle(false);
-//   };
-
-//   const deleteNote = (noteId: string) => {
-//     setNotes(prevNotes => prevNotes.filter(note => note.id !== noteId));
-//     if (selectedNote?.id === noteId) {
-//       setSelectedNote(null);
-//     }
-//   };
-
-//   const formatDate = (date: Date) => {
-//     return new Intl.DateTimeFormat('en-US', {
-//       month: 'short',
-//       day: 'numeric',
-//       year: 'numeric',
-//       hour: '2-digit',
-//       minute: '2-digit'
-//     }).format(date);
-//   };
-
-//   return (
-//     <div className={`min-h-screen ${isDarkMode ? 'bg-transparent text-white' : 'bg-gray-50 text-gray-900'}`}>
-//       <div className="container mx-auto p-6">
-//         <div className="flex items-center justify-between mb-6">
-//           <h1 className="text-3xl font-bold">Notes</h1>
-//           <button
-//             onClick={createNewNote}
-//             className={`flex items-center gap-2 px-4 py-2 rounded-lg ${
-//               isDarkMode
-//                 ? 'bg-blue-600 hover:bg-blue-700 text-white'
-//                 : 'bg-blue-500 hover:bg-blue-600 text-white'
-//             } transition-colors`}
-//           >
-//             <Plus size={20} />
-//             New Note
-//           </button>
-//         </div>
-
-//         <div className="flex gap-6">
-//           {/* Sidebar - Notes List */}
-//           <div className={`w-80 flex-shrink-0 ${
-//             isDarkMode ? 'bg-black' : 'bg-white'
-//           } rounded-lg shadow-lg p-4`}>
-//             <h2 className="text-lg font-semibold mb-4">Your Notes</h2>
-//             {notes.length === 0 ? (
-//               <div className="text-center py-8 text-gray-500">
-//                 <FileText size={48} className="mx-auto mb-4 opacity-50" />
-//                 <p>No notes yet</p>
-//                 <p className="text-sm">Create your first note to get started</p>
-//               </div>
-//             ) : (
-//               <div className="space-y-2">
-//                 {notes.map((note) => (
-//                   <div
-//                     key={note.id}
-//                     onClick={() => setSelectedNote(note)}
-//                     className={`p-3 rounded-lg cursor-pointer transition-colors ${
-//                       selectedNote?.id === note.id
-//                         ? isDarkMode
-//                           ? 'bg-blue-600 text-white'
-//                           : 'bg-blue-100 text-blue-900'
-//                         : isDarkMode
-//                         ? 'hover:bg-gray-700'
-//                         : 'hover:bg-gray-100'
-//                     }`}
-//                   >
-//                     <div className="flex items-start justify-between">
-//                       <div className="flex-1 min-w-0">
-//                         <h3 className="font-medium truncate">{note.title}</h3>
-//                         <p className="text-sm opacity-75 truncate">
-//                           {note.content.substring(0, 50)}
-//                           {note.content.length > 50 && '...'}
-//                         </p>
-//                         <p className="text-xs opacity-60 mt-1">
-//                           {formatDate(note.updatedAt)}
-//                         </p>
-//                       </div>
-//                       <button
-//                         onClick={(e) => {
-//                           e.stopPropagation();
-//                           deleteNote(note.id);
-//                         }}
-//                         className="ml-2 p-1 hover:bg-red-500 hover:text-white rounded transition-colors"
-//                       >
-//                         <Trash2 size={16} />
-//                       </button>
-//                     </div>
-//                   </div>
-//                 ))}
-//               </div>
-//             )}
-//           </div>
-//           <div className={`flex-1 ${
-//             isDarkMode ? 'bg-black' : 'bg-white'
-//           } rounded-lg shadow-lg p-6`}>
-//             {selectedNote ? (
-//               <div className="h-full flex flex-col">
-//                 <div className="flex items-center gap-3 mb-6">
-//                   {isEditingTitle ? (
-//                     <input
-//                       type="text"
-//                       value={selectedNote.title}
-//                       onChange={(e) => setSelectedNote({
-//                         ...selectedNote,
-//                         title: e.target.value
-//                       })}
-//                       onBlur={() => updateNoteTitle(selectedNote.title)}
-//                       onKeyPress={(e) => {
-//                         if (e.key === 'Enter') {
-//                           updateNoteTitle(selectedNote.title);
-//                         }
-//                       }}
-//                       className={`flex-1 text-2xl font-bold p-2 rounded ${
-//                         isDarkMode
-//                           ? 'bg-black text-white border-gray-600'
-//                           : 'bg-gray-100 text-gray-900 border-gray-300'
-//                       } border focus:outline-none focus:ring-2 focus:ring-blue-500`}
-//                       autoFocus
-//                     />
-//                   ) : (
-//                     <>
-//                       <h2
-//                         className="text-2xl font-bold cursor-text flex-1"
-//                         onClick={() => setIsEditingTitle(true)}
-//                       >
-//                         {selectedNote.title}
-//                       </h2>
-//                       <button
-//                         onClick={() => setIsEditingTitle(true)}
-//                         className="p-2 hover:bg-gray-200 dark:hover:bg-gray-700 rounded"
-//                       >
-//                         <Edit3 size={18} />
-//                       </button>
-//                     </>
-//                   )}
-//                 </div>
-
-//                 <textarea
-//                   value={selectedNote.content}
-//                   onChange={(e) => updateNoteContent(e.target.value)}
-//                   placeholder="Start writing your note..."
-//                   className={`flex-1 w-full p-4 rounded-lg resize-none focus:outline-none ${
-//                     isDarkMode
-//                       ? 'bg-black text-white placeholder-gray-400 border-gray-600'
-//                       : 'bg-gray-50 text-gray-900 placeholder-gray-500 border-gray-300'
-//                   } border focus:ring-2 focus:ring-blue-500`}
-//                   style={{ minHeight: '400px' }}
-//                 />
-
-//                 {/* Footer */}
-//                 <div className="flex items-center justify-between mt-4 pt-4 border-t border-gray-300 dark:border-gray-600">
-//                   <span className="text-sm opacity-75">
-//                     Last updated: {formatDate(selectedNote.updatedAt)}
-//                   </span>
-//                   <div className="flex items-center gap-2 text-sm opacity-75">
-//                     <Save size={16} />
-//                     Auto-saved
-//                   </div>
-//                 </div>
-//               </div>
-//             ) : (
-//               <div className="text-center py-16 text-gray-500">
-//                 <FileText size={64} className="mx-auto mb-4 opacity-50" />
-//                 <h3 className="text-xl font-semibold mb-2">Select a note</h3>
-//                 <p>Choose an existing note or create a new one to start writing</p>
-//               </div>
-//             )}
-//           </div>
-//         </div>
-//       </div>
-//     </div>
-//   );
-// };
-
-// export default Notes;
-
-
-
-
-import { useState } from 'react';
+import React, { useState } from 'react';
+import { useAuth } from '../../../auth/AuthContext';
+import { 
+  FileText, 
+  Download, 
+  ChevronRight, 
+  Search, 
+  Layers, 
+  BookOpen, 
+  Globe, 
+  ArrowRight,
+  Monitor,
+  Lock
+} from 'lucide-react';
 
 interface PDFDocument {
   id: string;
@@ -273,189 +21,221 @@ interface PDFDocument {
   description: string;
 }
 
-interface PDFViewerPageProps {
-  isDarkMode: boolean;
-}
-
-const PDFViewerPage = ({ isDarkMode }: PDFViewerPageProps) => {
+const PDFViewerPage: React.FC<{ isDarkMode: boolean }> = ({ isDarkMode }) => {
+  const { user } = useAuth();
   const [selectedSubject, setSelectedSubject] = useState<'all' | 'chemistry' | 'physics'>('all');
   const [selectedPDF, setSelectedPDF] = useState<PDFDocument | null>(null);
+  
+  // Reverted to previous background logic
+  const bgColor = isDarkMode ? "bg-transparent text-gray-100" : "bg-white text-gray-900";
+  const cardColor = isDarkMode ? "bg-white/5 border-white/10 backdrop-blur-xl" : "bg-white border-gray-100 shadow-xl shadow-gray-200/50";
+
   const pdfDocuments: PDFDocument[] = [
     {
       id: '1',
       title: 'Introduction to Solid',
       subject: 'chemistry',
       fileName: 'introduction-to-solid.pdf',
-      description: 'Fundamental concepts of solid state chemistry'
+      description: 'Fundamental concepts of solid state chemistry and crystalline formations.'
     },
     {
       id: '2',
       title: 'Introduction to Chemistry',
       subject: 'physics',
       fileName: 'introduction-to-chemistry.pdf',
-      description: 'Basic principles and introduction to chemistry'
+      description: 'Basic principles of atoms, molecules, and chemical bonds.'
     },
     {
       id: '3',
-      title: 'Dalton\'s Atomic Theory, Atomic Mass and Molecular Mass',
+      title: 'Dalton\'s Atomic Theory',
       subject: 'chemistry',
       fileName: 'daltons-atomic-theory.pdf',
-      description: 'Atomic theory and mass calculations'
+      description: 'Atomic theory and mass calculations in chemical stoichiometry.'
     },
     {
       id: '4',
       title: 'Laws of Chemical Combination',
       subject: 'physics',
       fileName: 'laws-of-chemical-combination.pdf',
-      description: 'Fundamental laws governing chemical reactions'
+      description: 'Fundamental laws governing chemical reactions and gaseous behaviors.'
     }
   ];
 
   const filteredPDFs = selectedSubject === 'all' 
     ? pdfDocuments 
     : pdfDocuments.filter(pdf => pdf.subject === selectedSubject);
-  const getPDFUrl = (fileName: string) => {
-    return `/pdfs/${fileName}`;
-  };
+
+  const getPDFUrl = (fileName: string) => `/pdfs/${fileName}`;
 
   return (
-    <div className={`min-h-screen p-6 mb-16 md:mb-0 ${isDarkMode ? 'bg-transparent text-white' : 'bg-gray-100 text-gray-900'}`}>
-      <div className="max-w-7xl mx-auto">
-        <h1 className="text-3xl font-bold mb-2">Study PDFs</h1>
-        <p className="mb-6">Access and view your study materials</p>
-        <div className={`rounded-lg p-6 mb-6 ${isDarkMode ? 'bg-transparent border border-gray-700' : 'bg-white shadow-md'}`}>
-          <h2 className="text-lg font-semibold mb-4">Filter by Subject</h2>
-          <div className="flex flex-wrap gap-2 sm:gap-4">
-            {(['all', 'chemistry', 'physics'] as const).map((subject) => (
-              <button
-                key={subject}
-                onClick={() => setSelectedSubject(subject)}
-                className={`px-4 sm:px-6 py-3 rounded-lg font-medium transition-colors flex-1 sm:flex-none min-w-0 ${
-                  selectedSubject === subject
-                    ? 'bg-blue-600 text-white'
-                    : isDarkMode 
-                      ? 'bg-gray-700 text-gray-200 hover:bg-gray-600' 
-                      : 'bg-gray-200 text-gray-700 hover:bg-gray-300'
-                }`}
-              >
-                {subject.charAt(0).toUpperCase() + subject.slice(1)}
-              </button>
-            ))}
+    <div className={`min-h-screen p-6 md:p-10 transition-colors duration-500 ${bgColor} flex flex-col relative overflow-hidden font-sans`}>
+      <div className="absolute top-[-20%] left-[-10%] w-[60%] h-[60%] bg-blue-500/5 blur-[150px] rounded-full pointer-events-none"></div>
+      
+      <div className={`max-w-7xl mx-auto w-full flex-1 flex flex-col pt-4 transition-all duration-700 ${!user ? 'blur-[8px] pointer-events-none grayscale-[0.5]' : ''}`}>
+        {/* Header Section */}
+        <header className="mb-12 flex flex-col md:flex-row md:items-end justify-between gap-8">
+          <div>
+            <div className="flex items-center gap-2 mb-3">
+               {/* <span className="h-0.5 w-8 bg-emerald-500 rounded-full"></span>
+               <h2 className="text-[10px] font-black uppercase tracking-[0.3em] text-emerald-500">Knowledge Base</h2> */}
+            </div>
+            <h1 className={`text-5xl font-black mb-3 tracking-tighter ${isDarkMode ? 'text-white' : 'text-gray-900'}`}>Study <span className="text-emerald-500">Repository</span></h1>
+            <p className="text-gray-400 text-sm font-medium max-w-md leading-relaxed">
+              Curated library of scientific manuscripts and learning materials for deep academic research.
+            </p>
           </div>
+          
+          <div className="flex-1 max-sm:max-w-none max-w-sm">
+             <div className="relative group">
+                <Search size={18} className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-400 group-focus-within:text-emerald-500 transition-colors" />
+                <input 
+                  type="text" 
+                  placeholder="Scan repository for titles..." 
+                  className={`w-full border rounded-2xl py-4 pl-12 pr-4 text-sm font-medium focus:outline-none focus:border-emerald-500/50 transition-all ${isDarkMode ? 'bg-white/5 border-white/10 hover:bg-white/[0.08]' : 'bg-gray-50 border-gray-200 hover:bg-white'}`}
+                />
+             </div>
+          </div>
+        </header>
+
+        {/* Filter Section */}
+        <div className={`mb-10 flex flex-wrap items-center gap-2 p-1.5 rounded-2xl w-fit border transition-colors ${isDarkMode ? 'bg-white/5 border-white/5 backdrop-blur-lg' : 'bg-gray-50 border-gray-100'}`}>
+          {(['all', 'chemistry', 'physics'] as const).map((subject) => (
+            <button
+              key={subject}
+              onClick={() => setSelectedSubject(subject)}
+              className={`px-8 py-3 rounded-xl text-[10px] font-black uppercase tracking-widest transition-all duration-300 ${
+                selectedSubject === subject
+                  ? 'bg-emerald-500 text-white shadow-lg shadow-emerald-500/20'
+                  : isDarkMode ? 'text-gray-500 hover:text-gray-300 hover:bg-white/5' : 'text-gray-400 hover:text-emerald-600 hover:bg-white'
+              }`}
+            >
+              {subject}
+            </button>
+          ))}
         </div>
 
-        <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-          <div className="lg:col-span-1">
-            <div className={`rounded-lg p-6 ${isDarkMode ? 'bg-transparent border border-gray-700' : 'bg-white shadow-md'}`}>
-              <h2 className="text-xl font-semibold mb-4">
-                Available PDFs ({filteredPDFs.length})
-              </h2>
-              <div className="space-y-3">
-                {filteredPDFs.map((pdf) => (
-                  <div
-                    key={pdf.id}
-                    className={`p-4 rounded-lg border cursor-pointer transition-all hover:shadow-md ${
-                      selectedPDF?.id === pdf.id
-                        ? isDarkMode 
-                          ? 'border-blue-500 bg-blue-900 bg-opacity-20' 
-                          : 'border-blue-500 bg-blue-50'
-                        : isDarkMode 
-                          ? 'border-gray-600 hover:border-blue-400' 
-                          : 'border-gray-200 hover:border-blue-300'
-                    }`}
-                    onClick={() => setSelectedPDF(pdf)}
-                  >
-                    <div className="flex items-start justify-between">
-                      <div>
-                        <h3 className={`font-semibold ${isDarkMode ? 'text-white' : 'text-gray-800'}`}>
-                          {pdf.title}
-                        </h3>
-                        <p className={`text-sm mt-1 ${isDarkMode ? 'text-gray-300' : 'text-gray-600'}`}>
-                          {pdf.description}
-                        </p>
-                        <span className={`inline-block mt-2 px-2 py-1 text-xs rounded-full ${
+        {/* Grid Layout */}
+        <div className="flex-1 grid grid-cols-1 lg:grid-cols-12 gap-8 mb-10">
+          {/* Documents Sidenav */}
+          <div className="lg:col-span-4 space-y-4 max-h-[800px] overflow-y-auto pr-2 custom-scrollbar">
+            {filteredPDFs.map((pdf) => (
+              <button
+                key={pdf.id}
+                onClick={() => setSelectedPDF(pdf)}
+                className={`w-full text-left p-6 rounded-[32px] border transition-all duration-500 group relative overflow-hidden ${
+                  selectedPDF?.id === pdf.id
+                    ? 'border-emerald-500/30 bg-emerald-500/10 -translate-y-1 shadow-2xl shadow-emerald-500/10'
+                    : isDarkMode ? 'border-white/5 bg-white/5 hover:border-white/10 hover:bg-white/[0.07]' : 'border-gray-200 bg-gray-50 hover:border-emerald-200 hover:bg-white active:scale-95'
+                }`}
+              >
+                <div className="flex items-start gap-4 h-full relative z-10">
+                  <div className={`p-4 rounded-2xl ${
+                    selectedPDF?.id === pdf.id 
+                      ? 'bg-emerald-500 text-white shadow-xl shadow-emerald-500/30' 
+                      : isDarkMode ? 'bg-white/5 text-gray-400 group-hover:text-white group-hover:bg-white/10' : 'bg-gray-100 text-gray-400 group-hover:text-emerald-500 group-hover:bg-emerald-50'
+                  }`}>
+                    <FileText size={24} />
+                  </div>
+                  <div className="flex-1">
+                    <h3 className={`text-lg font-bold mb-1 tracking-tight ${selectedPDF?.id === pdf.id ? 'text-white' : isDarkMode ? 'text-gray-300' : 'text-gray-800'}`}>
+                      {pdf.title}
+                    </h3>
+                    <p className="text-xs text-gray-500 line-clamp-2 leading-relaxed mb-3">
+                      {pdf.description}
+                    </p>
+                    <div className="flex items-center justify-between">
+                       <span className={`text-[9px] font-black uppercase tracking-widest px-2 py-0.5 rounded-full ${
                           pdf.subject === 'chemistry' 
-                            ? isDarkMode 
-                              ? 'bg-purple-900 bg-opacity-30 text-purple-300' 
-                              : 'bg-purple-100 text-purple-800'
-                            : isDarkMode 
-                              ? 'bg-orange-900 bg-opacity-30 text-orange-300' 
-                              : 'bg-orange-100 text-orange-800'
-                        }`}>
-                          {pdf.subject}
-                        </span>
-                      </div>
-                      <div className={isDarkMode ? 'text-red-400' : 'text-red-600'}>
-                        <svg className="w-6 h-6" fill="currentColor" viewBox="0 0 20 20">
-                          <path fillRule="evenodd" d="M4 4a2 2 0 012-2h4.586A2 2 0 0112 2.586L15.414 6A2 2 0 0116 7.414V16a2 2 0 01-2 2H6a2 2 0 01-2-2V4zm2 6a1 1 0 011-1h6a1 1 0 110 2H7a1 1 0 01-1-1zm1 3a1 1 0 100 2h6a1 1 0 100-2H7z" clipRule="evenodd" />
-                        </svg>
-                      </div>
+                            ? 'bg-purple-500/20 text-purple-400' 
+                            : 'bg-blue-500/20 text-blue-400'
+                       }`}>
+                         {pdf.subject}
+                       </span>
+                       <ChevronRight size={14} className={`transition-transform duration-300 ${selectedPDF?.id === pdf.id ? 'translate-x-1 text-emerald-500' : 'text-gray-300'}`} />
                     </div>
                   </div>
-                ))}
+                </div>
+              </button>
+            ))}
+            
+            {filteredPDFs.length === 0 && (
+              <div className="p-12 text-center rounded-[32px] border border-dashed border-white/5 bg-black/[0.02]">
+                <Layers className="mx-auto text-gray-700 mb-4" size={40} />
+                <p className="text-sm font-bold text-gray-500 uppercase tracking-widest">No Documents Found</p>
               </div>
-            </div>
+            )}
           </div>
 
-          <div className="lg:col-span-2">
-            <div className={`rounded-lg p-6 h-full ${isDarkMode ? 'bg-transparent border border-gray-700' : 'bg-white shadow-md'}`}>
+          {/* Viewer Main Frame */}
+          <div className="lg:col-span-8">
+            <div className={`h-full rounded-[48px] border overflow-hidden p-8 flex flex-col relative transition-all ${cardColor}`}>
               {selectedPDF ? (
-                <div className="h-full flex flex-col">
-                  <div className="flex justify-between items-center mb-4">
-                    <h2 className={`text-2xl font-bold ${isDarkMode ? 'text-white' : 'text-gray-800'}`}>
-                      {selectedPDF.title}
-                    </h2>
-                    <a
-                      href={getPDFUrl(selectedPDF.fileName)}
-                      download
-                      className="px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 transition-colors flex items-center gap-2"
-                    >
-                      <svg className="w-4 h-4" fill="currentColor" viewBox="0 0 20 20">
-                        <path fillRule="evenodd" d="M3 17a1 1 0 011-1h12a1 1 0 110 2H4a1 1 0 01-1-1zm3.293-7.707a1 1 0 011.414 0L9 10.586V3a1 1 0 112 0v7.586l1.293-1.293a1 1 0 111.414 1.414l-3 3a1 1 0 01-1.414 0l-3-3a1 1 0 010-1.414z" clipRule="evenodd" />
-                      </svg>
-                      Download PDF
-                    </a>
-                  </div>
-                  
-                  <div className="mb-4">
-                    <p className={isDarkMode ? 'text-gray-300' : 'text-gray-600'}>
-                      {selectedPDF.description}
-                    </p>
-                    <span className={`inline-block mt-2 px-3 py-1 text-sm rounded-full ${
-                      selectedPDF.subject === 'chemistry' 
-                        ? isDarkMode 
-                          ? 'bg-purple-900 bg-opacity-30 text-purple-300' 
-                          : 'bg-purple-100 text-purple-800'
-                        : isDarkMode 
-                          ? 'bg-orange-900 bg-opacity-30 text-orange-300' 
-                          : 'bg-orange-100 text-orange-800'
-                    }`}>
-                      Subject: {selectedPDF.subject}
-                    </span>
-                  </div>
+                <>
+                  <header className="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-8">
+                    <div>
+                      <div className="flex items-center gap-2 mb-2">
+                        <div className="w-1.5 h-1.5 rounded-full bg-emerald-500"></div>
+                        <span className="text-[10px] font-black uppercase tracking-widest text-gray-500">Currently Reviewing</span>
+                      </div>
+                      <h2 className={`text-3xl font-black tracking-tight ${isDarkMode ? 'text-white' : 'text-gray-900'}`}>{selectedPDF.title}</h2>
+                    </div>
+                    <div className="flex items-center gap-3">
+                       <button className={`flex items-center gap-2 px-6 py-3 rounded-2xl font-bold transition-all ${isDarkMode ? 'bg-white/5 text-gray-300 hover:text-white hover:bg-white/10' : 'bg-gray-100 text-gray-600 hover:bg-gray-200'}`}>
+                          <BookOpen size={18} />
+                          <span className="text-xs">Summary</span>
+                       </button>
+                       <a
+                        href={getPDFUrl(selectedPDF.fileName)}
+                        download
+                        className="flex items-center gap-2 px-8 py-3 rounded-2xl bg-emerald-500 text-white font-black uppercase tracking-widest text-[10px] hover:bg-emerald-400 shadow-xl shadow-emerald-500/20 transition-all active:scale-95"
+                      >
+                        <Download size={16} />
+                        <span>Download</span>
+                      </a>
+                    </div>
+                  </header>
 
-                  <div className={`flex-1 border-2 border-dashed rounded-lg flex items-center justify-center min-h-[500px] ${
-                    isDarkMode ? 'border-gray-600' : 'border-gray-300'
-                  }`}>
+                  <div className={`flex-1 rounded-[32px] border relative overflow-hidden group/viewer ${isDarkMode ? 'bg-black/40 border-white/5' : 'bg-gray-50 border-gray-200'}`}>
                     <iframe 
                       src={getPDFUrl(selectedPDF.fileName)}
-                      className="w-full h-full"
+                      className="w-full h-full border-none opacity-90 group-hover/viewer:opacity-100 transition-opacity"
                       title={selectedPDF.title}
                     />
+                    <div className={`absolute inset-0 pointer-events-none border-[12px] opacity-20 rounded-[32px] ${isDarkMode ? 'border-black' : 'border-gray-300'}`}></div>
                   </div>
-                </div>
+                  
+                  <div className="mt-8 flex items-center justify-between">
+                     <div className="flex items-center gap-6 text-sm">
+                        <div className="flex flex-col">
+                           <span className="text-[9px] font-black text-gray-500 uppercase tracking-tighter mb-1">Status</span>
+                           <span className="text-xs font-bold text-emerald-500">Verified Manuscript</span>
+                        </div>
+                        <div className="flex flex-col">
+                           <span className="text-[9px] font-black text-gray-500 uppercase tracking-tighter mb-1">Encryption</span>
+                           <span className={`text-xs font-bold ${isDarkMode ? 'text-gray-300' : 'text-gray-700'}`}>256-bit Secure</span>
+                        </div>
+                     </div>
+                     <div className="flex items-center gap-2 text-gray-400 hover:text-emerald-500 transition-colors cursor-pointer group/ext">
+                        <span className="text-[10px] font-black uppercase tracking-widest">Open in External Decrypter</span>
+                        <Globe size={14} className="group-hover/ext:rotate-12 transition-transform" />
+                     </div>
+                  </div>
+                </>
               ) : (
-                <div className="h-full flex items-center justify-center text-center">
-                  <div>
-                    <svg className={`w-24 h-24 mx-auto mb-4 ${isDarkMode ? 'text-gray-600' : 'text-gray-300'}`} fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1} d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
-                    </svg>
-                    <h3 className={`text-xl font-semibold mb-2 ${isDarkMode ? 'text-gray-400' : 'text-gray-500'}`}>
-                      No PDF Selected
-                    </h3>
-                    <p className={isDarkMode ? 'text-gray-500' : 'text-gray-400'}>
-                      Choose a PDF from the list to view its content
-                    </p>
+                <div className="h-full flex flex-col items-center justify-center text-center p-12">
+                  <div className="w-32 h-32 relative flex items-center justify-center mb-8">
+                     <div className="absolute inset-0 bg-emerald-500/10 blur-[50px] rounded-full"></div>
+                     <div className={`w-20 h-20 border rounded-[32px] flex items-center justify-center shadow-2xl ${isDarkMode ? 'bg-white/5 border-white/10' : 'bg-white border-gray-100'}`}>
+                        <Monitor size={40} className="text-gray-400" />
+                     </div>
+                  </div>
+                  <h3 className={`text-2xl font-black mb-3 ${isDarkMode ? 'text-white' : 'text-gray-800'}`}>Initialize Repository</h3>
+                  <p className="text-gray-400 text-sm font-medium max-w-xs leading-relaxed">
+                    Select a scientific manuscript from the left panel to begin your analytical review.
+                  </p>
+                  <div className="mt-8 flex items-center gap-2 text-emerald-500 animate-pulse">
+                     <span className="text-[10px] font-black uppercase tracking-widest">Waiting for selection</span>
+                     <ArrowRight size={14} />
                   </div>
                 </div>
               )}
@@ -463,6 +243,30 @@ const PDFViewerPage = ({ isDarkMode }: PDFViewerPageProps) => {
           </div>
         </div>
       </div>
+
+      {/* Locked Overlay */}
+      {!user && (
+        <div className="absolute inset-0 z-50 flex items-center justify-center p-6">
+           <div className={`absolute inset-0 ${isDarkMode ? 'bg-black/60' : 'bg-white/60'} backdrop-blur-[2px]`}></div>
+           <div className="relative transform-gpu animate-in zoom-in-95 fade-in duration-500 flex flex-col items-center">
+              <div className="w-40 h-40 relative flex items-center justify-center">
+                 <div className="absolute inset-0 bg-emerald-500/20 blur-[60px] rounded-full animate-pulse"></div>
+                 <div className="w-24 h-24 bg-[#1a1a1c] border border-white/10 rounded-[32px] flex items-center justify-center relative shadow-2xl">
+                    <Lock size={48} className="text-emerald-500" />
+                 </div>
+              </div>
+              <div className="text-center mt-6">
+                 <p className="text-gray-400 max-w-sm font-medium">Please sign in to your dashboard to unlock advanced practice modules and performance tracking.</p>
+                 <button 
+                  onClick={() => window.location.href = '/login'}
+                  className="mt-8 px-10 py-4 bg-emerald-500 text-white rounded-2xl font-black tracking-widest text-xs uppercase shadow-xl shadow-emerald-500/30 hover:bg-emerald-400 transition-all hover:-translate-y-1"
+                 >
+                    Login Now
+                 </button>
+              </div>
+           </div>
+        </div>
+      )}
     </div>
   );
 };

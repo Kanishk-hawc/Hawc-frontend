@@ -225,6 +225,9 @@ const RegisterPage: React.FC = () => {
             ...prev,
             [name]: value
         }));
+        
+        // Clear both validation and API errors for this field
+        setApiError(null);
     };
 
     const validateContactForm = (): boolean => {
@@ -355,16 +358,47 @@ const RegisterPage: React.FC = () => {
 
             if (error.response && error.response.data) {
                 const data = error.response.data;
-                if (data.message) {
+                
+                // If data.data is a string, it often contains the specific error message
+                if (data.data && typeof data.data === 'string') {
+                    errorMessage = data.data;
+                } else if (data.message) {
                     errorMessage = data.message;
                 } else if (data.data && typeof data.data === 'string') {
                     errorMessage = data.data;
                 }
 
                 if (data.errors) {
-                    const details = Object.values(data.errors).flat().join(', ');
-                    if (details) {
-                        errorMessage += `: ${details}`;
+                    const newErrors: ValidationErrors = {};
+                    if (data.errors.email) {
+                        newErrors.email = data.errors.email[0];
+                        errorMessage = data.errors.email[0];
+                    }
+                    if (data.errors.name || data.errors.studentName) {
+                        newErrors.studentName = (data.errors.name || data.errors.studentName)[0];
+                    }
+                    if (data.errors.mobile || data.errors.mobileNo) {
+                        newErrors.mobileNo = (data.errors.mobile || data.errors.mobileNo)[0];
+                    }
+                    if (data.errors.password) {
+                        newErrors.password = data.errors.password[0];
+                    }
+                    
+                    if (Object.keys(newErrors).length > 0) {
+                        setValidationErrors(prev => ({ ...prev, ...newErrors }));
+                    } else if (Object.values(data.errors).flat().length > 0) {
+                        const details = Object.values(data.errors).flat().join(', ');
+                        if (details) errorMessage = details;
+                    }
+                } else if (data.data && typeof data.data === 'string') {
+                    // Check if the generic 'data' string refers to a specific field
+                    const lowerData = data.data.toLowerCase();
+                    if (lowerData.includes("email")) {
+                        setValidationErrors(prev => ({ ...prev, email: data.data }));
+                    } else if (lowerData.includes("mobile") || lowerData.includes("phone")) {
+                        setValidationErrors(prev => ({ ...prev, mobileNo: data.data }));
+                    } else if (lowerData.includes("name")) {
+                        setValidationErrors(prev => ({ ...prev, studentName: data.data }));
                     }
                 }
             } else if (error.message) {
@@ -631,18 +665,18 @@ const RegisterPage: React.FC = () => {
                 <div className="w-full max-w-3xl px-4 flex flex-col items-center h-full justify-start">
                     <h2 className="text-2xl md:text-5xl font-bold text-gray-900 text-center mb-4 md:mb-16 mt-0 md:mt-12">Contact details</h2>
 
-                    {(hasErrors || (apiError && !apiError.includes("Email"))) && (
+                    {((hasErrors && Object.keys(validationErrors).some(k => k !== 'email' || !validationErrors.email)) || (apiError && !apiError.toLowerCase().includes("email"))) && (
                         <div className="mb-6 w-full bg-red-50 border border-red-200 rounded-xl p-4">
                             <div className="flex items-center text-red-600 font-medium mb-1 md:mb-2">
                                 <svg className="w-5 h-5 mr-2" fill="currentColor" viewBox="0 0 20 20">
                                     <path fillRule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7-4a1 1 0 11-2 0 a1 1 0 012 0zM9 9a1 1 0 000 2v3a1 1 0 001 1h1a1 1 0 100-2v-3a1 1 0 00-1-1H9z" clipRule="evenodd" />
                                 </svg>
-                                {apiError ? "Submission Error:" : "Please fix the following errors:"}
+                                Please fix the following errors:
                             </div>
                             <ul className="text-red-500 text-sm list-disc pl-5 space-y-1">
-                                {apiError && !apiError.includes("Email") && <li>{apiError}</li>}
+                                {apiError && !apiError.toLowerCase().includes("email") && <li>{apiError}</li>}
                                 {!apiError && validationErrors.studentName && <li>{validationErrors.studentName}</li>}
-                                {!apiError && validationErrors.email && <li>{validationErrors.email}</li>}
+                                {(!apiError || !apiError.toLowerCase().includes("email")) && validationErrors.email && <li>{validationErrors.email}</li>}
                                 {!apiError && validationErrors.mobileNo && <li>{validationErrors.mobileNo}</li>}
                                 {!apiError && validationErrors.password && <li>{validationErrors.password}</li>}
                                 {!apiError && validationErrors.confirmPassword && <li>{validationErrors.confirmPassword}</li>}
@@ -677,7 +711,7 @@ const RegisterPage: React.FC = () => {
                             )}
                         </div>
                         <div className="relative">
-                            <div className={`flex items-center bg-[#F6FFFA] rounded-[20px] p-2 pl-8 pr-4 shadow-sm border w-full ${apiError && apiError.includes("Email") ? 'border-red-500' : 'border-gray-100'}`} style={{ padding: '1rem' }}>
+                            <div className={`flex items-center bg-[#F6FFFA] rounded-[20px] p-2 pl-8 pr-4 shadow-sm border w-full ${apiError && apiError.toLowerCase().includes("email") ? 'border-red-500' : 'border-gray-100'}`} style={{ padding: '1rem' }}>
                                 <div className="flex items-center gap-4 w-48 shrink-0">
                                     <svg className="w-6 h-6 text-gray-700" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                                         <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
@@ -696,12 +730,12 @@ const RegisterPage: React.FC = () => {
                                     className="flex-1 bg-transparent outline-none border-1 rounded-4xl border-gray-100 text-gray-600 text-lg placeholder-gray-400 font-medium placeholder-left" style={{ marginLeft: "1rem", padding: '.2rem', paddingLeft: "1rem" }}
                                 />
                             </div>
-                            {isSubmitted && validationErrors.email && (
+                            {isSubmitted && validationErrors.email && !apiError?.toLowerCase().includes("email") && (
                                 <div className="absolute left-0 top-full mt-1 ml-2 px-3 py-1 bg-red-100 text-red-600 text-sm rounded-md shadow-sm">
                                     {validationErrors.email}
                                 </div>
                             )}
-                            {apiError && apiError.includes("Email") && (
+                            {apiError && apiError.toLowerCase().includes("email") && (
                                 <div className="absolute left-[102%] top-1/2 -translate-y-1/2 w-64 p-3 bg-white border border-red-200 rounded-xl shadow-xl flex items-center gap-3 z-10 animate-fade-in sm:hidden md:flex">
                                     <div className="absolute left-0 top-1/2 -translate-x-1/2 -translate-y-1/2 w-3 h-3 bg-white border-l border-b border-red-200 transform rotate-45"></div>
                                     <svg className="w-6 h-6 text-red-500 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -710,7 +744,7 @@ const RegisterPage: React.FC = () => {
                                     <span className="text-gray-700 text-sm font-medium">{apiError}</span>
                                 </div>
                             )}
-                            {apiError && apiError.includes("Email") && (
+                            {apiError && apiError.toLowerCase().includes("email") && (
                                 <div className="md:hidden mt-2 px-3 py-2 bg-red-50 border border-red-200 text-red-600 text-sm rounded-lg flex items-center gap-2">
                                     <svg className="w-4 h-4 shrink-0" fill="currentColor" viewBox="0 0 20 20"><path fillRule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7-4a1 1 0 11-2 0 a1 1 0 012 0zM9 9a1 1 0 000 2v3a1 1 0 001 1h1a1 1 0 100-2v-3a1 1 0 00-1-1H9z" clipRule="evenodd" /></svg>
                                     {apiError}
@@ -875,7 +909,7 @@ const RegisterPage: React.FC = () => {
                                     className="outline-none bg-white text-gray-600 text-base placeholder-gray-400 font-medium py-2 px-3 border border-gray-200 rounded-lg"
                                 />
                             </div>
-                            {isSubmitted && validationErrors.email && (
+                            {isSubmitted && validationErrors.email && !apiError?.toLowerCase().includes("email") && (
                                 <div className="absolute left-0 top-full mt-1 ml-2 px-3 py-1 bg-red-100 text-red-600 text-sm rounded-md shadow-sm">
                                     {validationErrors.email}
                                 </div>
@@ -985,23 +1019,22 @@ const RegisterPage: React.FC = () => {
                             </div>
                         )}
                     </div>
-                </div>
 
-
-                <div className="mt-4 w-full md:mt-2 flex justify-center">
-                    <button
-                        onClick={handleSubmit}
-                        disabled={!isButtonActive || isSubmitting}
-                        className={`
-                            w-full md:w-auto md:px-[18%] text-lg font-bold rounded-lg transition-all duration-300 py-3
-                            ${isButtonActive && !isSubmitting
-                                ? 'bg-[#7ccff8] text-[#1a1a1a] shadow-md active:scale-95 cursor-pointer hover:bg-[#7ccff8]'
-                                : 'bg-[#F3F4F6] text-gray-400 cursor-not-allowed'
-                            }
-                        `}
-                    >
-                        {isSubmitting ? 'Processing...' : 'Done'}
-                    </button>
+                    <div className="mt-8 w-full">
+                        <button
+                            onClick={handleSubmit}
+                            disabled={!isButtonActive || isSubmitting}
+                            className={`
+                                w-full text-lg font-bold rounded-lg transition-all duration-300 py-4
+                                ${isButtonActive && !isSubmitting
+                                    ? 'bg-[#7ccff8] text-[#1a1a1a] shadow-md active:scale-95 cursor-pointer hover:bg-[#7ccff8]'
+                                    : 'bg-[#F3F4F6] text-gray-400 cursor-not-allowed'
+                                }
+                            `}
+                        >
+                            {isSubmitting ? 'Processing...' : 'Done'}
+                        </button>
+                    </div>
                 </div>
             </div>
         );

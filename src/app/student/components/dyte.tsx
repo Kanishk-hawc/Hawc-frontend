@@ -3361,6 +3361,7 @@ const UnifiedMeetingPage: React.FC = () => {
 
             const apiMeetingSourceId = liveClassDetails.meeting_source_id;
             setMeetingSourceId(apiMeetingSourceId);
+            console.log(liveClassDetails.meeting_source_id)
 
             setSubTopics(liveClassDetails.my_sub_topic_list || []);
 
