@@ -1,3 +1,9 @@
+
+
+
+
+
+
 // import React, { useRef, useState, useEffect, useCallback } from "react";
 // import { subjectsData } from "./data/subject";
 // import {
@@ -6,7 +12,7 @@
 //   FaEllipsisV,
 //   FaUserCircle,
 //   FaLock,
-
+  
 // } from "react-icons/fa";
 // import { useHistory } from "react-router-dom";
 // import image1 from "../assets/chemistry/01.png";
@@ -198,7 +204,7 @@
 
 //     const cardWidth = container.querySelector(".card-item")?.clientWidth || 300;
 //     const gap = 24;
-//     const scrollAmount = cardWidth + gap; // Scroll only 1 card at a time
+//     const scrollAmount = cardWidth + gap; 
 //     const maxScrollLeft = container.scrollWidth - container.clientWidth;
 //     const currentPosition = scrollPositions[`${index}`] || 0;
 
@@ -375,7 +381,6 @@
 //   }, [formatTime]);
 
 //   const handleViewAllClick = useCallback((chapter: any, chapterIndex: number) => {
-//     // Navigate to view all page with chapter data
 //     history.push({
 //       pathname: `/subject/${subject?.name.replace(/\s+/g, "-")}/chapter-${chapterIndex + 1}`,
 //       state: {
@@ -496,8 +501,6 @@
 //       </div>
 //     );
 //   }
-
-//   // Reverse the chapters array to display from last to first
 //   const reversedChapters = [...subject.chapters].reverse();
 
 //   return (
@@ -541,7 +544,7 @@
 //         {reversedChapters.slice(0, visibleChapters).map((chapter, chapterIndex) => {
 //           // Calculate the original index for proper chapter numbering
 //           const originalIndex = subject.chapters.length - 1 - chapterIndex;
-
+          
 //           return (
 //             <div
 //               key={chapter.chapterId}
@@ -656,14 +659,14 @@
 //                                 className="absolute inset-0 w-full h-full object-cover"
 //                               />
 //                               <div className="absolute inset-0 bg-black/60"></div>
-
+                              
 //                               {isHovered && (
 //                                 <div className="absolute inset-0 flex flex-col items-center justify-center text-white z-10">
-
+                                  
 //                                   <p className="text-sm font-medium">Sign in to view the course</p>
 //                                 </div>
 //                               )}
-
+                              
 //                               <div className="absolute top-2 right-2 bg-black/70 rounded-full p-1.5 z-10">
 //                                 <FaLock size={12} className="text-white" />
 //                               </div>
@@ -791,7 +794,7 @@
 //                             <h1 className="text-sm relative bottom-3 left-7 opacity-70">
 //                               pts
 //                             </h1>
-
+                            
 //                           </div>
 //                           <div className="justify r-between mt-0">
 //                             <p className="text-xs opacity-80 line-clamp-2 leading-tight">
@@ -812,16 +815,44 @@
 //         })}
 //       </div>
 
+//       {loadingMore && (
+//         <div className="mb-8">
+//           <div className="flex justify-between items-center mb-4">
+//             <h3 className="text-xl">
+//               <div className={`h-6 w-48 rounded ${isDarkMode ? "bg-gray-700 animate-pulse" : "bg-gray-300 animate-pulse"}`}></div>
+//             </h3>
+//             <div className={`h-5 w-16 rounded ${isDarkMode ? "bg-gray-700 animate-pulse" : "bg-gray-300 animate-pulse"}`}></div>
+//           </div>
+//           <div className="flex gap-6 py-2">
+//             {[1, 2, 3, 4].map((skeletonIndex) => (
+//               <div key={skeletonIndex} className="flex-shrink-0 w-64">
+//                 <div className={`h-40 w-full rounded-lg ${isDarkMode ? "bg-gray-700 animate-pulse" : "bg-gray-300 animate-pulse"}`}></div>
+//                 <div className="mt-3">
+//                   <div className="flex items-center justify-between">
+//                     <div className="flex items-center">
+//                       <div className={`h-5 w-5 rounded-full mr-2 ${isDarkMode ? "bg-gray-600 animate-pulse" : "bg-gray-400 animate-pulse"}`}></div>
+//                       <div className={`h-5 w-32 rounded ${isDarkMode ? "bg-gray-600 animate-pulse" : "bg-gray-400 animate-pulse"}`}></div>
+//                     </div>
+//                     <div className={`h-6 w-6 rounded-full ${isDarkMode ? "bg-gray-600 animate-pulse" : "bg-gray-400 animate-pulse"}`}></div>
+//                   </div>
+//                   <div className="mt-2">
+//                     <div className={`h-4 w-12 rounded ${isDarkMode ? "bg-gray-600 animate-pulse" : "bg-gray-400 animate-pulse"}`}></div>
+//                   </div>
+//                   <div className="mt-2">
+//                     <div className={`h-3 w-full rounded mb-1 ${isDarkMode ? "bg-gray-600 animate-pulse" : "bg-gray-400 animate-pulse"}`}></div>
+//                     <div className={`h-3 w-3/4 rounded ${isDarkMode ? "bg-gray-600 animate-pulse" : "bg-gray-400 animate-pulse"}`}></div>
+//                     <div className={`h-3 w-24 rounded mt-2 ${isDarkMode ? "bg-gray-600 animate-pulse" : "bg-gray-400 animate-pulse"}`}></div>
+//                   </div>
+//                 </div>
+//               </div>
+//             ))}
+//           </div>
+//         </div>
+//       )}
+
 //       {visibleChapters < reversedChapters.length && (
 //         <div ref={loadMoreRef} className="h-20 flex justify-center items-center">
-//           {loadingMore ? (
-//             <div className="flex flex-col items-center">
-//               <div className="w-8 h-8 border-4 border-blue-500 border-t-transparent rounded-full animate-spin mb-2"></div>
-//               <p className="text-sm opacity-70">Loading more chapters...</p>
-//             </div>
-//           ) : (
-//             <p className="text-sm opacity-70">Scroll down to load more chapters</p>
-//           )}
+//           {/* <p className="text-sm opacity-70">Scroll down to load more chapters</p> */}
 //         </div>
 //       )}
 //     </div>
@@ -829,6 +860,17 @@
 // };
 
 // export default SubjectTopic;
+
+
+
+
+
+
+
+
+
+
+
 
 
 
@@ -924,7 +966,7 @@ const SubjectTopic: React.FC<SubjectTopicProps> = ({
   const [topicImages, setTopicImages] = useState<{ [key: string]: string }>({});
   const [topicVideos, setTopicVideos] = useState<{ [key: string]: string }>({});
   const [hoveredCard, setHoveredCard] = useState<string | null>(null);
-  const [, setHoveredRow] = useState<number | null>(null);
+  const [hoveredRow, setHoveredRow] = useState<number | null>(null);
   const [showMenu, setShowMenu] = useState<string | null>(null);
   const [isMobile, setIsMobile] = useState(false);
   const [hoveredContainerSide, setHoveredContainerSide] = useState<{
@@ -1379,7 +1421,7 @@ const SubjectTopic: React.FC<SubjectTopicProps> = ({
           return (
             <div
               key={chapter.chapterId}
-              className="mb-8 relative"
+              className={`mb-8 relative ${hoveredRow === chapterIndex ? 'z-50' : 'z-10'}`}
               onMouseEnter={() => !isMobile && handleRowMouseEnter(chapterIndex)}
               onMouseLeave={() => !isMobile && handleRowMouseLeave(chapterIndex)}
             >
@@ -1453,15 +1495,12 @@ const SubjectTopic: React.FC<SubjectTopicProps> = ({
                   ref={(el) => {
                     scrollRefs.current[chapterIndex] = el;
                   }}
-                  className={`flex gap-6 py-2 ${isMobile
-                    ? "overflow-x-auto overflow-y-hidden scrollbar-hide"
-                    : "overflow-x-hidden overflow-y-hidden"
-                    }`}
+                  className={`flex gap-4 px-2 scrollbar-hide ${isMobile ? "overflow-x-auto" : "overflow-x-hidden"}`}
+                  style={{ paddingTop: '110px', paddingBottom: '110px', marginTop: '-110px', marginBottom: '-110px' }}
                 >
                   {getInfiniteTopics(chapter.topics).map((topic, topicIndex) => {
                     const uniqueId = `${chapterIndex}-${topicIndex}`;
                     const isHovered = hoveredCard === uniqueId;
-                    const isMenuOpen = showMenu === uniqueId;
                     const topicImage = getStableImage(originalIndex, topicIndex % chapter.topics.length);
                     const videoUrl = getStableVideo(originalIndex, topicIndex % chapter.topics.length);
                     const progress = videoProgress[uniqueId] || 0;
@@ -1472,164 +1511,142 @@ const SubjectTopic: React.FC<SubjectTopicProps> = ({
                     return (
                       <div
                         key={uniqueId}
-                        className={`card-item flex-shrink-0 w-64 relative transition-transform duration-300 px-1 ${isLocked ? "" : "hover:scale-105"}`}
+                        className="card-item flex-shrink-0 w-56 relative"
                         onMouseEnter={() => !isMobile && handleCardHover(uniqueId, chapterIndex)}
                         onMouseLeave={() => !isMobile && handleCardLeave(uniqueId, chapterIndex)}
                         onClick={() => !isLocked && handlePlay(chapter, topic)}
                       >
-                        <div className="relative h-40 w-full rounded-lg shadow-md overflow-hidden flex items-center justify-center bg-gray-100 dark:bg-gray-900 text-left">
-                          {isLocked ? (
-                            <>
-                              <img
-                                src={topicImage}
-                                alt={topic.name}
-                                className="absolute inset-0 w-full h-full object-cover"
-                              />
-                              <div className="absolute inset-0 bg-black/60"></div>
-
-                              {isHovered && (
-                                <div className="absolute inset-0 flex flex-col items-center justify-center text-white z-10">
-
-                                  <p className="text-sm font-medium">Sign in to view the course</p>
-                                </div>
-                              )}
-
-                              <div className="absolute top-2 right-2 bg-black/70 rounded-full p-1.5 z-10">
-                                <FaLock size={12} className="text-white" />
-                              </div>
-                            </>
-                          ) : isHovered && videoUrl && !videoLoading ? (
-                            <>
-                              <video
-                                ref={el => {
-                                  if (el) {
-                                    videoRefs.current[uniqueId] = el;
-                                  }
-                                }}
-                                autoPlay
-                                muted
-                                loop
-                                className="absolute inset-0 w-full h-full object-cover"
-                                onTimeUpdate={(e) => handleTimeUpdate(uniqueId, e)}
-                                onLoadedMetadata={(e) => handleLoadedMetadata(uniqueId, e)}
-                              >
-                                <source src={videoUrl} type="video/mp4" />
-                                Your browser does not support the video tag.
-                              </video>
-
-                              <div className="absolute bottom-2 right-2 bg-black/70 text-white text-xs px-2 py-1 rounded">
-                                {videoTime.current} / {videoTime.total}
-                              </div>
-
-                              <div className="absolute bottom-0 left-0 right-0 p-2 bg-gradient-to-t from-black/80 to-transparent">
-                                <div
-                                  className="w-full h-1.5 bg-gray-600 rounded-full cursor-pointer"
-                                  onClick={(e) => handleProgressClick(uniqueId, e)}
-                                >
-                                  <div
-                                    className="h-full bg-red-600 rounded-full transition-all duration-100"
-                                    style={{ width: `${progress}%` }}
-                                  ></div>
-                                </div>
-                              </div>
-                            </>
-                          ) : (
-                            <>
-                              <img
-                                src={topicImage}
-                                alt={topic.name}
-                                className="absolute inset-0 w-full h-full object-cover"
-                              />
-                              <div className="absolute inset-0 bg-black/20"></div>
-
-                              <div className="absolute bottom-2 right-2 bg-black/70 text-white text-xs px-2 py-1 rounded">
-                                {videoTime.total}
-                              </div>
-
-                              {videoLoading && (
-                                <div className="absolute inset-0 flex items-center justify-center bg-black/50">
-                                  <div className="w-8 h-8 border-4 border-blue-500 border-t-transparent rounded-full animate-spin"></div>
-                                </div>
-                              )}
-                            </>
-                          )}
-                        </div>
-
-                        <div className="mt-3">
-                          <div className="flex items-center justify-between">
-                            <div className="flex items-center">
-                              <FaUserCircle className="text-gray-500 mr-2 relative top-5 mt-2" size={20} />
-                              <h4 className="font-semibold relative right-8 text-base">{topic.name}</h4>
+                        {/* Ghost placeholder — always stays in flow, keeps the row height */}
+                        <div className="w-56">
+                          {/* Thumbnail */}
+                          <div className="relative h-36 w-full rounded-xl overflow-hidden bg-gray-200 dark:bg-gray-800">
+                            <img
+                              src={topicImage}
+                              alt={topic.name}
+                              className="absolute inset-0 w-full h-full object-cover"
+                            />
+                            {isLocked && <div className="absolute top-2 right-2 bg-black/70 rounded-full p-1.5 z-10"><FaLock size={12} className="text-white" /></div>}
+                          </div>
+                          {/* Static info below card */}
+                          <div className="mt-2 px-1">
+                            <h4 className={`font-semibold text-sm truncate ${isDarkMode ? "text-gray-200" : "text-gray-800"}`}>{topic.name}</h4>
+                            <div className="flex items-center gap-1.5 mt-0.5 opacity-60">
+                              <span className="text-[10px] font-medium">PTS</span>
+                              <span className="text-[10px]">•</span>
+                              <span className="text-[10px]">{videoTime.total || "0:00"}</span>
                             </div>
-                            {!isLocked && (
-                              <div className="relative">
-                                <button
-                                  onClick={(e) => {
-                                    e.stopPropagation();
-                                    handleMenuToggle(uniqueId, e);
-                                  }}
-                                  className={`p-1 rounded-full transition-colors ${isDarkMode
-                                    ? "hover:bg-gray-700 text-gray-300"
-                                    : "hover:bg-gray-200 text-gray-600"
-                                    }`}
-                                >
-                                  <FaEllipsisV size={14} />
-                                </button>
-
-                                {isMenuOpen && (
-                                  <div
-                                    className={`absolute bottom-full right-0 mb-1 w-32 rounded-lg shadow-lg border z-30 ${isDarkMode
-                                      ? "bg-gray-800 border-gray-600"
-                                      : "bg-white border-gray-200"
-                                      }`}
-                                  >
-                                    <button
-                                      onClick={(e) => {
-                                        e.stopPropagation();
-                                        handleMenuOption("watch", chapter, topic);
-                                      }}
-                                      className="w-full text-left px-3 py-2 text-sm hover:bg-opacity-80 rounded-t-lg"
-                                    >
-                                      Watch Now
-                                    </button>
-                                    <button
-                                      onClick={(e) => {
-                                        e.stopPropagation();
-                                        handleMenuOption("bookmark", chapter, topic);
-                                      }}
-                                      className="w-full text-left px-3 py-2 text-sm hover:bg-opacity-80"
-                                    >
-                                      Bookmark
-                                    </button>
-                                    <button
-                                      onClick={(e) => {
-                                        e.stopPropagation();
-                                        handleMenuOption("share", chapter, topic);
-                                      }}
-                                      className="w-full text-left px-3 py-2 text-sm hover:bg-opacity-80 rounded-b-lg"
-                                    >
-                                      Share
-                                    </button>
-                                  </div>
-                                )}
-                              </div>
-                            )}
-                          </div>
-                          <div className="mt-2">
-                            <h1 className="text-sm relative bottom-3 left-7 opacity-70">
-                              pts
-                            </h1>
-
-                          </div>
-                          <div className="justify r-between mt-0">
-                            <p className="text-xs opacity-80 line-clamp-2 leading-tight">
-                              {topicDescription}
-                            </p>
-                            <span className="text-sm opacity-70">
-                              6 days ago .  6k Views
-                            </span>
                           </div>
                         </div>
+
+                        {/* Absolute floating expanded card — overlays above/below without affecting layout */}
+                        {isHovered && (
+                          <div
+                            className="absolute w-72 z-[999] rounded-xl overflow-hidden"
+                            style={{
+                              left: topicIndex === 0 ? '0' : '50%',
+                              top: '72px',
+                              transform: topicIndex === 0 
+                                ? 'translateX(0) translateY(-50%) scale(1.08)' 
+                                : 'translateX(-50%) translateY(-50%) scale(1.08)',
+                              transformOrigin: topicIndex === 0 ? 'left center' : 'center',
+                              boxShadow: '0 25px 60px rgba(0,0,0,0.75)',
+                              transition: 'transform 0.2s ease',
+                            }}
+                            onClick={(e) => { e.stopPropagation(); if (!isLocked) handlePlay(chapter, topic); }}
+                            onMouseEnter={() => !isMobile && handleCardHover(uniqueId, chapterIndex)}
+                            onMouseLeave={() => !isMobile && handleCardLeave(uniqueId, chapterIndex)}
+                          >
+                            {/* Video / Image */}
+                            <div className="relative h-40 w-full bg-gray-900">
+                              {isLocked ? (
+                                <>
+                                  <img src={topicImage} alt={topic.name} className="absolute inset-0 w-full h-full object-cover" />
+                                  <div className="absolute inset-0 bg-black/65 flex flex-col items-center justify-center text-white p-4 text-center">
+                                    <FaLock size={22} className="mb-1.5 opacity-80" />
+                                    <p className="text-xs font-semibold uppercase tracking-wider">Locked</p>
+                                    <p className="text-[10px] opacity-70 mt-1">Sign in to view</p>
+                                  </div>
+                                </>
+                              ) : videoUrl && !videoLoading ? (
+                                <>
+                                  <video
+                                    ref={el => { if (el) videoRefs.current[uniqueId] = el; }}
+                                    autoPlay muted loop
+                                    className="absolute inset-0 w-full h-full object-cover"
+                                    onTimeUpdate={(e) => handleTimeUpdate(uniqueId, e)}
+                                    onLoadedMetadata={(e) => handleLoadedMetadata(uniqueId, e)}
+                                  >
+                                    <source src={videoUrl} type="video/mp4" />
+                                  </video>
+                                  <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent" />
+                                  <div className="absolute bottom-2 right-2 bg-black/70 text-[10px] text-white px-1.5 py-0.5 rounded font-medium">
+                                    {videoTime.current} / {videoTime.total}
+                                  </div>
+                                </>
+                              ) : (
+                                <>
+                                  <img src={topicImage} alt={topic.name} className="absolute inset-0 w-full h-full object-cover" />
+                                  <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent" />
+                                  <div className="absolute bottom-2 right-2 bg-black/70 text-[10px] text-white px-1.5 py-0.5 rounded font-medium">
+                                    {videoTime.total}
+                                  </div>
+                                </>
+                              )}
+
+                              {/* Progress bar */}
+                              {!isLocked && (
+                                <div className="absolute bottom-0 left-0 right-0 h-0.5 bg-gray-700">
+                                  <div className="h-full bg-red-600 transition-all duration-300" style={{ width: `${progress}%` }} />
+                                </div>
+                              )}
+                            </div>
+
+                            {/* Info Panel */}
+                            <div className="bg-[#181818] p-3 flex flex-col gap-2">
+                              {!isLocked && (
+                                <div className="flex items-center gap-2">
+                                  <button
+                                    onClick={(e) => { e.stopPropagation(); handlePlay(chapter, topic); }}
+                                    className="flex-1 bg-white hover:bg-gray-100 text-black text-xs font-bold py-1.5 rounded flex items-center justify-center gap-1.5 transition-colors"
+                                  >
+                                    <svg className="w-3.5 h-3.5" fill="currentColor" viewBox="0 0 24 24"><path d="M8 5v14l11-7z" /></svg>
+                                    Watch Now
+                                  </button>
+                                  <button
+                                    onClick={(e) => { e.stopPropagation(); handleMenuOption("bookmark", chapter, topic); }}
+                                    title="Bookmark"
+                                    className="p-1.5 rounded-full bg-gray-700 hover:bg-gray-600 text-white transition-colors"
+                                  >
+                                    <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M12 4v16m8-8H4" /></svg>
+                                  </button>
+                                </div>
+                              )}
+
+                              <div className="flex items-start justify-between gap-2">
+                                <h4 className="text-white font-bold text-sm leading-tight truncate">{topic.name}</h4>
+                                <span className="text-[9px] bg-gray-800 text-gray-400 px-1 py-0.5 rounded border border-gray-700 shrink-0">PTS</span>
+                              </div>
+
+                              <div className="flex items-center gap-1.5 text-[10px] font-medium flex-wrap">
+                                <span className="text-green-400">New</span>
+                                <span className="text-gray-600">•</span>
+                                <span className="text-gray-400">{videoTime.total || "—"}</span>
+                                <span className="text-gray-600">•</span>
+                                <span className="text-gray-500 uppercase truncate max-w-[80px]">{chapter.chapterName}</span>
+                              </div>
+
+                              <p className="text-[10px] text-gray-500 line-clamp-2 leading-relaxed">{topicDescription}</p>
+
+                              <div className="flex items-center justify-between pt-2 border-t border-gray-800/60">
+                                <div className="flex items-center gap-1.5">
+                                  <FaUserCircle className="text-blue-400" size={12} />
+                                  <span className="text-[10px] text-gray-500 font-medium">PTS</span>
+                                </div>
+                                <span className="text-[10px] text-gray-600">2.5k Views</span>
+                              </div>
+                            </div>
+                          </div>
+                        )}
                       </div>
                     );
                   })}
@@ -1649,7 +1666,7 @@ const SubjectTopic: React.FC<SubjectTopicProps> = ({
             <div className={`h-5 w-16 rounded ${isDarkMode ? "bg-gray-700 animate-pulse" : "bg-gray-300 animate-pulse"}`}></div>
           </div>
           <div className="flex gap-6 py-2 overflow-hidden">
-            {[1, 2, 3, 4, 5, 6].map((skeletonIndex) => (
+            {[1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map((skeletonIndex) => (
               <div key={skeletonIndex} className="flex-shrink-0 w-64">
                 <div className={`h-40 w-full rounded-lg ${isDarkMode ? "bg-gray-700 animate-pulse" : "bg-gray-300 animate-pulse"}`}></div>
                 <div className="mt-3">
