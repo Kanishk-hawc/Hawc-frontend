@@ -10,7 +10,7 @@ const Home: React.FC<HomeProps> = ({ isDarkMode }) => {
   const [selectedSubjectId, setSelectedSubjectId] = useState<number | null>(null);
 
   return (
-    <div className="w-full">
+    <div className="w-full overflow-x-hidden">
       <LiveClass
         isDarkMode={isDarkMode}
         selectedSubjectId={selectedSubjectId} 

@@ -884,7 +884,6 @@ import { subjectsData } from "./data/subject";
 import {
   FaChevronLeft,
   FaChevronRight,
-  FaEllipsisV,
   FaUserCircle,
   FaLock,
 
@@ -990,6 +989,9 @@ const SubjectTopic: React.FC<SubjectTopicProps> = ({
     chapter: null,
     chapterIndex: -1
   });
+
+  const cardRefs = useRef<{ [key: string]: HTMLDivElement | null }>({});
+  const [hoverPos, setHoverPos] = useState({ x: 0, y: 0 });
 
   const scrollRefs = useRef<(HTMLDivElement | null)[]>([]);
   const videoRefs = useRef<{ [key: string]: HTMLVideoElement | null }>({});
@@ -1365,6 +1367,21 @@ const SubjectTopic: React.FC<SubjectTopicProps> = ({
     };
   }, [viewAllOverlay.isOpen]);
 
+  useEffect(() => {
+    const handleScroll = () => {
+      if (hoveredCard || hoveredRow !== null) {
+        setHoveredCard(null);
+        setHoveredRow(null);
+      }
+    };
+    
+    window.addEventListener('scroll', handleScroll, true);
+    
+    return () => {
+      window.removeEventListener('scroll', handleScroll, true);
+    };
+  }, [hoveredCard, hoveredRow]);
+
   if (!subject) {
     return (
       <div
@@ -1496,7 +1513,6 @@ const SubjectTopic: React.FC<SubjectTopicProps> = ({
                     scrollRefs.current[chapterIndex] = el;
                   }}
                   className={`flex gap-4 px-2 scrollbar-hide ${isMobile ? "overflow-x-auto" : "overflow-x-hidden"}`}
-                  style={{ paddingTop: '110px', paddingBottom: '110px', marginTop: '-110px', marginBottom: '-110px' }}
                 >
                   {getInfiniteTopics(chapter.topics).map((topic, topicIndex) => {
                     const uniqueId = `${chapterIndex}-${topicIndex}`;
@@ -1512,7 +1528,14 @@ const SubjectTopic: React.FC<SubjectTopicProps> = ({
                       <div
                         key={uniqueId}
                         className="card-item flex-shrink-0 w-56 relative"
-                        onMouseEnter={() => !isMobile && handleCardHover(uniqueId, chapterIndex)}
+                        ref={el => { cardRefs.current[uniqueId] = el; }}
+                        onMouseEnter={(e) => {
+                          if (!isMobile) {
+                            const rect = e.currentTarget.getBoundingClientRect();
+                            setHoverPos({ x: rect.left, y: rect.top });
+                            handleCardHover(uniqueId, chapterIndex);
+                          }
+                        }}
                         onMouseLeave={() => !isMobile && handleCardLeave(uniqueId, chapterIndex)}
                         onClick={() => !isLocked && handlePlay(chapter, topic)}
                       >
@@ -1541,16 +1564,15 @@ const SubjectTopic: React.FC<SubjectTopicProps> = ({
                         {/* Absolute floating expanded card — overlays above/below without affecting layout */}
                         {isHovered && (
                           <div
-                            className="absolute w-72 z-[999] rounded-xl overflow-hidden"
+                            className="fixed z-[9999] rounded-xl overflow-hidden shadow-[0_25px_60px_rgba(0,0,0,0.75)]"
                             style={{
-                              left: topicIndex === 0 ? '0' : '50%',
-                              top: '72px',
+                              width: '288px',
+                              left: topicIndex === 0 ? hoverPos.x : hoverPos.x + 112,
+                              top: hoverPos.y + 72,
                               transform: topicIndex === 0 
-                                ? 'translateX(0) translateY(-50%) scale(1.08)' 
-                                : 'translateX(-50%) translateY(-50%) scale(1.08)',
+                                ? 'translate(0, -50%) scale(1.08)' 
+                                : 'translate(-50%, -50%) scale(1.08)',
                               transformOrigin: topicIndex === 0 ? 'left center' : 'center',
-                              boxShadow: '0 25px 60px rgba(0,0,0,0.75)',
-                              transition: 'transform 0.2s ease',
                             }}
                             onClick={(e) => { e.stopPropagation(); if (!isLocked) handlePlay(chapter, topic); }}
                             onMouseEnter={() => !isMobile && handleCardHover(uniqueId, chapterIndex)}
