@@ -1003,7 +1003,7 @@ const ProfilePage: React.FC<ProfilePageProps> = ({ isDarkMode }) => {
     dateFormat: "M d, YYYY",
     timezone: "Dhaka (GMT +6)",
   });
-  const [isEditing, setIsEditing] = useState<{
+  const [] = useState<{
     language: boolean;
     dateFormat: boolean;
     timezone: boolean;
@@ -1035,7 +1035,7 @@ const ProfilePage: React.FC<ProfilePageProps> = ({ isDarkMode }) => {
     setPreferences(updatedPreferences);
     localStorage.setItem("preferences", JSON.stringify(updatedPreferences));
   };
-
+  console.log(handlePreferenceChange)
   const handleSignOut = () => {
     logout(); 
     history.push("/"); 

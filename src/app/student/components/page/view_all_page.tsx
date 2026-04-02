@@ -236,7 +236,7 @@ const ViewAllPage: React.FC<ViewAllPageProps> = ({ isDarkMode }) => {
       }
     }));
   };
-
+  console.log(handleProgressClick)
   const handleMenuToggle = (cardId: string, e: React.MouseEvent) => {
     e.stopPropagation();
     setShowMenu(showMenu === cardId ? null : cardId);
@@ -325,10 +325,14 @@ const ViewAllPage: React.FC<ViewAllPageProps> = ({ isDarkMode }) => {
         </div>
       </div>
       
-      <div className="max-w-7xl mx-auto">
-        <div>
-          <h1 className={`text-1xl mb-2 ${isDarkMode ? "text-white" : "text-black"} text-center`}>Home/{subject?.name}</h1>
-          <h2 className={`text-1xl font-semibold ${isDarkMode ? "text-white" : "text-black"}`}>
+      <div className="max-w-[1400px] mx-auto">
+        <div className="mb-8">
+          <div className="flex items-center text-xs text-gray-500 mb-2 font-medium tracking-wide uppercase">
+             <button className="hover:text-blue-400 transition-colors cursor-pointer" onClick={() => history.push('/')}>Home</button> 
+             <span className="mx-2">•</span> 
+             <span className="text-gray-400">{subject?.name}</span>
+          </div>
+          <h2 className={`text-3xl font-bold tracking-tight ${isDarkMode ? "text-white" : "text-gray-900"}`}>
             Chapter {chapterIndex + 1}: {chapter.chapterName}
           </h2>
         </div>
@@ -349,64 +353,48 @@ const ViewAllPage: React.FC<ViewAllPageProps> = ({ isDarkMode }) => {
             return (
               <div
                 key={uniqueId}
-                className={`card-item w-full relative transition-transform duration-300 ${isLocked ? "" : "hover:scale-105"}`}
+                className={`flex flex-col group transition-all duration-300 ${isLocked ? "" : "cursor-pointer"}`}
                 onMouseEnter={() => handleCardHover(uniqueId)}
                 onMouseLeave={() => handleCardLeave(uniqueId)}
                 onClick={() => !isLocked && handlePlay(topic, index)}
               >
-                <div className="relative h-40 w-full rounded-lg shadow-md overflow-hidden flex items-center justify-center bg-gray-100 dark:bg-gray-900 text-left">
+                {/* Thumbnail Section */}
+                <div className={`relative h-44 w-full rounded-xl shadow-lg border border-transparent overflow-hidden ${isLocked ? "" : "group-hover:border-gray-700/50 group-hover:shadow-[0_8px_30px_rgba(0,0,0,0.4)]"} transition-all duration-300 bg-gray-900`}>
                   {isLocked ? (
                     <>
                       <img
                         src={topicImage}
                         alt={topic.name}
-                        className="absolute inset-0 w-full h-full object-cover"
+                        className="absolute inset-0 w-full h-full object-cover opacity-60 mix-blend-overlay"
                       />
-                      <div className="absolute inset-0 bg-black/60"></div>
-                      
-                      {isHovered && (
-                        <div className="absolute inset-0 flex flex-col items-center justify-center text-white z-10">
-                          <p className="text-sm font-medium">Sign in to view the course</p>
+                      <div className="absolute inset-0 bg-black/50 backdrop-blur-[2px] flex flex-col items-center justify-center text-white">
+                        <div className="bg-black/80 rounded-full p-3 mb-2">
+                          <FaLock size={16} className="text-gray-300" />
                         </div>
-                      )}
-                      
-                      <div className="absolute top-2 right-2 bg-black/70 rounded-full p-1.5 z-10">
-                        <FaLock size={12} className="text-white" />
+                        <p className="text-[11px] font-bold uppercase tracking-wider text-gray-300">Locked</p>
                       </div>
                     </>
                   ) : isHovered && videoUrl ? (
                     <>
                       <video
-                        ref={el => {
-                          if (el) {
-                            videoRefs.current[uniqueId] = el;
-                          }
-                        }}
+                        ref={el => { if (el) { videoRefs.current[uniqueId] = el; } }}
                         autoPlay
                         muted
                         loop
-                        className="absolute inset-0 w-full h-full object-cover"
+                        className="absolute inset-0 w-full h-full object-cover scale-105 transition-transform duration-700 pointer-events-none"
                         onTimeUpdate={(e) => handleTimeUpdate(uniqueId, e)}
                         onLoadedMetadata={(e) => handleLoadedMetadata(uniqueId, e)}
                       >
                         <source src={videoUrl} type="video/mp4" />
-                        Your browser does not support the video tag.
                       </video>
+                      <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-transparent to-black/20 pointer-events-none"></div>
 
-                      <div className="absolute bottom-2 right-2 bg-black/70 text-white text-xs px-2 py-1 rounded">
+                      <div className="absolute bottom-3 right-3 bg-black/80 text-white text-[10px] font-bold px-1.5 py-0.5 rounded pointer-events-none">
                         {videoTime.current} / {videoTime.total}
                       </div>
 
-                      <div className="absolute bottom-0 left-0 right-0 p-2 bg-gradient-to-t from-black/80 to-transparent">
-                        <div
-                          className="w-full h-1.5 bg-gray-600 rounded-full cursor-pointer"
-                          onClick={(e) => handleProgressClick(uniqueId, e)}
-                        >
-                          <div
-                            className="h-full bg-red-600 rounded-full transition-all duration-100"
-                            style={{ width: `${progress}%` }}
-                          ></div>
-                        </div>
+                      <div className="absolute bottom-0 left-0 right-0 h-1 bg-gray-800">
+                        <div className="h-full bg-red-600 transition-all duration-100" style={{ width: `${progress}%` }}></div>
                       </div>
                     </>
                   ) : (
@@ -414,112 +402,61 @@ const ViewAllPage: React.FC<ViewAllPageProps> = ({ isDarkMode }) => {
                       <img
                         src={topicImage}
                         alt={topic.name}
-                        className="absolute inset-0 w-full h-full object-cover"
+                        className="absolute inset-0 w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
                       />
-                      <div className="absolute inset-0 bg-black/20"></div>
+                      <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent"></div>
 
-                      <div className="absolute bottom-2 right-2 bg-black/70 text-white text-xs px-2 py-1 rounded">
+                      <div className="absolute bottom-3 right-3 bg-black/80 backdrop-blur-sm text-white text-[10px] font-bold px-1.5 py-0.5 rounded">
                         {videoTime.total}
                       </div>
                     </>
                   )}
                 </div>
 
-                <div className="mt-3">
-                  <div className="flex items-center justify-between">
-                    <div className="flex items-center">
-                      <FaUserCircle className="text-gray-500 mr-2 relative top-5 mt-2" size={20} />
-                      <h4 className="font-semibold relative right-8 text-base line-clamp-2">{topic.name}</h4>
+                {/* Content Section */}
+                <div className="mt-4 px-1 flex flex-col flex-1">
+                  <div className="flex items-start justify-between gap-3">
+                    <h4 className={`font-bold text-sm leading-snug line-clamp-2 ${isDarkMode ? "text-gray-100 group-hover:text-white" : "text-gray-900 group-hover:text-blue-600"} transition-colors`}>{topic.name}</h4>
+                    <span className="text-[9px] font-bold uppercase tracking-widest bg-gray-800/80 text-gray-300 px-1.5 py-0.5 rounded border border-gray-700/50 shrink-0">PTS</span>
+                  </div>
+
+                  <div className="flex items-center gap-1.5 text-[11px] font-medium flex-wrap mt-2">
+                    <span className="text-green-500">New</span>
+                    <span className="text-gray-500">•</span>
+                    <span className="text-gray-400 capitalize">{subject?.name || "Subject"}</span>
+                    <span className="text-gray-500">•</span>
+                    <span className="text-gray-500">{videoTime.total || "—"}</span>
+                  </div>
+
+                  <p className="text-xs text-gray-500 line-clamp-2 leading-relaxed mt-2 flex-1">
+                    {topicDescription}
+                  </p>
+
+                  <div className="flex items-center justify-between mt-4 pt-3 border-t border-gray-800/40">
+                    <div className="flex items-center gap-2">
+                      <FaUserCircle className={isDarkMode ? "text-blue-400" : "text-blue-600"} size={14} />
+                      <span className="text-[11px] text-gray-500 font-medium">PTS</span>
                     </div>
-                    <div className="flex items-center space-x-1">
-                      <button
-                        onClick={(e) => handleHeartClick(uniqueId, e)}
-                        className={`p-1 rounded-full transition-colors ${
-                          isDarkMode
-                            ? "hover:bg-gray-700"
-                            : "hover:bg-gray-200"
-                        }`}
-                      >
-                        {isLiked ? (
-                          <FaHeart className="text-red-500" size={14} />
-                        ) : (
-                          <FaRegHeart className="text-gray-500" size={14} />
-                        )}
+                    <div className="flex items-center gap-3">
+                      <button onClick={(e) => handleHeartClick(uniqueId, e)} className="transition-transform active:scale-90">
+                        {isLiked ? <FaHeart className="text-red-500" size={14} /> : <FaRegHeart className="text-gray-500 hover:text-red-400 transition-colors" size={14} />}
                       </button>
                       {!isLocked && (
                         <div className="relative">
-                          <button
-                            onClick={(e) => handleMenuToggle(uniqueId, e)}
-                            className={`p-1 rounded-full transition-colors ${
-                              isDarkMode
-                                ? "hover:bg-gray-700 text-gray-300"
-                                : "hover:bg-gray-200 text-gray-600"
-                            }`}
-                          >
+                          <button onClick={(e) => handleMenuToggle(uniqueId, e)} className="text-gray-500 hover:text-white transition-colors">
                             <FaEllipsisV size={14} />
                           </button>
-
                           {isMenuOpen && (
-                            <div
-                              className={`absolute bottom-full right-0 mb-1 w-32 rounded-lg shadow-lg border z-30 ${
-                                isDarkMode
-                                  ? "bg-gray-800 border-gray-600"
-                                  : "bg-white border-gray-200"
-                              }`}
-                            >
-                              <button
-                                onClick={(e) => {
-                                  e.stopPropagation();
-                                  handleMenuOption("watch", topic, index);
-                                }}
-                                className={`w-full text-left px-3 py-2 text-sm hover:bg-opacity-80 rounded-t-lg ${
-                                  isDarkMode ? "hover:bg-gray-700" : "hover:bg-gray-200"
-                                }`}
-                              >
-                                Watch Now
-                              </button>
-                              <button
-                                onClick={(e) => {
-                                  e.stopPropagation();
-                                  handleMenuOption("bookmark", topic, index);
-                                }}
-                                className={`w-full text-left px-3 py-2 text-sm hover:bg-opacity-80 ${
-                                  isDarkMode ? "hover:bg-gray-700" : "hover:bg-gray-200"
-                                }`}
-                              >
-                                Bookmark
-                              </button>
-                              <button
-                                onClick={(e) => {
-                                  e.stopPropagation();
-                                  handleMenuOption("share", topic, index);
-                                }}
-                                className={`w-full text-left px-3 py-2 text-sm hover:bg-opacity-80 rounded-b-lg ${
-                                  isDarkMode ? "hover:bg-gray-700" : "hover:bg-gray-200"
-                                }`}
-                              >
-                                Share
-                              </button>
+                            <div className={`absolute bottom-full right-0 mb-2 w-32 rounded-lg shadow-xl border z-30 overflow-hidden ${isDarkMode ? "bg-gray-800 border-gray-700" : "bg-white border-gray-200"}`}>
+                              <button onClick={(e) => { e.stopPropagation(); handleMenuOption("watch", topic, index); }} className={`w-full text-left px-4 py-2.5 text-xs font-semibold ${isDarkMode ? "text-white hover:bg-gray-700" : "text-gray-800 hover:bg-gray-100"}`}>Watch Now</button>
+                              <button onClick={(e) => { e.stopPropagation(); handleMenuOption("bookmark", topic, index); }} className={`w-full text-left px-4 py-2.5 text-xs font-semibold ${isDarkMode ? "text-white hover:bg-gray-700" : "text-gray-800 hover:bg-gray-100"}`}>Bookmark</button>
+                              <button onClick={(e) => { e.stopPropagation(); handleMenuOption("share", topic, index); }} className={`w-full text-left px-4 py-2.5 text-xs font-semibold ${isDarkMode ? "text-white hover:bg-gray-700" : "text-gray-800 hover:bg-gray-100"}`}>Share</button>
                             </div>
                           )}
                         </div>
                       )}
                     </div>
                   </div>
-                  <div className="flex justify-between mt-1">
-                    <h1 className="text-sm relative bottom-1 left-7 opacity-70">
-                      pts
-                    </h1>
-                    
-                  </div>
-                  <div className="mt-2">
-                    <p className="text-xs opacity-80 line-clamp-2 leading-tight">
-                      {topicDescription}
-                    </p>
-                  </div>
-                  <span className="text-sm opacity-70">
-                      6 days ago · 6k Views
-                    </span>
                 </div>
               </div>
             );

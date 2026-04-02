@@ -1,3 +1,4 @@
+
 // import React, { useState, useEffect, useRef } from "react";
 // import { useHistory } from "react-router-dom";
 // import biology from "../assets/images/biology.jpg";
@@ -40,7 +41,8 @@
 //   isLive: boolean;
 //   meetingId?: string;
 //   token?: string[];
-//   startDate?: string; 
+//   startDate?: string;
+//   endDate?: string;
 // }
 
 // interface ApiLiveClass {
@@ -74,6 +76,11 @@
 //   };
 //   message: string;
 // }
+// interface TouchPosition {
+//   x: number;
+//   y: number;
+//   time: number;
+// }
 
 // const LiveClass: React.FC<LiveClassProps> = ({
 //   isDarkMode,
@@ -85,8 +92,8 @@
 //   const [isMobile, setIsMobile] = useState(false);
 //   const [isTablet, setIsTablet] = useState(false);
 //   const videoRef = useRef<HTMLVideoElement>(null);
-//   const [touchStart, setTouchStart] = useState(0);
-//   const [touchEnd, setTouchEnd] = useState(0);
+//   const [touchStart, setTouchStart] = useState<TouchPosition | null>(null);
+//   const [touchEnd, setTouchEnd] = useState<TouchPosition | null>(null);
 //   const [isMuted, setIsMuted] = useState(true);
 //   const [notification, setNotification] = useState("");
 //   const [apiClasses, setApiClasses] = useState<ClassInfo[]>([]);
@@ -101,12 +108,12 @@
 
 //     checkDevice();
 //     window.addEventListener('resize', checkDevice);
-
+    
 //     return () => {
 //       window.removeEventListener('resize', checkDevice);
 //     };
 //   }, []);
-
+  
 //   const videoUrls = [
 //     "https://hawc-sample-video.s3.ap-south-1.amazonaws.com/PTS+Introduction+Quantum+Mechanical+Model.mp4",
 //     "https://hawc-sample-video.s3.ap-south-1.amazonaws.com/Capacitor.mp4",
@@ -234,12 +241,27 @@
 //     });
 //   };
 
-//   const shouldShowLive = (startDate: string): boolean => {
+//   const shouldShowLive = (startDate: string, endDate: string): boolean => {
 //     const now = new Date();
 //     const classStartTime = new Date(startDate);
+//     const classEndTime = new Date(endDate);
 //     const oneHourBefore = new Date(classStartTime.getTime() - (60 * 60 * 1000)); 
+    
+//     return now >= oneHourBefore && now <= classEndTime;
+//   };
 
-//     return now >= oneHourBefore && now <= classStartTime;
+//   const isClassExpired = (endDate: string): boolean => {
+//     const now = new Date();
+//     const classEndTime = new Date(endDate);
+//     return now > classEndTime;
+//   };
+
+//   const hasUpcomingClasses = (classes: ApiLiveClass[]): boolean => {
+//     const now = new Date();
+//     return classes.some(apiClass => {
+//       const classEndTime = new Date(apiClass.end_date);
+//       return now <= classEndTime;
+//     });
 //   };
 
 //   useEffect(() => {
@@ -271,7 +293,7 @@
 //         }
 
 //         const response = await axios.get<ApiResponse>(
-//           `${import.meta.env.VITE_API_URL}/api/staff/myclasses`,
+//           "https://lms-backend.hawc.in/api/staff/myclasses",
 //           {
 //             headers: { Authorization: `Bearer ${bearerToken}` },
 //           }
@@ -280,10 +302,21 @@
 //         // console.log("API Response:", response.data);
 
 //         if (response.data.success && response.data.data.liveClasses) {
-//           const formattedClasses: ClassInfo[] = response.data.data.liveClasses.map((apiClass, index) => {
-//             const subject = getSubjectFromTopic(apiClass.short_name);
-//             const shouldBeLive = shouldShowLive(apiClass.start_date);
+//           // Check if there are any upcoming (non-expired) classes
+//           if (!hasUpcomingClasses(response.data.data.liveClasses)) {
+//             setApiClasses([]);
+//             setLoading(false);
+//             return;
+//           }
 
+//           const validClasses = response.data.data.liveClasses
+//             .filter(apiClass => !isClassExpired(apiClass.end_date))
+//             .slice(0, 5); 
+
+//           const formattedClasses: ClassInfo[] = validClasses.map((apiClass, index) => {
+//             const subject = getSubjectFromTopic(apiClass.short_name);
+//             const shouldBeLive = shouldShowLive(apiClass.start_date, apiClass.end_date);
+            
 //             return {
 //               id: apiClass.id,
 //               src: getSubjectImage(index), 
@@ -299,7 +332,8 @@
 //               isLive: shouldBeLive, 
 //               meetingId: apiClass.meeting_id,
 //               token: apiClass.token,
-//               startDate: apiClass.start_date 
+//               startDate: apiClass.start_date,
+//               endDate: apiClass.end_date
 //             };
 //           });
 //           setApiClasses(formattedClasses);
@@ -339,7 +373,7 @@
 //       videoRef.current.muted = isMuted;
 //     }
 //   }, [isMuted, showVideo]);
-
+  
 //   useEffect(() => {
 //     const handleResize = () => {
 //       const vh = window.innerHeight;
@@ -354,7 +388,7 @@
 
 //     handleResize();
 //     window.addEventListener('resize', handleResize);
-
+    
 //     return () => {
 //       window.removeEventListener('resize', handleResize);
 //     };
@@ -436,25 +470,28 @@
 
 //   const currentImage = images.length > 0 ? images[centerIndex] : null;
 
-//   const handleTouchStart = (e: React.TouchEvent) => {
-//     setTouchStart(e.targetTouches[0].clientX);
-//   };
+//   // const handleTouchStart = (e: React.TouchEvent) => {
+//   //   setTouchStart(e.targetTouches[0].clientX);
+//   // };
 
-//   const handleTouchMove = (e: React.TouchEvent) => {
-//     setTouchEnd(e.targetTouches[0].clientX);
-//   };
+//   // const handleTouchMove = (e: React.TouchEvent) => {
+//   //   setTouchEnd(e.targetTouches[0].clientX);
+//   // };
 
-//   const handleTouchEnd = () => {
-//     if (images.length === 0) return;
+//   // const handleTouchEnd = () => {
+//   //   if (images.length === 0) return;
 
-//     if (touchStart - touchEnd > 50) {
-//       setCenterIndex((prev) => (prev + 1) % images.length);
-//     }
+//   //   if (touchStart - touchEnd > 50) {
+//   //     setCenterIndex((prev) => (prev + 1) % images.length);
+//   //   }
 
-//     if (touchStart - touchEnd < -50) {
-//       setCenterIndex((prev) => (prev - 1 + images.length) % images.length);
-//     }
-//   };
+//   //   if (touchStart - touchEnd < -50) {
+//   //     setCenterIndex((prev) => (prev - 1 + images.length) % images.length);
+//   //   }
+//   // };
+
+
+  
 
 //   const toggleMute = () => {
 //     if (!isLoggedIn) {
@@ -478,7 +515,7 @@
 //     // } else {
 //     //   // console.log("No token available for this class");
 //     // }
-
+    
 //     history.push("/live-class", { 
 //       classInfo: {
 //         id: classInfo.id,
@@ -520,25 +557,71 @@
 //         </div>
 //       </div>
 //     );
-//   }
+    
+//   }if (isMobile) {
+//   return (
+//     <div className={`relative w-full overflow-hidden mb-20 ${isDarkMode ? "bg-[#091E37]" : "bg-gray-100"}`}>
+//       {notification && (
+//         <div className="fixed top-4 left-1/2 transform -translate-x-1/2 bg-red-600 text-white px-6 py-3 rounded-lg shadow-lg z-50 animate-fade-in">
+//           {notification}
+//         </div>
+//       )}
+//       <div className="h-full flex flex-col"> 
+//         {currentImage && (
+//           <>
+//             <div 
+//               className="relative w-full rounded-xl overflow-hidden mx-auto"
+//               onTouchStart={(e) => {
+//                 setTouchStart({
+//                   x: e.targetTouches[0].clientX,
+//                   y: e.targetTouches[0].clientY,
+//                   time: Date.now()
+//                 });
+//                 setTouchEnd({
+//                   x: e.targetTouches[0].clientX,
+//                   y: e.targetTouches[0].clientY,
+//                   time: Date.now()
+//                 });
+//               }}
+//               onTouchMove={(e) => {
+//                 setTouchEnd({
+//                   x: e.targetTouches[0].clientX,
+//                   y: e.targetTouches[0].clientY,
+//                   time: Date.now()
+//                 });
+//               }}
+//               onTouchEnd={(e) => {
+//                 if (images.length === 0 || isAnimating) return;
 
-//   if (isMobile) {
-//     return (
-//       <div className={`relative w-full overflow-hidden mb-20 ${isDarkMode ? "bg-[#091E37]" : "bg-gray-100"}`}>
-//         {notification && (
-//           <div className="fixed top-4 left-1/2 transform -translate-x-1/2 bg-red-600 text-white px-6 py-3 rounded-lg shadow-lg z-50 animate-fade-in">
-//             {notification}
-//           </div>
-//         )}
-//         <div className="h-full flex flex-col"> 
-//           {currentImage && (
-//             <>
-//               <div 
-//                 className="relative w-full rounded-xl overflow-hidden mx-auto cursor-pointer"
-//                 onTouchStart={handleTouchStart}
-//                 onTouchMove={handleTouchMove}
-//                 onTouchEnd={handleTouchEnd}
-//                 onClick={() => handleJoinClass(currentImage)}
+//                 const touchStartObj = touchStart;
+//                 const touchEndObj = touchEnd;
+                
+//                 if (!touchStartObj || !touchEndObj) return;
+//                 const swipeDistanceX = touchStartObj.x - touchEndObj.x;
+//                 const swipeDistanceY = touchStartObj.y - touchEndObj.y;
+//                 const swipeTime = touchEndObj.time - touchStartObj.time;
+//                 const swipeThreshold = 50;
+//                 const maxSwipeTime = 300; 
+//                 if (
+//                   Math.abs(swipeDistanceX) > swipeThreshold &&
+//                   Math.abs(swipeDistanceX) > Math.abs(swipeDistanceY) &&
+//                   swipeTime < maxSwipeTime
+//                 ) {
+//                   e.preventDefault();
+                  
+//                   if (swipeDistanceX > swipeThreshold) {
+//                     setCenterIndex((prev) => (prev + 1) % images.length);
+//                   } else if (swipeDistanceX < -swipeThreshold) {
+//                     setCenterIndex((prev) => (prev - 1 + images.length) % images.length);
+//                   }
+//                 }
+//               }}
+//             >
+//               <div
+//                 className="cursor-pointer w-full h-full active:scale-95 transition-transform duration-150"
+//                 onClick={() => {
+//                   handleJoinClass(currentImage);
+//                 }}
 //               >
 //                 <img
 //                   src={currentImage.src}
@@ -559,98 +642,107 @@
 //                     e.stopPropagation();
 //                     handleJoinClass(currentImage);
 //                   }}
-//                   className={`absolute bottom-4 right-4 text-white p-2 rounded-full flex items-center justify-center transition-all duration-300 bg-red-600 hover:bg-red-700`}
+//                   className={`absolute bottom-4 right-4 text-white p-2 rounded-full flex items-center justify-center transition-all duration-300 bg-red-600 hover:bg-red-700 active:scale-95`}
 //                 >
 //                   <FaPlay className="text-sm" />
 //                 </button>
 //               </div>
-//               <div className="flex justify-center space-x-2 my-4">
-//                 {images.map((_, index) => (
-//                   <button
-//                     key={index}
-//                     onClick={() => handleClick(index)}
-//                     className={`w-2 h-2 rounded-full transition-all duration-300 ${
-//                       index === centerIndex 
-//                         ? 'bg-red-600 w-4' 
-//                         : isDarkMode 
-//                           ? 'bg-white/50' 
-//                           : 'bg-black/50'
-//                     }`}
-//                   />
-//                 ))}
-//               </div>
-//               <div className={`flex-1 p-4 overflow-y-auto ${isDarkMode ? "bg-[#091E37]" : "bg-gray-100"}`}>
-//                 <div className="mb-4">
-//                   <h2 className={`text-xl font-bold mb-2 ${isDarkMode ? "text-white" : "text-gray-900"}`}>
-//                     {currentImage.topic}
-//                   </h2>
-//                   <div className="flex flex-wrap items-center gap-2 mb-2">
-//                     <div className={`flex items-center gap-1 text-sm ${isDarkMode ? "text-white" : "text-gray-700"}`}>
-//                       <FaCalendarAlt className={isDarkMode ? "text-white" : "text-gray-700"} />
-//                       <span className="ml-1">
-//                         {currentImage.date}
-//                       </span>
-//                     </div>
-//                     <div className={isDarkMode ? "text-white" : "text-gray-700"}>●</div>
-//                     <div className={`flex items-center gap-1 text-sm ${isDarkMode ? "text-white" : "text-gray-700"}`}>
-//                       <FaClock className={isDarkMode ? "text-white" : "text-gray-700"} />
-//                       <span className="ml-1">{currentImage.time}</span>
-//                     </div>
-//                     <div className={isDarkMode ? "text-white" : "text-gray-700"}>●</div>
-//                     <div className={`flex items-center gap-1 text-sm ${isDarkMode ? "text-white" : "text-gray-700"}`}>
-//                       <FaGlobe className={isDarkMode ? "text-white" : "text-gray-700"} />
-//                       <span className="ml-1">{currentImage.language}</span>
-//                     </div>
+//             </div>
+            
+//             {/* Indicator Dots */}
+//             <div className="flex justify-center space-x-2 my-4">
+//               {images.map((_, index) => (
+//                 <button
+//                   key={index}
+//                   onClick={() => {
+//                     if (!isAnimating) {
+//                       handleClick(index);
+//                     }
+//                   }}
+//                   className={`w-2 h-2 rounded-full transition-all duration-300 ${
+//                     index === centerIndex 
+//                       ? 'bg-red-600 w-4' 
+//                       : isDarkMode 
+//                         ? 'bg-white/50' 
+//                         : 'bg-black/50'
+//                   }`}
+//                 />
+//               ))}
+//             </div>
+//             <div className={`flex-1 p-4 overflow-y-auto ${isDarkMode ? "bg-[#091E37]" : "bg-gray-100"}`}>
+//               <div className="mb-4">
+//                 <h2 className={`text-xl font-bold mb-2 ${isDarkMode ? "text-white" : "text-gray-900"}`}>
+//                   {currentImage.topic}
+//                 </h2>
+//                 <div className="flex flex-wrap items-center gap-2 mb-2">
+//                   <div className={`flex items-center gap-1 text-sm ${isDarkMode ? "text-white" : "text-gray-700"}`}>
+//                     <FaCalendarAlt className={isDarkMode ? "text-white" : "text-gray-700"} />
+//                     <span className="ml-1">{currentImage.date}</span>
 //                   </div>
-//                   <p className={`text-sm mb-4 ${isDarkMode ? "text-gray-300" : "text-gray-600"}`}>
-//                     {currentImage.description}
-//                   </p>
-//                 </div>
-
-//                 <div className="mb-6">
-//                   <h3 className={`text-lg font-semibold mb-3 ${isDarkMode ? "text-white" : "text-gray-900"}`}>
-//                     Select Subject:
-//                   </h3>
-//                   <div className="flex overflow-x-auto pb-2 space-x-2 scrollbar-hide">
-//                     {defaultImages.map((subj) => {
-//                       const isSelected = selectedSubjectId === subj.id;
-//                       return (
-//                         <button
-//                           key={subj.id}
-//                           onClick={() => onSubjectSelect(subj.id)}
-//                           className={`px-4 py-2 text-sm rounded-full font-medium whitespace-nowrap transition-colors flex-shrink-0 ${
-//                             isSelected 
-//                               ? isDarkMode 
-//                                 ? "bg-white text-black" 
-//                                 : "bg-[#091E37] text-white"
-//                               : isDarkMode 
-//                                 ? "text-white bg-white/20" 
-//                                 : "text-gray-900 bg-gray-200"
-//                           }`}
-//                         >
-//                           {subj.subject}
-//                         </button>
-//                       );
-//                     })}
+//                   <div className={isDarkMode ? "text-white" : "text-gray-700"}>●</div>
+//                   <div className={`flex items-center gap-1 text-sm ${isDarkMode ? "text-white" : "text-gray-700"}`}>
+//                     <FaClock className={isDarkMode ? "text-white" : "text-gray-700"} />
+//                     <span className="ml-1">{currentImage.time}</span>
+//                   </div>
+//                   <div className={isDarkMode ? "text-white" : "text-gray-700"}>●</div>
+//                   <div className={`flex items-center gap-1 text-sm ${isDarkMode ? "text-white" : "text-gray-700"}`}>
+//                     <FaGlobe className={isDarkMode ? "text-white" : "text-gray-700"} />
+//                     <span className="ml-1">{currentImage.language}</span>
 //                   </div>
 //                 </div>
+//                 <p className={`text-sm mb-4 ${isDarkMode ? "text-gray-300" : "text-gray-600"}`}>
+//                   {currentImage.description}
+//                 </p>
 //               </div>
-//             </>
-//           )}
-//         </div>
-//         <style>{`
-//           .scrollbar-hide {
-//             -ms-overflow-style: none;
-//             scrollbar-width: none;
-//           }
-//           .scrollbar-hide::-webkit-scrollbar {
-//             display: none;
-//           }
-//         `}</style>
+          
+//               <div className="mb-6">
+//                 <h3 className={`text-lg font-semibold mb-3 ${isDarkMode ? "text-white" : "text-gray-900"}`}>
+//                   Select Subject:
+//                 </h3>
+//                 <div className="flex overflow-x-auto pb-2 space-x-2 scrollbar-hide">
+//                   {defaultImages.map((subj) => {
+//                     const isSelected = selectedSubjectId === subj.id;
+//                     return (
+//                       <button
+//                         key={subj.id}
+//                         onClick={() => {
+//                           if (!isAnimating) {
+//                             onSubjectSelect(subj.id);
+//                           }
+//                         }}
+//                         className={`px-4 py-2 text-sm rounded-full font-medium whitespace-nowrap transition-colors flex-shrink-0 ${
+//                           isSelected 
+//                             ? isDarkMode 
+//                               ? "bg-white text-black" 
+//                               : "bg-[#091E37] text-white"
+//                             : isDarkMode 
+//                               ? "text-white bg-white/20" 
+//                               : "text-gray-900 bg-gray-200"
+//                         }`}
+//                       >
+//                         {subj.subject}
+//                       </button>
+//                     );
+//                   })}
+//                 </div>
+//               </div>
+//             </div>
+//           </>
+//         )}
 //       </div>
-//     );
-//   }
-
+//       <style>{`
+//         .scrollbar-hide {
+//           -ms-overflow-style: none;
+//           scrollbar-width: none;
+//         }
+//         .scrollbar-hide::-webkit-scrollbar {
+//           display: none;
+//         }
+//       `}</style>
+//     </div>
+//   );
+// }
+  
 //   if (isTablet) {
 //     return (
 //       <div className="flex flex-col w-full h-full relative overflow-hidden">
@@ -680,7 +772,7 @@
 //               <div className="absolute inset-0 bg-gradient-to-r from-black/90 via-black/60 to-black/30"></div>
 //               <div className="absolute inset-0 bg-gradient-to-b from-transparent via-transparent to-black/70"></div>
 //               <div className="absolute inset-0 bg-gradient-to-r from-black/80 via-transparent to-transparent w-1/2"></div>
-
+            
 //               {showVideo && isLoggedIn && (
 //                 <button
 //                   onClick={toggleMute}
@@ -722,7 +814,7 @@
 //               <p className="text-white text-sm max-w-2xl mb-8 leading-relaxed">
 //                 {currentImage.description}
 //               </p>
-
+              
 //               <div className="flex flex-wrap gap-4 mb-8">
 //                 {defaultImages.map((subj) => {
 //                   const isSelected = selectedSubjectId === subj.id;
@@ -763,7 +855,7 @@
 //                   )}
 //                 </div>
 //               </div>
-
+              
 //               <button
 //                 onClick={() => handleJoinClass(currentImage)}
 //                 className={`py-3 px-6 rounded-lg flex items-center text-sm font-semibold transition-all duration-300 bg-[#123a66] hover:bg-[#0f2e52] text-white hover:scale-105`}
@@ -792,7 +884,7 @@
 //       </div>
 //     );
 //   }
-
+  
 //   return (
 //     <div className="flex w-full relative overflow-hidden h-[88vh] top-2 ">
 //       {notification && (
@@ -821,7 +913,7 @@
 //             <div className="absolute inset-0 bg-gradient-to-r from-black/90 via-black/60 to-black/30"></div>
 //             <div className="absolute inset-0 bg-gradient-to-b from-transparent via-transparent to-black/70"></div>
 //             <div className="absolute inset-0 bg-gradient-to-r from-black/80 via-transparent to-transparent w-1/2"></div>
-
+          
 //             {showVideo && isLoggedIn && (
 //               <button
 //                 onClick={toggleMute}
@@ -831,7 +923,7 @@
 //               </button>
 //             )}
 //           </div>
-
+          
 //           <div className="relative z-10 flex flex-col justify-center items-center pl-16 w-80 gap-2" style={{ minHeight: `${cardSize.height * 3 + 80}px` }}>
 //             {images.length > 1 && (
 //               <>
@@ -845,7 +937,7 @@
 //                 </div>
 //               </>
 //             )}
-
+            
 //             {getDisplayImages().map((img, index) => {
 //               let animationClass = "";
 //               if (images.length > 1) {
@@ -911,7 +1003,7 @@
 //                 </div>
 //               );
 //             })}
-
+            
 //             {images.length > 1 && (
 //               <div className="flex justify-center mt-2">
 //                 <div 
@@ -923,17 +1015,17 @@
 //               </div>
 //             )}
 //           </div>
-
+          
 //           <div
 //             className="flex-1 flex flex-col justify-center items-start pl-20 pr-8 relative z-10"
 //             style={{ opacity: contentOpacity, transition: "opacity 300ms ease-in-out" }}
 //           >
-//             {isLoggedIn && apiClasses.length > 0 && (
+//             {/* {isLoggedIn && apiClasses.length > 0 && (
 //               <div className="absolute top-4 right-8 bg-red-600 text-white px-3 py-1 rounded-full text-xs font-semibold animate-fade-in">
 //                 {apiClasses.length} {apiClasses.length === 1 ? 'Class' : 'Classes'}
 //               </div>
-//             )}
-
+//             )} */}
+            
 //             <div className="flex gap-2 mb-4 animate-fade-in">
 //               {currentImage.genres.map((genre, index) => (
 //                 <React.Fragment key={genre}>
@@ -1018,9 +1110,6 @@
 // };
 
 // export default LiveClass;
-
-
-
 
 
 
@@ -1394,7 +1483,10 @@ const LiveClass: React.FC<LiveClassProps> = ({
   const [isAnimating, setIsAnimating] = useState(false);
   const [contentOpacity, setContentOpacity] = useState(1);
   const [cardSize, setCardSize] = useState({ width: 256, height: 160 });
-  const images = isLoggedIn && apiClasses.length > 0 ? apiClasses : defaultImages;
+  const hasNoLiveClasses = isLoggedIn && apiClasses.length === 0;
+  const images = isLoggedIn && apiClasses.length > 0 
+    ? apiClasses 
+    : (hasNoLiveClasses ? [defaultImages[0]] : defaultImages);
 
   useEffect(() => {
     if (!selectedSubjectId && images.length > 0) {
@@ -1569,30 +1661,83 @@ const LiveClass: React.FC<LiveClassProps> = ({
 
   if (loading) {
     return (
-      <div className={`flex items-center justify-center w-full h-64 ${isDarkMode ? "bg-transparent" : "bg-gray-100"}`}>
-        <div className="text-center">
-          <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-red-600 mx-auto"></div>
-          <p className={`mt-4 ${isDarkMode ? "text-white" : "text-gray-700"}`}>Loading live classes...</p>
+      <div 
+        className={`relative w-full overflow-hidden animate-pulse ${isDarkMode ? "bg-[#0B1221]" : "bg-gray-100"}`}
+        style={{ height: isMobile || isTablet ? "85vh" : "calc(100vh - 64px)", marginBottom: isMobile ? "5rem" : "0" }}
+      >
+        {/* Desktop Skeleton View */}
+        <div className="hidden md:flex flex-row h-full w-full">
+           <div className="flex-1 flex flex-col justify-center pl-20 pr-8">
+              <div className="flex gap-2 mb-4">
+                 <div className={`h-4 w-12 rounded ${isDarkMode ? "bg-gray-800" : "bg-gray-300"}`} />
+                 <div className={`h-4 w-12 rounded ${isDarkMode ? "bg-gray-800" : "bg-gray-300"}`} />
+              </div>
+              <div className={`h-12 w-3/4 rounded mb-6 ${isDarkMode ? "bg-gray-700" : "bg-gray-400"}`} />
+              <div className="flex gap-4 mb-6">
+                 <div className={`h-4 w-20 rounded ${isDarkMode ? "bg-gray-800" : "bg-gray-300"}`} />
+                 <div className={`h-4 w-20 rounded ${isDarkMode ? "bg-gray-800" : "bg-gray-300"}`} />
+                 <div className={`h-4 w-20 rounded ${isDarkMode ? "bg-gray-800" : "bg-gray-300"}`} />
+              </div>
+              <div className={`h-24 w-11/12 rounded-lg mb-8 ${isDarkMode ? "bg-gray-800" : "bg-gray-300"}`} />
+              <div className="flex flex-col gap-3">
+                 <div className={`h-6 w-32 rounded ${isDarkMode ? "bg-gray-800" : "bg-gray-300"}`} />
+                 <div className="flex gap-3">
+                   <div className={`h-10 w-24 rounded-full ${isDarkMode ? "bg-gray-700" : "bg-gray-300"}`} />
+                   <div className={`h-10 w-28 rounded-full ${isDarkMode ? "bg-gray-800" : "bg-gray-200"}`} />
+                   <div className={`h-10 w-24 rounded-full ${isDarkMode ? "bg-gray-800" : "bg-gray-200"}`} />
+                 </div>
+              </div>
+              <div className="flex gap-4 mt-8">
+                 <div className={`h-12 w-36 rounded-lg ${isDarkMode ? "bg-red-900/30" : "bg-red-200"}`} />
+                 <div className={`h-12 w-36 rounded-lg border ${isDarkMode ? "border-gray-700 bg-transparent" : "border-gray-300 bg-transparent"}`} />
+              </div>
+           </div>
+           
+           <div className="w-[450px] flex flex-col justify-center items-end gap-6 pr-12 relative">
+              <div className="absolute right-0 top-0 bottom-0 w-64 bg-gradient-to-l from-black/20 to-transparent"></div>
+              <div className={`h-32 w-3/4 rounded-2xl ${isDarkMode ? "bg-gray-800" : "bg-gray-300"} opacity-40 shadow-xl`} />
+              <div className={`h-48 w-full rounded-2xl ${isDarkMode ? "bg-gray-700" : "bg-gray-400"} shadow-2xl relative`}>
+                 <div className={`absolute bottom-4 left-4 h-4 w-32 rounded ${isDarkMode ? "bg-gray-600" : "bg-gray-300"}`} />
+                 <div className={`absolute bottom-0 left-0 right-0 h-1 rounded-b-2xl ${isDarkMode ? "bg-red-900/50" : "bg-red-300"}`} />
+              </div>
+              <div className={`h-32 w-3/4 rounded-2xl ${isDarkMode ? "bg-gray-800" : "bg-gray-300"} opacity-40 shadow-xl`} />
+           </div>
+        </div>
+
+        {/* Mobile / Tablet Skeleton View */}
+        <div className="flex md:hidden flex-col h-full w-full">
+           <div className={`relative w-full h-[45%] ${isDarkMode ? "bg-gray-800" : "bg-gray-300"} rounded-b-3xl shadow-lg`}>
+              <div className="absolute bottom-4 left-1/2 transform -translate-x-1/2 flex gap-2">
+                 <div className={`h-2 w-2 rounded-full ${isDarkMode ? "bg-gray-600" : "bg-gray-400"}`} />
+                 <div className={`h-2 w-6 rounded-full ${isDarkMode ? "bg-gray-500" : "bg-gray-500"}`} />
+                 <div className={`h-2 w-2 rounded-full ${isDarkMode ? "bg-gray-600" : "bg-gray-400"}`} />
+              </div>
+           </div>
+           
+           <div className="flex-1 p-6 flex flex-col">
+              <div className={`h-8 w-3/4 rounded mb-4 mt-2 ${isDarkMode ? "bg-gray-700" : "bg-gray-400"}`} />
+              <div className="flex gap-3 mb-6">
+                 <div className={`h-4 w-20 rounded ${isDarkMode ? "bg-gray-800" : "bg-gray-300"}`} />
+                 <div className={`h-4 w-16 rounded ${isDarkMode ? "bg-gray-800" : "bg-gray-300"}`} />
+                 <div className={`h-4 w-16 rounded ${isDarkMode ? "bg-gray-800" : "bg-gray-300"}`} />
+              </div>
+              <div className={`h-20 w-full rounded mb-6 ${isDarkMode ? "bg-gray-800" : "bg-gray-300"}`} />
+              
+              <div className="mt-auto flex flex-col gap-3">
+                 <div className="flex overflow-hidden gap-2">
+                   <div className={`h-8 w-20 rounded-full shrink-0 ${isDarkMode ? "bg-gray-700" : "bg-gray-400"}`} />
+                   <div className={`h-8 w-24 rounded-full shrink-0 ${isDarkMode ? "bg-gray-800" : "bg-gray-300"}`} />
+                   <div className={`h-8 w-20 rounded-full shrink-0 ${isDarkMode ? "bg-gray-800" : "bg-gray-300"}`} />
+                 </div>
+                 <div className={`h-12 w-full rounded-xl mt-2 ${isDarkMode ? "bg-red-900/30" : "bg-red-200"}`} />
+              </div>
+           </div>
         </div>
       </div>
     );
   }
 
-  if (isLoggedIn && apiClasses.length === 0) {
-    return (
-      <div className={`flex flex-col items-center justify-center w-full h-64 ${isDarkMode ? "bg-transparent" : "bg-gray-100"}`}>
-        <div className="text-center">
-          <p className={`text-xl font-semibold mb-2 ${isDarkMode ? "text-white" : "text-gray-800"}`}>
-            No Live Classes Available
-          </p>
-          <p className={`${isDarkMode ? "text-gray-300" : "text-gray-600"}`}>
-            You have no live classes scheduled for today. Check back later for upcoming sessions.
-          </p>
-        </div>
-      </div>
-    );
-
-  } if (isMobile) {
+  if (isMobile) {
     return (
       <div className={`relative w-full overflow-hidden mb-20 ${isDarkMode ? "bg-[#091E37]" : "bg-gray-100"}`}>
         {notification && (
@@ -1704,28 +1849,39 @@ const LiveClass: React.FC<LiveClassProps> = ({
               </div>
               <div className={`flex-1 p-4 overflow-y-auto ${isDarkMode ? "bg-[#091E37]" : "bg-gray-100"}`}>
                 <div className="mb-4">
-                  <h2 className={`text-xl font-bold mb-2 ${isDarkMode ? "text-white" : "text-gray-900"}`}>
-                    {currentImage.topic}
-                  </h2>
-                  <div className="flex flex-wrap items-center gap-2 mb-2">
-                    <div className={`flex items-center gap-1 text-sm ${isDarkMode ? "text-white" : "text-gray-700"}`}>
-                      <FaCalendarAlt className={isDarkMode ? "text-white" : "text-gray-700"} />
-                      <span className="ml-1">{currentImage.date}</span>
+                  {hasNoLiveClasses ? (
+                    <div className="animate-fade-in">
+                      <h2 className={`text-xl font-bold mb-2 ${isDarkMode ? "text-white" : "text-gray-900"}`}>No Live Classes Available</h2>
+                      <p className={`text-sm ${isDarkMode ? "text-gray-300" : "text-gray-600"}`}>
+                        You have no live classes scheduled for today. Check back later for upcoming sessions.
+                      </p>
                     </div>
-                    <div className={isDarkMode ? "text-white" : "text-gray-700"}>●</div>
-                    <div className={`flex items-center gap-1 text-sm ${isDarkMode ? "text-white" : "text-gray-700"}`}>
-                      <FaClock className={isDarkMode ? "text-white" : "text-gray-700"} />
-                      <span className="ml-1">{currentImage.time}</span>
-                    </div>
-                    <div className={isDarkMode ? "text-white" : "text-gray-700"}>●</div>
-                    <div className={`flex items-center gap-1 text-sm ${isDarkMode ? "text-white" : "text-gray-700"}`}>
-                      <FaGlobe className={isDarkMode ? "text-white" : "text-gray-700"} />
-                      <span className="ml-1">{currentImage.language}</span>
-                    </div>
-                  </div>
-                  <p className={`text-sm mb-4 ${isDarkMode ? "text-gray-300" : "text-gray-600"}`}>
-                    {currentImage.description}
-                  </p>
+                  ) : (
+                    <>
+                      <h2 className={`text-xl font-bold mb-2 ${isDarkMode ? "text-white" : "text-gray-900"}`}>
+                        {currentImage.topic}
+                      </h2>
+                      <div className="flex flex-wrap items-center gap-2 mb-2">
+                        <div className={`flex items-center gap-1 text-sm ${isDarkMode ? "text-white" : "text-gray-700"}`}>
+                          <FaCalendarAlt className={isDarkMode ? "text-white" : "text-gray-700"} />
+                          <span className="ml-1">{currentImage.date}</span>
+                        </div>
+                        <div className={isDarkMode ? "text-white" : "text-gray-700"}>●</div>
+                        <div className={`flex items-center gap-1 text-sm ${isDarkMode ? "text-white" : "text-gray-700"}`}>
+                          <FaClock className={isDarkMode ? "text-white" : "text-gray-700"} />
+                          <span className="ml-1">{currentImage.time}</span>
+                        </div>
+                        <div className={isDarkMode ? "text-white" : "text-gray-700"}>●</div>
+                        <div className={`flex items-center gap-1 text-sm ${isDarkMode ? "text-white" : "text-gray-700"}`}>
+                          <FaGlobe className={isDarkMode ? "text-white" : "text-gray-700"} />
+                          <span className="ml-1">{currentImage.language}</span>
+                        </div>
+                      </div>
+                      <p className={`text-sm mb-4 ${isDarkMode ? "text-gray-300" : "text-gray-600"}`}>
+                        {currentImage.description}
+                      </p>
+                    </>
+                  )}
                 </div>
 
                 <div className="mb-6">
@@ -1816,36 +1972,47 @@ const LiveClass: React.FC<LiveClassProps> = ({
             </div>
 
             <div className="flex-1 p-6 overflow-y-auto bg-gradient-to-b from-black/80 to-black">
-              <div className="flex gap-2 mb-4">
-                {currentImage.genres.map((genre, index) => (
-                  <React.Fragment key={genre}>
-                    <span className="text-white text-sm font-medium">{genre}</span>
-                    {index < currentImage.genres.length - 1 && (
-                      <span className="text-red-500 text-sm">●</span>
-                    )}
-                  </React.Fragment>
-                ))}
-              </div>
-              <h1 className="text-3xl font-bold text-white mb-4">{currentImage.topic}</h1>
-              <div className="flex flex-wrap items-center gap-4 mb-6">
-                <div className="flex items-center gap-1 text-white">
-                  <FaCalendarAlt className="text-xs" />
-                  <span className="ml-1 text-sm">{currentImage.date}</span>
+              {hasNoLiveClasses ? (
+                <div className="mb-8 animate-fade-in">
+                  <h1 className="text-3xl font-bold text-white mb-4">No Live Classes Available</h1>
+                  <p className="text-white text-sm max-w-2xl leading-relaxed">
+                    You have no live classes scheduled for today. Check back later for upcoming sessions.
+                  </p>
                 </div>
-                <div className="text-white">●</div>
-                <div className="text-white flex items-center gap-1">
-                  <FaClock className="text-xs mr-1" />
-                  <span className="text-sm">{currentImage.time}</span>
-                </div>
-                <div className="text-white">●</div>
-                <div className="flex items-center gap-1 text-white">
-                  <FaGlobe className="text-xs mr-1" />
-                  <span className="text-sm">{currentImage.language}</span>
-                </div>
-              </div>
-              <p className="text-white text-sm max-w-2xl mb-8 leading-relaxed">
-                {currentImage.description}
-              </p>
+              ) : (
+                <>
+                  <div className="flex gap-2 mb-4">
+                    {currentImage.genres.map((genre, index) => (
+                      <React.Fragment key={genre}>
+                        <span className="text-white text-sm font-medium">{genre}</span>
+                        {index < currentImage.genres.length - 1 && (
+                          <span className="text-red-500 text-sm">●</span>
+                        )}
+                      </React.Fragment>
+                    ))}
+                  </div>
+                  <h1 className="text-3xl font-bold text-white mb-4">{currentImage.topic}</h1>
+                  <div className="flex flex-wrap items-center gap-4 mb-6">
+                    <div className="flex items-center gap-1 text-white">
+                      <FaCalendarAlt className="text-xs" />
+                      <span className="ml-1 text-sm">{currentImage.date}</span>
+                    </div>
+                    <div className="text-white">●</div>
+                    <div className="text-white flex items-center gap-1">
+                      <FaClock className="text-xs mr-1" />
+                      <span className="text-sm">{currentImage.time}</span>
+                    </div>
+                    <div className="text-white">●</div>
+                    <div className="flex items-center gap-1 text-white">
+                      <FaGlobe className="text-xs mr-1" />
+                      <span className="text-sm">{currentImage.language}</span>
+                    </div>
+                  </div>
+                  <p className="text-white text-sm max-w-2xl mb-8 leading-relaxed">
+                    {currentImage.description}
+                  </p>
+                </>
+              )}
 
               <div className="flex flex-wrap gap-4 mb-8">
                 {defaultImages.map((subj) => {
@@ -1887,12 +2054,14 @@ const LiveClass: React.FC<LiveClassProps> = ({
                 </div>
               </div>
 
-              <button
-                onClick={() => handleJoinClass(currentImage)}
-                className={`py-3 px-6 rounded-lg flex items-center text-sm font-semibold transition-all duration-300 bg-[#123a66] hover:bg-[#0f2e52] text-white hover:scale-105`}
-              >
-                <FaPlay className="mr-3 text-xs" /> Join Class
-              </button>
+              {!hasNoLiveClasses && (
+                <button
+                  onClick={() => handleJoinClass(currentImage)}
+                  className={`py-3 px-6 rounded-lg flex items-center text-sm font-semibold transition-all duration-300 bg-[#123a66] hover:bg-[#0f2e52] text-white hover:scale-105`}
+                >
+                  <FaPlay className="mr-3 text-xs" /> Join Class
+                </button>
+              )}
             </div>
             {images.length > 1 && (
               <div className="absolute left-6 top-1/2 transform -translate-y-1/2 z-20">
@@ -1955,143 +2124,150 @@ const LiveClass: React.FC<LiveClassProps> = ({
             )}
           </div>
 
-          <div className="relative z-10 flex flex-col justify-center items-center pl-16 w-80 gap-2" style={{ minHeight: `${cardSize.height * 3 + 80}px` }}>
-            {images.length > 1 && (
-              <>
-                <div className="flex justify-center mb-2">
+          {!hasNoLiveClasses && (
+            <div className="relative z-10 flex flex-col justify-center items-center pl-16 w-80 gap-2" style={{ minHeight: `${cardSize.height * 3 + 80}px` }}>
+              {images.length > 1 && (
+                <>
+                  <div className="flex justify-center mb-2">
+                    <div
+                      onClick={moveUp}
+                      className="p-2 bg-black/60 backdrop-blur-sm rounded-full text-white hover:bg-black/80 transition-all duration-300 hover:scale-110 border border-white/20 shadow-lg active:scale-95 cursor-pointer"
+                    >
+                      <FaChevronUp className="text-sm" />
+                    </div>
+                  </div>
+                </>
+              )}
+
+              {getDisplayImages().map((img, index) => {
+                let animationClass = "";
+                if (images.length > 1) {
+                  animationClass =
+                    index === 0
+                      ? "animate-slide-up-from-bottom"
+                      : index === 2
+                        ? "animate-slide-down-from-top"
+                        : "animate-fade-in-scale";
+                } else {
+                  animationClass = "animate-fade-in-scale";
+                }
+
+                return (
                   <div
-                    onClick={moveUp}
+                    key={`${img.id}-${animateKey}-${index}`}
+                    className={`relative cursor-pointer transition-all duration-500 transform ${images.length === 1
+                      ? "z-20 brightness-90 shadow-2xl"
+                      : index === 1
+                        ? "z-20 brightness-90 shadow-2xl"
+                        : "z-10 hover:brightness-110 opacity-90"
+                      } ${animationClass}`}
+                    style={{ animationDuration: "500ms", animationFillMode: "both" }}
+                    onClick={() => {
+                      if (images.length === 1) return;
+                      const targetIndex = (centerIndex - 1 + index + images.length) % images.length;
+                      if (targetIndex !== centerIndex) {
+                        handleClick(targetIndex);
+                      }
+                    }}
+                  >
+                    <div
+                      className="relative rounded-xl overflow-hidden shadow-xl bg-black/10 backdrop-blur-sm border border-white/20"
+                      style={{ width: `${cardSize.width}px`, height: `${cardSize.height}px` }}
+                    >
+                      <img
+                        src={img.src}
+                        alt={img.alt}
+                        className="w-full h-full object-cover transition-transform duration-500"
+                      />
+                      <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent"></div>
+                      {img.isLive && (
+                        <div className="absolute top-2 right-2 bg-red-600 text-white px-2 py-1 rounded-full text-xs font-semibold flex items-center gap-1">
+                          <span className="text-red-400">●</span> LIVE
+                        </div>
+                      )}
+                      <div className="absolute bottom-3 left-3 text-white">
+                        <h3 className="font-bold text-sm mb-1 drop-shadow-lg">{img.subject}</h3>
+                        <p className="text-xs opacity-95 flex items-center gap-1 drop-shadow-md">
+                          <FaCalendarAlt className="text-xs" />
+                          {img.date}
+                        </p>
+                        <p className="text-xs opacity-85 flex items-center gap-1 drop-shadow-md">
+                          <FaClock className="text-xs" />
+                          {img.time}
+                        </p>
+                      </div>
+                      {index === 1 && images.length > 1 && (
+                        <div className="absolute bottom-0 left-0 right-0 h-1 bg-red-600 animate-pulse shadow-lg"></div>
+                      )}
+                    </div>
+                  </div>
+                );
+              })}
+
+              {images.length > 1 && (
+                <div className="flex justify-center mt-2">
+                  <div
+                    onClick={moveDown}
                     className="p-2 bg-black/60 backdrop-blur-sm rounded-full text-white hover:bg-black/80 transition-all duration-300 hover:scale-110 border border-white/20 shadow-lg active:scale-95 cursor-pointer"
                   >
-                    <FaChevronUp className="text-sm" />
+                    <FaChevronDown className="text-sm" />
                   </div>
                 </div>
-              </>
-            )}
-
-            {getDisplayImages().map((img, index) => {
-              let animationClass = "";
-              if (images.length > 1) {
-                animationClass =
-                  index === 0
-                    ? "animate-slide-up-from-bottom"
-                    : index === 2
-                      ? "animate-slide-down-from-top"
-                      : "animate-fade-in-scale";
-              } else {
-                animationClass = "animate-fade-in-scale";
-              }
-
-              return (
-                <div
-                  key={`${img.id}-${animateKey}-${index}`}
-                  className={`relative cursor-pointer transition-all duration-500 transform ${images.length === 1
-                    ? "z-20 brightness-90 shadow-2xl"
-                    : index === 1
-                      ? "z-20 brightness-90 shadow-2xl"
-                      : "z-10 hover:brightness-110 opacity-90"
-                    } ${animationClass}`}
-                  style={{ animationDuration: "500ms", animationFillMode: "both" }}
-                  onClick={() => {
-                    if (images.length === 1) return;
-                    const targetIndex = (centerIndex - 1 + index + images.length) % images.length;
-                    if (targetIndex !== centerIndex) {
-                      handleClick(targetIndex);
-                    }
-                  }}
-                >
-                  <div
-                    className="relative rounded-xl overflow-hidden shadow-xl bg-black/10 backdrop-blur-sm border border-white/20"
-                    style={{ width: `${cardSize.width}px`, height: `${cardSize.height}px` }}
-                  >
-                    <img
-                      src={img.src}
-                      alt={img.alt}
-                      className="w-full h-full object-cover transition-transform duration-500"
-                    />
-                    <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent"></div>
-                    {img.isLive && (
-                      <div className="absolute top-2 right-2 bg-red-600 text-white px-2 py-1 rounded-full text-xs font-semibold flex items-center gap-1">
-                        <span className="text-red-400">●</span> LIVE
-                      </div>
-                    )}
-                    <div className="absolute bottom-3 left-3 text-white">
-                      <h3 className="font-bold text-sm mb-1 drop-shadow-lg">{img.subject}</h3>
-                      <p className="text-xs opacity-95 flex items-center gap-1 drop-shadow-md">
-                        <FaCalendarAlt className="text-xs" />
-                        {img.date}
-                      </p>
-                      <p className="text-xs opacity-85 flex items-center gap-1 drop-shadow-md">
-                        <FaClock className="text-xs" />
-                        {img.time}
-                      </p>
-                    </div>
-                    {index === 1 && images.length > 1 && (
-                      <div className="absolute bottom-0 left-0 right-0 h-1 bg-red-600 animate-pulse shadow-lg"></div>
-                    )}
-                  </div>
-                </div>
-              );
-            })}
-
-            {images.length > 1 && (
-              <div className="flex justify-center mt-2">
-                <div
-                  onClick={moveDown}
-                  className="p-2 bg-black/60 backdrop-blur-sm rounded-full text-white hover:bg-black/80 transition-all duration-300 hover:scale-110 border border-white/20 shadow-lg active:scale-95 cursor-pointer"
-                >
-                  <FaChevronDown className="text-sm" />
-                </div>
-              </div>
-            )}
-          </div>
+              )}
+            </div>
+          )}
 
           <div
             className="flex-1 flex flex-col justify-center items-start pl-20 pr-8 relative z-10"
             style={{ opacity: contentOpacity, transition: "opacity 300ms ease-in-out" }}
           >
-            {/* {isLoggedIn && apiClasses.length > 0 && (
-              <div className="absolute top-4 right-8 bg-red-600 text-white px-3 py-1 rounded-full text-xs font-semibold animate-fade-in">
-                {apiClasses.length} {apiClasses.length === 1 ? 'Class' : 'Classes'}
+            {hasNoLiveClasses ? (
+              <div className="mb-8 animate-fade-in">
+                <h1 className="text-4xl font-bold text-white mb-4">No Live Classes Available</h1>
+                <p className="text-white text-lg max-w-2xl leading-relaxed">
+                  You have no live classes scheduled for today. Check back later for upcoming sessions.
+                </p>
               </div>
-            )} */}
-
-            <div className="flex gap-2 mb-4 animate-fade-in">
-              {currentImage.genres.map((genre, index) => (
-                <React.Fragment key={genre}>
-                  <span className="text-white text-xs font-medium">{genre}</span>
-                  {index < currentImage.genres.length - 1 && (
-                    <span className="text-red-500 text-xs">●</span>
-                  )}
-                </React.Fragment>
-              ))}
-            </div>
-            <h1 className="text-4xl font-bold text-white mb-4 animate-fade-in">{currentImage.topic}</h1>
-            <div className="flex items-center gap-4 mb-6 animate-fade-in">
-              <div className="flex items-center gap-1 text-white">
-                <FaCalendarAlt className="text-xs" />
-                <span className="ml-1 text-sm">{currentImage.date}</span>
-              </div>
-              <div className="text-white">●</div>
-              <div className="text-white flex items-center gap-1">
-                <FaClock className="text-xs mr-1" />
-                <span className="text-sm">{currentImage.time}</span>
-              </div>
-              <div className="text-white">●</div>
-              <div className="flex items-center gap-1 text-white">
-                <FaGlobe className="text-xs mr-1" />
-                <span className="text-sm">{currentImage.language}</span>
-              </div>
-            </div>
-            <p className="text-white text-sm max-w-2xl mb-8 leading-relaxed animate-fade-in">
-              {currentImage.description}
-            </p>
-            <button
-              onClick={() => handleJoinClass(currentImage)}
-              className={`py-3 px-6 rounded-lg flex items-center text-sm font-semibold transition-all duration-300 bg-[#123a66] hover:bg-[#0f2e52] text-white hover:scale-105 animate-fade-in`}
-            >
-              <FaPlay className="mr-3 text-xs" /> Join Class
-            </button>
+            ) : (
+              <>
+                <div className="flex gap-2 mb-4 animate-fade-in">
+                  {currentImage.genres.map((genre, index) => (
+                    <React.Fragment key={genre}>
+                      <span className="text-white text-xs font-medium">{genre}</span>
+                      {index < currentImage.genres.length - 1 && (
+                        <span className="text-red-500 text-xs">●</span>
+                      )}
+                    </React.Fragment>
+                  ))}
+                </div>
+                <h1 className="text-4xl font-bold text-white mb-4 animate-fade-in">{currentImage.topic}</h1>
+                <div className="flex items-center gap-4 mb-6 animate-fade-in">
+                  <div className="flex items-center gap-1 text-white">
+                    <FaCalendarAlt className="text-xs" />
+                    <span className="ml-1 text-sm">{currentImage.date}</span>
+                  </div>
+                  <div className="text-white">●</div>
+                  <div className="text-white flex items-center gap-1">
+                    <FaClock className="text-xs mr-1" />
+                    <span className="text-sm">{currentImage.time}</span>
+                  </div>
+                  <div className="text-white">●</div>
+                  <div className="flex items-center gap-1 text-white">
+                    <FaGlobe className="text-xs mr-1" />
+                    <span className="text-sm">{currentImage.language}</span>
+                  </div>
+                </div>
+                <p className="text-white text-sm max-w-2xl mb-8 leading-relaxed animate-fade-in">
+                  {currentImage.description}
+                </p>
+                <button
+                  onClick={() => handleJoinClass(currentImage)}
+                  className={`py-3 px-6 rounded-lg flex items-center text-sm font-semibold transition-all duration-300 bg-[#123a66] hover:bg-[#0f2e52] text-white hover:scale-105 animate-fade-in`}
+                >
+                  <FaPlay className="mr-3 text-xs" /> Join Class
+                </button>
+              </>
+            )}
           </div>
           <div className="absolute bottom-2 left-1/2 transform -translate-x-1/2 z-20">
             <div className="flex items-center gap-6 bg-black/40 backdrop-blur-sm rounded-full px-6 py-3">

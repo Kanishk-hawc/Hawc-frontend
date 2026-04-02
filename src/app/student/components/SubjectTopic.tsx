@@ -1152,7 +1152,7 @@ const SubjectTopic: React.FC<SubjectTopicProps> = ({
     e.stopPropagation();
     setShowMenu(showMenu === cardId ? null : cardId);
   }, [showMenu]);
-
+console.log(handleMenuToggle)
   const handleMenuOption = useCallback((option: string, chapter: any, topic: any) => {
     setShowMenu(null);
     switch (option) {
@@ -1256,6 +1256,7 @@ const SubjectTopic: React.FC<SubjectTopicProps> = ({
       }
     }));
   }, [formatTime]);
+  console.log(handleProgressClick);
 
   const handleViewAllClick = useCallback((chapter: any, chapterIndex: number) => {
     history.push({
