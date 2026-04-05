@@ -3134,6 +3134,7 @@ const UnifiedMeetingPage: React.FC = () => {
   const getLiveKitTokenFromBackend = React.useCallback(async (authToken: string, meetingId: string): Promise<string | null> => {
     try {
       console.log("🔑 Getting LiveKit token from backend API...");
+      console.log("", authToken);
       const response = await axios.post<LiveKitTokenResponse>(
         `${import.meta.env.VITE_LIVEKIT_BACKEND_URL}/api/livekit/token`,
         { meetingId },
@@ -3266,6 +3267,7 @@ const UnifiedMeetingPage: React.FC = () => {
         `${import.meta.env.VITE_API_URL}/api/student/myclassdetails?live_class_id=${classInfo.id}`,
         { headers: { Authorization: `Bearer ${bearerToken}` } }
       );
+      console.log("--------------------------res--------------------------", res);
 
       if (res.data?.success) {
         const liveClassDetails = res.data?.data?.liveClassDetails;

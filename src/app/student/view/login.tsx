@@ -72,7 +72,7 @@ const Login: React.FC = () => {
   };
 
   return (
-    <div className="h-screen flex bg-[#0f0f0f] overflow-hidden">
+    <div className="h-screen flex bg-[#0f0f0f] overflow-hidden ">
       <div className="hidden xl:block w-1/2 bg-pattern relative left-20 h-full">
         <div className="absolute top-0 bottom-0 left-1/3 w-[2px] bg-white/20">
         </div>
@@ -82,8 +82,8 @@ const Login: React.FC = () => {
 
       </div>
 
-      <div className="flex-1 flex items-center justify-center xl:justify-end mb:relative xl:pr-[20px] xl:left-20">
-        <div className="xl:h-5/6 xl:w-[700px] h-auto w-[90%] max-w-3xl bg-[#1a1a1a] rounded-3xl shadow-xl flex flex-col justify-center px-8 py-12 xl:px-16 md:right-20 md:relative relative">
+      <div className="flex-1 flex items-center justify-center xl:justify-end mb:relative xl:pr-[20px] xl:left-20 ">
+        <div className="xl:h-5/6 xl:w-[700px] h-auto w-[90%] max-w-3xl bg-[#1a1a1a] rounded-3xl shadow-xl flex flex-col justify-center px-8 py-12 xl:px-16 md:right-20 md:relative relative mb-20 md:mb-0">
           <div className="flex relative items-center gap-3 mb-8">
             <h1 className="xl:text-5xl text-4xl font-semibold text-[#00a67d]">HawC</h1>
           </div>
