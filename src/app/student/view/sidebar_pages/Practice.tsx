@@ -1,381 +1,302 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
 import { useAuth } from '../../../auth/AuthContext';
-import { Lock, ChevronLeft, ChevronRight, XCircle, Timer, Award, FlaskConical, Atom, Binary, Dna, ArrowLeft, Terminal, Globe } from 'lucide-react';
+import api from '../../../auth/api';
+import {
+  Lock, ChevronLeft, ChevronRight, Timer, Award,
+  ArrowLeft, BookOpen, AlertTriangle, Loader2, CheckCircle2
+} from 'lucide-react';
+import toast from 'react-hot-toast';
 
+const ITEST_API = (import.meta as any).env?.VITE_ITEST_API_URL || 'http://localhost:8000/api/itest';
+
+interface Option { id: number; text: string; image?: string }
 interface Question {
-  id: number;
+  testQuestionId: number;
+  questionBankId: number;
   question: string;
-  options: string[];
-  correctAnswer: number;
-  explanation: string;
+  image?: string;
+  type: string;
+  marks: number;
+  options: Option[];
+  timePerQuestion?: number;
 }
-
-interface PracticeSection {
-  id: string;
+interface Subject { id: string; subjectName: string; thumbnailUrl?: string }
+interface Test {
+  id: number;
   title: string;
-  icon: React.ReactNode;
-  description: string;
-  questions: Question[];
+  description?: string;
+  subject?: Subject;
+  _count?: { questions: number };
+  attempts?: { id: number; status: string; score: number | null; percentage: number | null }[];
 }
 
 const PracticeQuestion: React.FC<{ isDarkMode: boolean }> = ({ isDarkMode }) => {
   const { user } = useAuth();
-  const [selectedSection, setSelectedSection] = useState<PracticeSection | null>(null);
-  const [selectedOption, setSelectedOption] = useState<number | null>(null);
-  const [showExplanation, setShowExplanation] = useState(false);
-  const [isCorrect, setIsCorrect] = useState<boolean | null>(null);
-  const [currentQuestionIndex, setCurrentQuestionIndex] = useState(0);
+  const userData = localStorage.getItem('user');
+  const token = userData ? JSON.parse(userData).token : (localStorage.getItem('access_token') || localStorage.getItem('token') || '');
 
-  const bgColor = isDarkMode ? "bg-transparent text-gray-100" : "bg-white";
-  const cardColor = isDarkMode ? "bg-white/5 border-white/10" : "bg-white border-gray-100 shadow-xl";
+  const [tests, setTests] = useState<Test[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [subscriptionExpired, setSubscriptionExpired] = useState(false);
 
-  const allSections: PracticeSection[] = [
-    {
-      id: 'chem',
-      title: 'Chemistry',
-      icon: <FlaskConical size={24} />,
-      description: 'Master chemical bonds, redox reactions, and molecular structures.',
-      questions: [
-        {
-          id: 1,
-          question: "According to Le Chatelier's Principle, how does an increase in pressure affect a gaseous equilibrium with more moles on the reactant side?",
-          options: ["Equilibrium shifts to reactants", "Equilibrium shifts to products", "No change", "K increases"],
-          correctAnswer: 1,
-          explanation: "Increasing pressure shifts equilibrium toward fewer gas moles. Here, it shifts to products."
-        },
-        {
-          id: 2,
-          question: "What occurs during oxidation?",
-          options: ["Gain of electrons", "Loss of electrons", "Gain of protons", "No heat change"],
-          correctAnswer: 1,
-          explanation: "Oxidation is defined as the loss of one or more electrons by an atom or ion."
-        }
-      ]
-    },
-    {
-      id: 'phys',
-      title: 'Physics',
-      icon: <Atom size={24} />,
-      description: 'Explore quantum mechanics, motion, and universal forces.',
-      questions: [
-        {
-          id: 1,
-          question: "What does the Heisenberg Uncertainty Principle state?",
-          options: ["Exact position is known", "Impossible to know both position and momentum exactly", "Electrons are in fixed orbits", "Energy is continuous"],
-          correctAnswer: 1,
-          explanation: "Fundamental limit on knowing position and momentum simultaneously with perfect accuracy."
-        }
-      ]
-    },
-    {
-      id: 'math',
-      title: 'Mathematics',
-      icon: <Binary size={24} />,
-      description: 'Advanced calculus, algebra, and geometrical theorems.',
-      questions: [
-        {
-          id: 1,
-          question: "What is the derivative of sin(x)?",
-          options: ["cos(x)", "-cos(x)", "tan(x)", "sin(x)"],
-          correctAnswer: 0,
-          explanation: "In calculus, the rate of change of the sine function is the cosine function."
-        }
-      ]
-    },
-    {
-      id: 'bio',
-      title: 'Biology',
-      icon: <Dna size={24} />,
-      description: 'Human anatomy, genetics, and evolutionary biological systems.',
-      questions: [
-        {
-          id: 1,
-          question: "Which organelle is known as the powerhouse of the cell?",
-          options: ["Nucleus", "Ribosome", "Mitochondria", "Golgi Apparatus"],
-          correctAnswer: 2,
-          explanation: "Mitochondria are responsible for ATP production through cellular respiration."
-        }
-      ]
-    },
-    {
-      id: 'cs',
-      title: 'Computer Science',
-      icon: <Terminal size={24} />,
-      description: 'Algorithms, data structures, and fundamental logic.',
-      questions: [
-        {
-          id: 1,
-          question: "What is the time complexity of binary search?",
-          options: ["O(n)", "O(log n)", "O(n^2)", "O(1)"],
-          correctAnswer: 1,
-          explanation: "Binary search divides the search space in half each step, leading to logarithmic complexity."
-        }
-      ]
-    },
-    {
-      id: 'gk',
-      title: 'General Knowledge',
-      icon: <Globe size={24} />,
-      description: 'World history, geography, and current global affairs.',
-      questions: [
-        {
-          id: 1,
-          question: "Which is the largest continent by land area?",
-          options: ["Africa", "Asia", "Europe", "North America"],
-          correctAnswer: 1,
-          explanation: "Asia is the largest continent, covering about 30% of Earth's total land area."
-        }
-      ]
+  const [activeTest, setActiveTest] = useState<Test | null>(null);
+  const [attemptId, setAttemptId] = useState<number | null>(null);
+  const [questions, setQuestions] = useState<Question[]>([]);
+  const [answers, setAnswers] = useState<Record<number, number | null>>({});
+  const [currentIdx, setCurrentIdx] = useState(0);
+  const [submitted, setSubmitted] = useState(false);
+  const [result, setResult] = useState<any>(null);
+  const [taking, setTaking] = useState(false);
+
+  const bgColor = isDarkMode ? 'bg-transparent text-gray-100' : 'bg-white';
+  const cardColor = isDarkMode ? 'bg-white/5 border-white/10' : 'bg-white border-gray-100 shadow-xl';
+
+  const fetchTests = useCallback(async () => {
+    if (!token) { setLoading(false); return; }
+    try {
+      const res = await api.get(`${ITEST_API}/tests/for-student`);
+      const data = res.data?.data;
+      if (data?.subscriptionExpired) {
+        setSubscriptionExpired(true);
+        setTests([]);
+      } else {
+        setTests(data?.tests || []);
+        setSubscriptionExpired(false);
+      }
+    } catch {
+      toast.error('Failed to load practice tests');
+    } finally {
+      setLoading(false);
     }
-  ];
+  }, [token]);
 
-  const currentQuestions = selectedSection?.questions || [];
-  const currentQuestion = currentQuestions[currentQuestionIndex];
+  useEffect(() => { fetchTests(); }, [fetchTests]);
 
-  const handleOptionSelect = (index: number) => {
-    if (showExplanation) return; 
-    setSelectedOption(index);
-    setIsCorrect(null);
-  };
-
-  const checkAnswer = () => {
-    if (selectedOption === null) return;
-    const correct = selectedOption === currentQuestion.correctAnswer;
-    setIsCorrect(correct);
-    setShowExplanation(true);
-  };
-
-  const resetQuestion = () => {
-    setSelectedOption(null);
-    setShowExplanation(false);
-    setIsCorrect(null);
-  };
-
-  const nextQuestion = () => {
-    if (currentQuestionIndex < currentQuestions.length - 1) {
-      setCurrentQuestionIndex(currentQuestionIndex + 1);
-      resetQuestion();
+  const handleStartTest = async (test: Test) => {
+    try {
+      setTaking(true);
+      const startRes = await api.post(`${ITEST_API}/tests/take/${test.id}/start`, {});
+      const aId = startRes.data?.data?.attemptId;
+      setAttemptId(aId);
+      const qRes = await api.get(`${ITEST_API}/tests/take/${aId}/questions`);
+      setQuestions(qRes.data?.data?.questions || []);
+      setActiveTest(test);
+      setCurrentIdx(0);
+      setAnswers({});
+      setSubmitted(false);
+      setResult(null);
+    } catch {
+      toast.error('Failed to start test');
+    } finally {
+      setTaking(false);
     }
   };
 
-  const prevQuestion = () => {
-    if (currentQuestionIndex > 0) {
-      setCurrentQuestionIndex(currentQuestionIndex - 1);
-      resetQuestion();
+  const handleAnswer = (qId: number, optId: number) => {
+    setAnswers(prev => ({ ...prev, [qId]: optId }));
+  };
+
+  const handleSubmit = async () => {
+    if (!attemptId) return;
+    try {
+      const answerList = Object.entries(answers).map(([qId, oId]) => ({
+        questionId: parseInt(qId),
+        optionId: oId,
+      }));
+      const res = await api.post(`${ITEST_API}/tests/take/${attemptId}/submit`, { answers: answerList });
+      setResult(res.data?.data);
+      setSubmitted(true);
+      toast.success('Test submitted!');
+    } catch {
+      toast.error('Failed to submit test');
     }
   };
 
-  const enterSection = (section: PracticeSection) => {
-    setSelectedSection(section);
-    setCurrentQuestionIndex(0);
-    resetQuestion();
-  };
+  const currentQ = questions[currentIdx];
 
-  const leaveSection = () => {
-    setSelectedSection(null);
-  };
-
-  return (
-    <div className={`min-h-screen md:mb-0 relative overflow-hidden flex flex-col ${bgColor} font-sans selection:bg-emerald-500/30`}>
-      
-      {/* Background Decorative Elements */}
-      <div className="absolute top-[-10%] left-[-10%] w-[40%] h-[40%] bg-emerald-500/10 blur-[120px] rounded-full pointer-events-none"></div>
-      <div className="absolute bottom-[-10%] right-[-10%] w-[40%] h-[40%] bg-blue-500/10 blur-[120px] rounded-full pointer-events-none"></div>
-
-      {/* Main Content */}
-      <div className={`flex-1 flex flex-col items-center justify-center p-6 relative ${!user ? 'blur-[8px] pointer-events-none grayscale-[0.5]' : ''}`}>
-        
-        {/* Header Section */}
-        {!selectedSection && (
-          <div className="text-center mb-12">
-             <h1 className={`text-5xl font-black mb-3 tracking-tighter ${isDarkMode ? 'text-white' : 'text-gray-900'}`}>Study <span className="text-emerald-500">Modules</span></h1>
-             <p className="text-gray-400 text-sm font-medium">Select a module to begin your practice simulation.</p>
+  if (!user) {
+    return (
+      <div className={`min-h-screen flex items-center justify-center ${bgColor}`}>
+        <div className="text-center">
+          <div className="w-24 h-24 bg-emerald-500/20 rounded-[32px] flex items-center justify-center mx-auto mb-6">
+            <Lock size={48} className="text-emerald-500" />
           </div>
-        )}
+          <p className="text-gray-400 max-w-sm mb-6">Please sign in to access practice tests.</p>
+          <button onClick={() => window.location.href = '/login'}
+            className="px-10 py-4 bg-emerald-500 text-white rounded-2xl font-black tracking-widest text-xs uppercase shadow-xl shadow-emerald-500/30 hover:bg-emerald-400">
+            Login Now
+          </button>
+        </div>
+      </div>
+    );
+  }
 
-        {/* Section Selection Grid */}
-        {!selectedSection ? (
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 w-full max-w-6xl">
-             {allSections.map((section) => (
-               <button 
-                key={section.id}
-                onClick={() => enterSection(section)}
-                className={`p-8 rounded-[40px] border text-left group ${cardColor} hover:border-emerald-500/30`}
-               >
-                  <div className="flex items-start gap-6">
-                     <div className="p-5 rounded-3xl bg-emerald-500 text-white shadow-xl shadow-emerald-500/20">
-                        {section.icon}
-                     </div>
-                     <div>
-                        <h3 className={`text-2xl font-black mb-2 ${isDarkMode ? 'text-white' : 'text-gray-900'}`}>{section.title}</h3>
-                        <p className="text-sm text-gray-500 font-medium leading-relaxed mb-6">{section.description}</p>
-                        <div className="flex items-center gap-2 text-emerald-500 text-xs font-black uppercase tracking-widest">
-                           <span>Initialize</span>
-                           <ArrowLeft size={16} className="rotate-180" />
-                        </div>
-                     </div>
+  if (loading) {
+    return (
+      <div className={`min-h-screen flex items-center justify-center ${bgColor}`}>
+        <Loader2 size={40} className="text-emerald-500 animate-spin" />
+      </div>
+    );
+  }
+
+  if (subscriptionExpired) {
+    return (
+      <div className={`min-h-screen flex items-center justify-center ${bgColor}`}>
+        <div className={`p-10 rounded-[32px] border ${cardColor} text-center max-w-md`}>
+          <AlertTriangle size={48} className="text-amber-500 mx-auto mb-4" />
+          <h2 className={`text-2xl font-bold mb-2 ${isDarkMode ? 'text-white' : 'text-gray-900'}`}>Subscription Required</h2>
+          <p className="text-gray-400 text-sm">Your subscription has expired or you don't have an active plan. Please renew to access practice tests.</p>
+          <button onClick={() => window.location.href = '/plan'}
+            className="mt-6 px-8 py-3 bg-emerald-500 text-white rounded-xl font-bold text-sm hover:bg-emerald-400">
+            View Plans
+          </button>
+        </div>
+      </div>
+    );
+  }
+
+  // ── Result View ──
+  if (submitted && result) {
+    return (
+      <div className={`min-h-screen flex flex-col items-center justify-center p-6 ${bgColor}`}>
+        <div className={`w-full max-w-xl rounded-[32px] border ${cardColor} p-8 text-center`}>
+          <CheckCircle2 size={56} className="text-emerald-500 mx-auto mb-4" />
+          <h2 className={`text-3xl font-black mb-2 ${isDarkMode ? 'text-white' : 'text-gray-900'}`}>Test Complete</h2>
+          <p className="text-gray-400 mb-6 text-sm">{activeTest?.title}</p>
+          <div className="grid grid-cols-3 gap-4 mb-8">
+            <div className={`p-4 rounded-2xl ${isDarkMode ? 'bg-white/5' : 'bg-gray-50'}`}>
+              <p className="text-2xl font-black text-emerald-500">{result.correctAnswers}</p>
+              <p className="text-xs text-gray-500 mt-1">Correct</p>
+            </div>
+            <div className={`p-4 rounded-2xl ${isDarkMode ? 'bg-white/5' : 'bg-gray-50'}`}>
+              <p className="text-2xl font-black text-red-400">{result.wrongAnswers}</p>
+              <p className="text-xs text-gray-500 mt-1">Wrong</p>
+            </div>
+            <div className={`p-4 rounded-2xl ${isDarkMode ? 'bg-white/5' : 'bg-gray-50'}`}>
+              <p className="text-2xl font-black text-blue-400">{result.percentage?.toFixed(1)}%</p>
+              <p className="text-xs text-gray-500 mt-1">Score</p>
+            </div>
+          </div>
+          <button onClick={() => { setActiveTest(null); setSubmitted(false); setResult(null); fetchTests(); }}
+            className="px-10 py-3 bg-emerald-500 text-white rounded-xl font-bold hover:bg-emerald-400">
+            Back to Tests
+          </button>
+        </div>
+      </div>
+    );
+  }
+
+  // ── Quiz View ──
+  if (activeTest && questions.length > 0) {
+    return (
+      <div className={`min-h-screen flex flex-col items-center justify-center p-6 ${bgColor}`}>
+        <div className="w-full max-w-3xl">
+          <button onClick={() => setActiveTest(null)} className="flex items-center gap-2 mb-8 text-gray-400 hover:text-emerald-500 font-bold text-xs uppercase tracking-widest">
+            <ArrowLeft size={16} /><span>Return to Tests</span>
+          </button>
+          <div className={`rounded-[32px] border ${cardColor} p-8`}>
+            <div className="flex justify-between items-center mb-8 pb-6 border-b border-white/5">
+              <div>
+                <h2 className={`text-xl font-bold ${isDarkMode ? 'text-white' : 'text-gray-900'}`}>{activeTest.title}</h2>
+                <div className="flex gap-4 mt-2 text-xs font-bold text-gray-500">
+                  <span className="flex items-center gap-1"><Timer size={12} className="text-emerald-500" />SESSION ACTIVE</span>
+                  <span className="flex items-center gap-1"><Award size={12} className="text-blue-400" />Q: {currentIdx + 1}/{questions.length}</span>
+                </div>
+              </div>
+            </div>
+
+            <h3 className={`text-xl font-bold mb-6 ${isDarkMode ? 'text-white' : 'text-gray-900'}`}>{currentQ?.question}</h3>
+            {currentQ?.image && <img src={currentQ.image} alt="question" className="rounded-xl mb-6 max-h-48 object-contain" />}
+
+            <div className="grid grid-cols-1 gap-3 mb-8">
+              {currentQ?.options.map(opt => (
+                <button key={opt.id} onClick={() => handleAnswer(currentQ.questionBankId, opt.id)}
+                  className={`p-4 rounded-2xl border text-left flex items-center gap-4 transition-all ${answers[currentQ.questionBankId] === opt.id
+                    ? 'border-emerald-500 bg-emerald-500/10'
+                    : isDarkMode ? 'border-white/5 bg-white/5 hover:border-white/20' : 'border-gray-200 bg-gray-50 hover:border-emerald-200'}`}>
+                  <div className={`w-10 h-10 rounded-xl flex items-center justify-center font-black text-sm shrink-0 ${answers[currentQ.questionBankId] === opt.id ? 'bg-emerald-500 text-white' : isDarkMode ? 'bg-white/5 text-gray-400' : 'bg-gray-200 text-gray-500'}`}>
+                    {String.fromCharCode(65 + currentQ.options.indexOf(opt))}
                   </div>
-               </button>
-             ))}
+                  <span className={answers[currentQ.questionBankId] === opt.id ? 'text-emerald-400' : isDarkMode ? 'text-gray-300' : 'text-gray-700'}>{opt.text}</span>
+                </button>
+              ))}
+            </div>
+
+            <div className="flex justify-between items-center pt-6 border-t border-white/5">
+              <button onClick={() => setCurrentIdx(i => Math.max(0, i - 1))} disabled={currentIdx === 0}
+                className={`flex items-center gap-2 px-6 py-3 rounded-xl font-bold ${currentIdx === 0 ? 'opacity-20 cursor-not-allowed text-gray-400' : 'text-gray-400 hover:text-emerald-500'}`}>
+                <ChevronLeft size={20} /><span>Back</span>
+              </button>
+              {currentIdx < questions.length - 1 ? (
+                <button onClick={() => setCurrentIdx(i => i + 1)}
+                  className="px-10 py-3 rounded-xl font-black bg-blue-600 text-white hover:bg-blue-500 flex items-center gap-2">
+                  Next <ChevronRight size={18} />
+                </button>
+              ) : (
+                <button onClick={handleSubmit}
+                  className="px-10 py-3 rounded-xl font-black bg-emerald-500 text-white hover:bg-emerald-400">
+                  Submit Test
+                </button>
+              )}
+            </div>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  // ── Test Selection Grid ──
+  return (
+    <div className={`min-h-screen flex flex-col ${bgColor} relative overflow-hidden`}>
+      <div className="absolute top-[-10%] left-[-10%] w-[40%] h-[40%] bg-emerald-500/10 blur-[120px] rounded-full pointer-events-none" />
+      <div className="absolute bottom-[-10%] right-[-10%] w-[40%] h-[40%] bg-blue-500/10 blur-[120px] rounded-full pointer-events-none" />
+
+      <div className="flex-1 flex flex-col items-center p-6 relative">
+        <div className="text-center mb-12">
+          <h1 className={`text-5xl font-black mb-3 tracking-tighter ${isDarkMode ? 'text-white' : 'text-gray-900'}`}>
+            Practice <span className="text-emerald-500">Tests</span>
+          </h1>
+          <p className="text-gray-400 text-sm">Select a test to begin your practice session.</p>
+        </div>
+
+        {tests.length === 0 ? (
+          <div className={`p-10 rounded-[32px] border ${cardColor} text-center max-w-md`}>
+            <BookOpen size={48} className="text-gray-400 mx-auto mb-4" />
+            <p className={`font-bold ${isDarkMode ? 'text-white' : 'text-gray-700'}`}>No tests available</p>
+            <p className="text-gray-400 text-sm mt-2">Tests matching your board and class will appear here.</p>
           </div>
         ) : (
-          /* Quiz Practice View */
-          <div className="w-full max-w-3xl">
-             <button 
-              onClick={leaveSection}
-              className="flex items-center gap-2 mb-8 text-gray-400 hover:text-emerald-500 font-black uppercase tracking-widest text-[10px]"
-             >
-                <ArrowLeft size={16} />
-                <span>Return to Modules</span>
-             </button>
-
-             <div className={`rounded-[32px] border ${cardColor} p-8 hover:border-emerald-500/20 group`}>
-                <div className="flex justify-between items-center mb-10 pb-6 border-b border-white/5">
-                  <div>
-                    <h2 className={`text-xl font-bold tracking-tight ${isDarkMode ? 'text-white' : 'text-gray-900'}`}>{selectedSection.title} Verification</h2>
-                    <div className="flex items-center gap-4 mt-2">
-                       <div className="flex items-center gap-1.5 text-xs font-bold text-gray-500">
-                          <Timer size={14} className="text-emerald-500" />
-                          <span>SESSION ACTIVE</span>
-                       </div>
-                       <div className="flex items-center gap-1.5 text-xs font-bold text-gray-500">
-                          <Award size={14} className="text-blue-500" />
-                          <span>Q: {currentQuestionIndex + 1}/{currentQuestions.length}</span>
-                       </div>
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 w-full max-w-6xl">
+            {tests.map(test => {
+              const attempt = test.attempts?.[0];
+              return (
+                <div key={test.id} className={`p-6 rounded-[32px] border ${cardColor} flex flex-col gap-4`}>
+                  <div className="flex items-start gap-4">
+                    <div className="p-4 rounded-2xl bg-emerald-500/10 text-emerald-500">
+                      <BookOpen size={22} />
+                    </div>
+                    <div className="flex-1">
+                      <h3 className={`text-lg font-black ${isDarkMode ? 'text-white' : 'text-gray-900'}`}>{test.title}</h3>
+                      {test.subject && <p className="text-xs text-emerald-500 font-semibold mt-1">{test.subject.subjectName}</p>}
+                      <p className="text-xs text-gray-500 mt-1">{test._count?.questions ?? 0} questions</p>
                     </div>
                   </div>
-                </div>
-                
-                <div className="mb-8">
-                  <h3 className={`text-2xl font-bold leading-tight mb-8 ${isDarkMode ? 'text-white' : 'text-gray-900'}`}>
-                    {currentQuestion.question}
-                  </h3>
-                  
-                  <div className="grid grid-cols-1 gap-4">
-                    {currentQuestion.options.map((option, index) => (
-                      <button
-                        key={index}
-                        onClick={() => handleOptionSelect(index)}
-                        className={`relative p-5 rounded-2xl text-left border ${
-                          selectedOption === index
-                            ? 'border-emerald-500 bg-emerald-500/10'
-                            : isDarkMode 
-                              ? 'border-white/5 bg-white/5 hover:border-white/20 hover:bg-white/[0.07]'
-                              : 'border-gray-200 bg-gray-50 hover:border-emerald-200 hover:bg-emerald-50'
-                        } ${showExplanation && index === currentQuestion.correctAnswer ? 'border-emerald-500/50 bg-emerald-500/5' : ''}`}
-                      >
-                        <div className="flex items-center gap-4">
-                          <div className={`w-10 h-10 rounded-xl flex items-center justify-center font-black text-sm ${
-                            selectedOption === index
-                              ? 'bg-emerald-500 text-white shadow-lg shadow-emerald-500/40'
-                              : isDarkMode 
-                                ? 'bg-white/5 text-gray-400'
-                                : 'bg-gray-200 text-gray-500'
-                          }`}>
-                            {String.fromCharCode(65 + index)}
-                          </div>
-                          <span className={`text-base font-medium ${selectedOption === index ? (isDarkMode ? 'text-white' : 'text-emerald-700') : (isDarkMode ? 'text-gray-300' : 'text-gray-700')}`}>
-                            {option}
-                          </span>
-                        </div>
-                      </button>
-                    ))}
-                  </div>
-                </div>
-
-                {showExplanation && (
-                  <div className={`p-6 rounded-2xl mb-8 border ${
-                    isCorrect 
-                      ? 'bg-emerald-500/10 border-emerald-500/20' 
-                      : 'bg-red-500/10 border-red-500/20'
-                  }`}>
-                    <div className="flex items-start gap-4">
-                      <div className={`p-2 rounded-lg ${isCorrect ? 'bg-emerald-500/20 text-emerald-500' : 'bg-red-500/20 text-red-500'}`}>
-                         {isCorrect ? <Award size={20} /> : <XCircle size={20} />}
-                      </div>
-                      <div>
-                        <p className={`text-sm font-black uppercase tracking-wider mb-2 ${isCorrect ? 'text-emerald-500' : 'text-red-500'}`}>
-                          {isCorrect ? "Perfectly Answered" : "Incorrect Analysis"}
-                        </p>
-                        <p className={`text-sm leading-relaxed font-medium ${isDarkMode ? 'text-gray-300' : 'text-gray-600'}`}>
-                          {currentQuestion.explanation}
-                        </p>
-                      </div>
+                  {attempt && (
+                    <div className={`text-xs px-3 py-2 rounded-xl ${isDarkMode ? 'bg-white/5 text-gray-400' : 'bg-gray-50 text-gray-600'}`}>
+                      Last score: <span className="font-bold text-emerald-500">{attempt.percentage?.toFixed(1)}%</span>
                     </div>
-                  </div>
-                )}
-                
-                <div className="flex justify-between items-center pt-8 border-t border-white/5">
-                  <button
-                    onClick={prevQuestion}
-                    disabled={currentQuestionIndex === 0}
-                    className={`flex items-center gap-2 px-6 py-3 rounded-xl font-bold ${
-                      currentQuestionIndex === 0 
-                        ? 'opacity-20 cursor-not-allowed' 
-                        : `text-gray-400 hover:text-emerald-500 active:scale-95`
-                    }`}
-                  >
-                    <ChevronLeft size={20} />
-                    <span>Back</span>
+                  )}
+                  <button disabled={taking} onClick={() => handleStartTest(test)}
+                    className="mt-auto w-full py-3 bg-emerald-500 text-white rounded-xl font-bold text-sm hover:bg-emerald-400 disabled:opacity-60 flex items-center justify-center gap-2">
+                    {taking ? <Loader2 size={16} className="animate-spin" /> : null}
+                    {attempt?.status === 'SUBMITTED' ? 'Retake' : 'Start Test'}
                   </button>
-                  
-                  <div className="flex gap-3">
-                    {!showExplanation ? (
-                      <button
-                        onClick={checkAnswer}
-                        disabled={selectedOption === null}
-                        className={`px-10 py-3 rounded-xl font-black tracking-wider shadow-xl active:scale-95 uppercase text-xs ${
-                          selectedOption === null 
-                            ? 'bg-gray-800 text-gray-600 opacity-50 cursor-not-allowed' 
-                            : 'bg-emerald-500 text-white shadow-emerald-500/20 hover:bg-emerald-400'
-                        }`}
-                      >
-                        Confirm
-                      </button>
-                    ) : (
-                      <button
-                        onClick={nextQuestion}
-                        disabled={currentQuestionIndex === currentQuestions.length - 1}
-                        className={`flex items-center gap-2 px-10 py-3 rounded-xl font-black tracking-wider shadow-xl active:scale-95 uppercase text-xs ${
-                          currentQuestionIndex === currentQuestions.length - 1
-                            ? (isDarkMode ? 'bg-gray-800 text-gray-600' : 'bg-gray-100 text-gray-400') + ' opacity-50 cursor-not-allowed'
-                            : 'bg-blue-600 text-white shadow-blue-500/20 hover:bg-blue-500'
-                        }`}
-                      >
-                        <span>Next</span>
-                        <ChevronRight size={18} />
-                      </button>
-                    )}
-                  </div>
                 </div>
-             </div>
+              );
+            })}
           </div>
         )}
       </div>
-
-      {/* Locked Overlay */}
-      {!user && (
-        <div className="absolute inset-0 z-50 flex items-center justify-center p-6">
-           <div className={`absolute inset-0 ${isDarkMode ? 'bg-black/60' : 'bg-white/60'} backdrop-blur-[2px]`}></div>
-           <div className="relative flex flex-col items-center">
-              <div className="w-40 h-40 relative flex items-center justify-center">
-                 <div className="absolute inset-0 bg-emerald-500/20 blur-[60px] rounded-full"></div>
-                 <div className="w-24 h-24 bg-[#1a1a1c] border border-white/10 rounded-[32px] flex items-center justify-center relative shadow-2xl">
-                    <Lock size={48} className="text-emerald-500" />
-                 </div>
-              </div>
-              <div className="text-center mt-6">
-                 <p className="text-gray-400 max-w-sm font-medium">Please sign in to your dashboard to unlock advanced practice modules and performance tracking.</p>
-                 <button 
-                  onClick={() => window.location.href = '/login'}
-                  className="mt-8 px-10 py-4 bg-emerald-500 text-white rounded-2xl font-black tracking-widest text-xs uppercase shadow-xl shadow-emerald-500/30 hover:bg-emerald-400"
-                 >
-                    Login Now
-                 </button>
-              </div>
-           </div>
-        </div>
-      )}
     </div>
   );
 };

@@ -91,9 +91,10 @@ const CompletedClasses: React.FC = () => {
                 }
 
                 let apiUrl = "";
-                if (role === "jr_lecturer") {
+                const normalizedRole = role.toLowerCase();
+                if (normalizedRole === "jr_lecturer") {
                     apiUrl = `${import.meta.env.VITE_API_URL}/api/staff/mydoubtclasses`;
-                } else if (role === "main_lecturer") {
+                } else if (normalizedRole === "main_lecturer" || normalizedRole === "teacher") {
                     apiUrl = `${import.meta.env.VITE_API_URL}/api/staff/myclasses`;
                 } else {
                     apiUrl = `${import.meta.env.VITE_API_URL}/api/staff/myclasses`;

@@ -228,16 +228,21 @@ export default function PlanCard({
         </span>
       </div>
 
-      {originalPrice && (
-        <div className="mb-1">
-          <span className="text-[14px] text-gray-400 line-through mr-2">
+      {originalPrice && originalPrice > 0 && (
+        <div className="mb-1 flex items-center gap-2">
+          <span className="text-[14px] text-gray-400 line-through">
             {price.split(" ")[0]} {originalPrice}
           </span>
           <span className="text-[12px] text-green-400 font-semibold">
-            {Math.round(
-              (1 - parseInt(price.split(" ")[1]) / originalPrice) * 100
-            )}
-            % off
+            {(() => {
+              const currentPrice = parseFloat(price.replace(/[^0-9.]/g, ''));
+              if (!isNaN(currentPrice) && originalPrice > currentPrice) {
+                const percent = Math.round((1 - currentPrice / originalPrice) * 100);
+                const savings = originalPrice - currentPrice;
+                return `${percent}% off (Save ${price.split(" ")[0]} ${savings})`;
+              }
+              return "";
+            })()}
           </span>
         </div>
       )}

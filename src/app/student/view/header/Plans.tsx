@@ -620,7 +620,7 @@ import BiologyIcon from "./icons/biology.png";
 import ZoologyIcon from "./icons/zoology.png";
 // import LoginPanel from "../login";
 import Checkout from "./checkout_and_payment/Checkout";
-import axios from "axios";
+import api from "../../../auth/api";
 
 export default function Plans() {
   const { isLoggedIn, user } = useAuth();
@@ -642,11 +642,11 @@ export default function Plans() {
   const [apiPlans, setApiPlans] = useState<any[]>([]);
 
   const subjectIdMap: { [key: string]: string } = {
-    "Chemistry": "16",
-    "Physics": "15",
-    "Maths": "15",
-    "Biology": "17",
-    "Zoology": "17"
+    "Chemistry": "1",
+    "Physics": "2",
+    "Maths": "2",
+    "Biology": "3",
+    "Zoology": "3"
   };
 
   useEffect(() => {
@@ -669,76 +669,58 @@ export default function Plans() {
   useEffect(() => {
     const checkUserPlan = async () => {
       setLoading(true);
-      console.log("Checking user plan... LoggedIn:", isLoggedIn);
 
-      const fetchPublicPlans = async () => {
+      const fetchPlans = async (token?: string) => {
         try {
-          console.log("Fetching public plans from https://lms.hawc.in/api/allplans");
-          const publicResponse = await axios.get(`${import.meta.env.VITE_API_URL}/api/allplans`);
-          console.log("Public plans response:", publicResponse.data);
-          if (publicResponse.data.success && publicResponse.data.data.subscription_plans) {
-            console.log("Setting API plans:", publicResponse.data.data.subscription_plans);
-            setApiPlans(publicResponse.data.data.subscription_plans);
+          const url = token
+            ? `${import.meta.env.VITE_API_URL}/api/student/allplans`
+            : `${import.meta.env.VITE_API_URL}/api/allplans`;
+
+          const config = token ? { headers: { Authorization: `Bearer ${token}` } } : {};
+          const response = await api.get(url, config);
+
+          if (response.data.status) {
+            setApiPlans(response.data.plans || response.data.data?.subscription_plans || []);
           }
         } catch (error) {
-          console.error("Error fetching public plans:", error);
-          // Fallback to HTTP if HTTPS fails
-          try {
-            console.log("Retrying with HTTP...");
-            const publicResponseHTTP = await axios.get("http://lms.hawc.in/api/allplans");
-            if (publicResponseHTTP.data.success && publicResponseHTTP.data.data.subscription_plans) {
-              setApiPlans(publicResponseHTTP.data.data.subscription_plans);
-            }
-          } catch (retryError) {
-            console.error("HTTP retry failed:", retryError);
+          console.error("Error fetching plans:", error);
+          if (token) {
+            console.log("Retrying with public plans due to error...");
+            await fetchPlans(); // Retry without token
           }
         }
       };
 
       if (!isLoggedIn || !user) {
-        await fetchPublicPlans();
+        // For public plans, the same endpoint might work or needs fallback
+        await fetchPlans();
         setLoading(false);
         return;
       }
 
       try {
         const bearerToken = user.token;
-        const response = await axios.get(
-          `${import.meta.env.VITE_API_URL}/api/student/allplans`,
-          {
-            headers: { Authorization: `Bearer ${bearerToken}` },
-          }
+
+        // 1. Check Subscriptions
+        const subResponse = await api.get(
+          `${import.meta.env.VITE_API_URL}/api/student/subscriptions`
         );
 
-        if (response.data.success) {
-          const apiData = response.data.data;
-          const activeSub = apiData.active_subscription;
-          const hasActive = activeSub && activeSub.is_active;
-
-          if (hasActive) {
+        if (subResponse.data.status && subResponse.data.data && subResponse.data.data.length > 0) {
+          const activeSub = subResponse.data.data.find((s: any) => s.is_active);
+          if (activeSub) {
             setHasActivePlan(activeSub);
-          } else {
-            setHasActivePlan(null);
+            setLoading(false);
+            return;
           }
-
-          if (!hasActive) {
-            if (apiData.subscription_plans && apiData.subscription_plans.length > 0) {
-              setApiPlans(apiData.subscription_plans);
-            } else {
-              console.log("Logged in but no student specific plans found, falling back to public plans");
-              await fetchPublicPlans();
-            }
-          }
-        } else {
-          setHasActivePlan(false);
-          console.log("Student plans API success=false, falling back to public plans");
-          await fetchPublicPlans();
         }
+
+        // 2. Fetch All Plans if no active subscription
+        await fetchPlans(bearerToken);
+
       } catch (error) {
         console.error("Error checking user plan:", error);
-        setHasActivePlan(false);
-        console.log("Error checking user plan, falling back to public plans");
-        await fetchPublicPlans();
+        await fetchPlans();
       } finally {
         setLoading(false);
       }
@@ -749,36 +731,31 @@ export default function Plans() {
 
   useEffect(() => {
     if (apiPlans.length > 0) {
-      const subjectCount = selectedSubjects.length;
-      const uiPlans = apiPlans.map((p: any) => {
-        let priceStr = "0";
-        let originalPriceStr = "0";
+      // Filter based on Ads/Premium selection
+      const isWithAd = planType === 'stranded';
 
-        if (subjectCount === 1) {
-          priceStr = planType === 'stranded' ? p.amount_single_subjects_with_ad : p.amount_single_subjects_without_ad;
-          originalPriceStr = p.amount_single_subjects_without_ad;
-        } else if (subjectCount === 2) {
-          priceStr = planType === 'stranded' ? p.amount_dual_subjects_with_ad : p.amount_dual_subjects_without_ad;
-          originalPriceStr = p.amount_dual_subjects_without_ad;
-        } else {
-          // 3 or more subjects
-          priceStr = planType === 'stranded' ? p.amount_all_subjects_with_ad : p.amount_all_subjects_without_ad;
-          originalPriceStr = p.amount_all_subjects_without_ad;
-        }
+      const filteredPlans = apiPlans.filter((p: any) => p.is_with_ad === isWithAd);
+
+      const uiPlans = filteredPlans.map((p: any) => {
+        const currencySymbol = p.pricing?.currency === "INR" ? "₹" : (p.pricing?.currency || "₹");
+        const discountedPrice = p.pricing?.discounted_amount || 0;
+        const basePrice = p.pricing?.base_amount || 0;
+        const discountPercent = p.pricing?.discount_percentage || 0;
 
         return {
           id: String(p.id),
           name: p.title,
-          price: parseFloat(priceStr),
-          currency: p.currency === "INR" ? "₹" : p.currency,
-          originalPrice: parseFloat(originalPriceStr),
-          discountText: "",
-          perks: [p.description, "Access to all subjects", "Live classes"],
+          price: `${currencySymbol} ${discountedPrice}`,
+          numericPrice: discountedPrice,
+          currency: currencySymbol,
+          originalPrice: basePrice,
+          discountText: discountPercent > 0 ? `${discountPercent}% OFF` : "",
+          perks: p.features || ["Access to all subjects", "Live classes"],
           raw: p
         };
       });
-      setPlans(uiPlans);
 
+      setPlans(uiPlans);
     }
   }, [planType, isLoggedIn, apiPlans, selectedSubjects]);
 
@@ -901,28 +878,21 @@ export default function Plans() {
   };
 
   const calculateBasePrice = () => {
-    if (!selectedPlan || !selectedBoardGrade) return 0;
-    if (selectedPlan.price === 0) return 0;
-    if ((selectedPlan as any).raw) {
-      const p = (selectedPlan as any).raw;
-      const subjectCount = selectedSubjects.length;
-      let priceStr = "0";
-
-      if (planType === "stranded") {
-        if (subjectCount === 1) priceStr = p.amount_single_subjects_with_ad;
-        else if (subjectCount === 2) priceStr = p.amount_dual_subjects_with_ad;
-        else priceStr = p.amount_all_subjects_with_ad;
-      } else {
-        if (subjectCount === 1) priceStr = p.amount_single_subjects_without_ad;
-        else if (subjectCount === 2) priceStr = p.amount_dual_subjects_without_ad;
-        else priceStr = p.amount_all_subjects_without_ad;
-      }
-      return parseFloat(priceStr);
-    }
-
-
-
-    return 0;
+    if (!selectedPlan) return 0;
+    
+    const subjectCount = selectedSubjects.length;
+    const basePrice = selectedPlan.numericPrice || 0;
+    
+    if (subjectCount === 0) return 0;
+    
+    // Tiered pricing logic
+    // 1 subject: 45% of total
+    // 2 subjects: 70% of total
+    // 3+ subjects: 100% of total
+    
+    if (subjectCount === 1) return Math.round(basePrice * 0.45);
+    if (subjectCount === 2) return Math.round(basePrice * 0.70);
+    return basePrice;
   };
 
   const calculateTotalPrice = () => {
@@ -995,75 +965,122 @@ export default function Plans() {
 
   if (hasActivePlan) {
     const activeSub = hasActivePlan as any;
+    const expiryDate = new Date(activeSub.subscription_expiry_date);
+    const today = new Date();
+    const totalDays = 365; // Assuming annual for progress bar logic, or fetch from plan
+    const daysRemaining = Math.max(0, Math.ceil((expiryDate.getTime() - today.getTime()) / (1000 * 60 * 60 * 24)));
+    const progress = Math.min(100, Math.max(0, (daysRemaining / totalDays) * 100));
 
     return (
-      <div className={`flex flex-col md:px-4 sm:px-8 xl:px-20 min-h-screen items-center justify-center ${isDarkMode ? "bg-transparent" : "bg-white"}`}>
-        <div className="flex flex-col items-center w-full max-w-md">
-          {/* <div className="mb-8 relative">
-            <div className="absolute inset-0 bg-blue-100 rounded-full animate-ping opacity-75"></div>
-            <div className="relative w-20 h-20 bg-gradient-to-r from-[#65c7f7] to-[#024a6d] rounded-full flex items-center justify-center shadow-lg">
-              <svg className="w-10 h-10 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 a9 9 0 0118 0z" />
+      <div className={`flex flex-col md:px-4 sm:px-8 xl:px-20 min-h-screen items-center justify-center p-6 mb-32 transition-colors duration-500 ${isDarkMode ? "bg-transparent" : "bg-slate-50"}`}>
+        <div className="w-full max-w-2xl animate-fade-in-up">
+
+          {/* Header Section */}
+          <div className="text-center mb-10">
+            <div className="inline-block p-3 rounded-2xl bg-blue-500/10 mb-4">
+              <svg className="w-12 h-12 text-[#65c7f7]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.5" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" />
               </svg>
             </div>
-          </div> */}
+            <h2 className={`text-4xl md:text-5xl font-black mb-3 ${isDarkMode ? "text-white" : "text-slate-900"}`}>
+              Premium Access Active
+            </h2>
+            <p className={`${isDarkMode ? "text-slate-400" : "text-slate-500"} text-lg max-w-md mx-auto`}>
+              Welcome back! Your academic journey is powered by HAWC Premium.
+            </p>
+          </div>
 
-          <h2 className={`text-3xl md:text-4xl font-extrabold mb-8 text-center ${isDarkMode ? "text-white" : "text-gray-900"}`}>
-            Welcome Back!
-          </h2>
+          {/* Premium Glass Card */}
+          <div className="relative group">
+            <div className="absolute -inset-1 bg-gradient-to-r from-[#65c7f7] to-[#024a6d] rounded-[32px] blur opacity-25 group-hover:opacity-50 transition duration-1000 group-hover:duration-200"></div>
 
-          {/* Premium Card Design */}
-          <div className="w-full relative overflow-hidden rounded-3xl shadow-2xl transition-all hover:scale-[1.02] duration-300">
+            <div className={`relative overflow-hidden rounded-[30px] border shadow-2xl p-8 md:p-12 transition-all duration-300 ${
+              isDarkMode 
+                ? "border-white/10 bg-gradient-to-br from-slate-900/90 to-black/90 backdrop-blur-2xl" 
+                : "border-white bg-white/80 backdrop-blur-2xl shadow-slate-200/50"
+            }`}>
 
-            {/* Background Gradient */}
-            <div className="absolute inset-0 bg-gradient-to-br from-[#024a6d] via-[#035d87] to-[#65c7f7]"></div>
+              {/* Mesh Gradient Background */}
+              <div className="absolute top-0 right-0 -translate-y-1/2 translate-x-1/2 w-64 h-64 bg-[#65c7f7]/10 rounded-full blur-3xl"></div>
 
-            {/* Decorative Circles */}
-            <div className="absolute -top-10 -right-10 w-40 h-40 bg-white opacity-10 rounded-full blur-2xl"></div>
-            <div className="absolute -bottom-10 -left-10 w-40 h-40 bg-[#65c7f7] opacity-20 rounded-full blur-3xl"></div>
+              <div className="flex flex-col md:flex-row md:items-center justify-between gap-8">
+                <div className="flex-1">
+                  <div className="flex items-center gap-3 mb-4">
+                    <span className="px-3 py-1 rounded-full bg-green-500/20 text-green-400 text-xs font-bold uppercase tracking-wider">
+                      Active Now
+                    </span>
+                    <span className={`text-sm ${isDarkMode ? "text-gray-500" : "text-gray-400"}`}>
+                      Ref: {activeSub.subscription_code}
+                    </span>
+                  </div>
 
-            <div className="relative p-8 flex flex-col items-center text-white">
+                  <h3 className={`text-5xl font-bold mb-4 ${isDarkMode ? "text-white" : "text-gray-900"}`}>
+                    {activeSub.plan?.title || "Premium Member"}
+                  </h3>
 
-              <div className="inline-block px-4 py-1.5 rounded-full bg-white/20 backdrop-blur-sm border border-white/30 text-xs font-bold tracking-widest uppercase mb-6 shadow-sm">
-                Active Subscription
+                  <div className="flex items-center gap-6 mt-8">
+                    <div>
+                      <p className={`text-xs uppercase tracking-widest ${isDarkMode ? "text-gray-500" : "text-gray-400"} mb-1 font-bold`}>Expires On</p>
+                      <p className={`text-xl font-bold ${isDarkMode ? "text-white" : "text-gray-900"}`}>
+                        {expiryDate.toLocaleDateString('en-IN', { day: 'numeric', month: 'long', year: 'numeric' })}
+                      </p>
+                    </div>
+                    <div className={`w-px h-10 ${isDarkMode ? "bg-white/10" : "bg-gray-200"}`}></div>
+                    <div>
+                      <p className={`text-xs uppercase tracking-widest ${isDarkMode ? "text-gray-500" : "text-gray-400"} mb-1 font-bold`}>Days Left</p>
+                      <p className="text-xl font-bold text-[#65c7f7]">{daysRemaining} Days</p>
+                    </div>
+                  </div>
+                </div>
+
+                {/* Circular Progress (Mobile Friendly) */}
+                <div className="relative flex-shrink-0 w-32 h-32 flex items-center justify-center">
+                  <svg className="w-full h-full transform -rotate-90">
+                    <circle cx="64" cy="64" r="58" stroke="currentColor" strokeWidth="8" fill="transparent" className={`${isDarkMode ? "text-white/5" : "text-gray-100"}`} />
+                    <circle cx="64" cy="64" r="58" stroke="currentColor" strokeWidth="8" fill="transparent" strokeDasharray={364.4} strokeDashoffset={364.4 - (364.4 * progress) / 100} strokeLinecap="round" className="text-[#65c7f7] transition-all duration-1000 ease-out" />
+                  </svg>
+                  <div className="absolute flex flex-col items-center">
+                    <span className={`text-2xl font-black ${isDarkMode ? "text-white" : "text-gray-900"}`}>{Math.round(progress)}%</span>
+                    <span className="text-[10px] uppercase font-bold text-gray-500">Remaining</span>
+                  </div>
+                </div>
               </div>
 
-              <h3 className="text-3xl font-bold text-center mb-2 leading-tight">
-                {activeSub.subscription_type?.title || "Premium Member"}
-              </h3>
-
-              <p className="text-blue-100 text-sm mb-8 font-medium">
-                Unlock your potential with full access
-              </p>
-
-              <div className="w-full border-t border-white/20 my-2"></div>
-
-              <div className="w-full flex justify-between items-center mt-6">
-                <div className="flex flex-col">
-                  <span className="text-blue-200 text-xs uppercase tracking-wider font-semibold">Valid Until</span>
-                  <span className="text-lg font-bold">
-                    {new Date(activeSub.subscription_expiry_date).toLocaleDateString('en-IN', {
-                      day: 'numeric', month: 'short', year: 'numeric'
-                    })}
-                  </span>
-                </div>
-                <div className="h-10 w-10 bg-white/20 rounded-full flex items-center justify-center backdrop-blur-md">
-                  <svg className="w-5 h-5 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
-                  </svg>
+              {/* Perks Unlocked Section */}
+              <div className={`mt-12 p-8 rounded-3xl ${isDarkMode ? "bg-white/5" : "bg-slate-50/50"} border ${isDarkMode ? "border-white/5" : "border-slate-100"}`}>
+                <p className={`text-[10px] uppercase tracking-widest font-black mb-6 ${isDarkMode ? "text-slate-500" : "text-slate-400"}`}>Privileges Unlocked</p>
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-y-4 gap-x-8">
+                  {["Ad-free Content", "Live Interactive Classes", "Priority Resolution", "Personalized Insights"].map((perk) => (
+                    <div key={perk} className="flex items-center gap-3">
+                      <div className="w-6 h-6 rounded-full bg-emerald-500/10 flex items-center justify-center border border-emerald-500/20">
+                        <svg className="w-3.5 h-3.5 text-emerald-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="3" d="M5 13l4 4L19 7" />
+                        </svg>
+                      </div>
+                      <span className={`text-sm font-medium ${isDarkMode ? "text-slate-400" : "text-slate-600"}`}>{perk}</span>
+                    </div>
+                  ))}
                 </div>
               </div>
             </div>
           </div>
-          <button
-            onClick={() => window.location.href = "/"}
-            className="mt-10 w-full max-w-xs px-8 py-4 bg-[#65c7f7] text-[#024a6d] text-lg font-bold rounded-2xl hover:bg-[#5bc0f0] hover:shadow-lg hover:-translate-y-1 transition-all duration-300 flex items-center justify-center gap-2"
-          >
-            <span>Continue Learning</span>
-            <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M13 7l5 5m0 0l-5 5m5-5H6" />
-            </svg>
-          </button>
+
+          <div className="mt-12 flex flex-col sm:flex-row items-center justify-center gap-4">
+            <button
+              onClick={() => window.location.href = "/"}
+              className="group w-full sm:w-auto px-10 py-5 bg-[#65c7f7] text-[#024a6d] text-lg font-black rounded-2xl hover:bg-[#5bc0f0] hover:shadow-[0_0_30px_rgba(101,199,247,0.3)] transition-all duration-300 flex items-center justify-center gap-3 overflow-hidden relative"
+            >
+              <span className="relative z-10">Start Learning Now</span>
+              <svg className="w-5 h-5 relative z-10 group-hover:translate-x-1 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2.5" d="M13 7l5 5m0 0l-5 5m5-5H6" />
+              </svg>
+              <div className="absolute inset-0 bg-white/20 -translate-x-full group-hover:translate-x-0 transition-transform duration-500"></div>
+            </button>
+
+            <button className={`w-full sm:w-auto px-10 py-5 border ${isDarkMode ? "border-white/10 text-white hover:bg-white/5" : "border-gray-200 text-gray-700 hover:bg-gray-50"} text-lg font-bold rounded-2xl transition-all`}>
+              Manage Subscription
+            </button>
+          </div>
 
         </div>
       </div>

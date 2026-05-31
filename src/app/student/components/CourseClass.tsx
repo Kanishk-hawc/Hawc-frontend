@@ -1,7 +1,7 @@
-import React, { useRef, useEffect, useState } from "react";
+import React, { useState, useEffect } from "react";
 import { useLocation, useHistory } from "react-router-dom";
 import { FaShareAlt, FaDownload, FaPlay, FaTimes, FaWhatsapp, FaFacebook, FaTelegram, FaInstagram, FaHeart, FaClock, FaStar, FaGlobe } from "react-icons/fa";
-import Recommendation from "../cards/SampleRandomCards";
+import Recommendations from "./Recommendations";
 import maths from "../assets/images/maths.jpg";
 
 interface CourseState {
@@ -23,11 +23,11 @@ interface CourseClassProps {
 const CourseClass: React.FC<CourseClassProps> = ({ isDarkMode }) => {
   const location = useLocation<CourseState | undefined>();
   const history = useHistory();
-  const videoRef = useRef<HTMLVideoElement>(null);
   const [sharePopup, setSharePopup] = useState(false);
   const [isWishlisted, setIsWishlisted] = useState(false);
   const [showImage, setShowImage] = useState(true);
   const [isMobile, setIsMobile] = useState(false);
+  const [isWatching, setIsWatching] = useState(false);
   const state = location.state;
   const currentUrl = window.location.href;
 
@@ -48,23 +48,16 @@ const CourseClass: React.FC<CourseClassProps> = ({ isDarkMode }) => {
     }, []);
 
   useEffect(() => {
-    const timer = setTimeout(() => setShowImage(false), 3000);
-    return () => clearTimeout(timer);
-  }, []);
-
-  useEffect(() => {
-    if (showImage || !state?.videoUrl) return;
-    const video = videoRef.current;
-    if (!video) return;
-
-    video.src = state.videoUrl;
-    video.play().catch(() => {});
-  }, [showImage, state?.videoUrl]);
+    if (!isWatching) {
+      const timer = setTimeout(() => setShowImage(false), 3000);
+      return () => clearTimeout(timer);
+    }
+  }, [isWatching]);
 
   const navigateToVideoPlayer = () => {
-    history.push("/play", { ...state });
+    setIsWatching(true);
+    setShowImage(false);
   };
-  
 
   const shareOnSocialMedia = (platform: string) => {
     const shareText = `Check out this course: ${state?.topicName || 'Amazing course'}`;
@@ -108,7 +101,7 @@ const CourseClass: React.FC<CourseClassProps> = ({ isDarkMode }) => {
     <div className="min-h-screen mt-3 flex flex-col">
       {!isMobile && (
         <div className="relative w-full" style={{ height: "85vh" }}>
-          {showImage && (
+          {showImage && !isWatching && (
             <img
               src={maths}
               alt="Course Preview"
@@ -117,83 +110,85 @@ const CourseClass: React.FC<CourseClassProps> = ({ isDarkMode }) => {
             />
           )}
           {!showImage && (
-            <video
-              ref={videoRef}
-              autoPlay
-              loop
-              muted
-              playsInline
-              className="absolute top-0 left-0 w-full h-full object-cover rounded-md"
-              style={{
-                transform: 'translateZ(0)',
-                backfaceVisibility: 'hidden',
-                outline: 'none',
-                border: 'none',
-                transition: "opacity 0.5s"
-              }}
-            />
+            <div className="absolute top-0 left-0 w-full h-full rounded-md overflow-hidden bg-black">
+              {state?.videoUrl && (
+                <video 
+                  className="w-full h-full object-contain"
+                  autoPlay={true} 
+                  src={state.videoUrl} 
+                  muted={!isWatching} 
+                  controls={isWatching}
+                  controlsList="nodownload"
+                  playsInline
+                />
+              )}
+            </div>
           )}
 
-          <div className="absolute inset-0 bg-gradient-to-r from-black/70 via-black/50 to-transparent rounded-md"></div>
+          {!isWatching && (
+            <div className="absolute inset-0 bg-gradient-to-r from-black/70 via-black/50 to-transparent rounded-md pointer-events-none"></div>
+          )}
 
-          <div className="relative z-10 flex flex-col justify-end h-full p-6 md:p-12 text-white max-w-2xl space-y-4" style={{ bottom: "100px", left: 30 }}>
-            <p className="text-xs opacity-80">{state.subjectName}</p>
-            <h1 className="text-3xl md:text-5xl font-bold leading-tight">{state.topicName}</h1>
-            <p className="text-sm opacity-80">Chapter {state.chapterNumber || 1}</p>
-            
-            <div className="flex items-center gap-4 text-sm opacity-80 mt-2">
-              <div className="flex items-center gap-2">
-                <h1 className="mr-3">{state.date || '2011'}</h1>
-                <FaClock /> <span>{state.duration}</span>
-                <h1 className="ml-3">1.6k views</h1>
+          {!isWatching && (
+            <div className="relative z-10 flex flex-col justify-end h-full p-6 md:p-12 text-white max-w-2xl space-y-4" style={{ bottom: "100px", left: 30 }}>
+              <p className="text-xs opacity-80">{state.subjectName}</p>
+              <h1 className="text-3xl md:text-5xl font-bold leading-tight">{state.topicName}</h1>
+              <p className="text-sm opacity-80">Chapter {state.chapterNumber || 1}</p>
+              
+              <div className="flex items-center gap-4 text-sm opacity-80 mt-2">
+                <div className="flex items-center gap-2">
+                  <h1 className="mr-3">{state.date || '2011'}</h1>
+                  <FaClock /> <span>{state.duration}</span>
+                  <h1 className="ml-3">1.6k views</h1>
+                </div>
               </div>
-            </div>
 
-            <h2 className="mt-4 flex items-center gap-2">
-              <FaGlobe /> English (US)
-            </h2>
+              <h2 className="mt-4 flex items-center gap-2">
+                <FaGlobe /> English (US)
+              </h2>
 
-            <div className="flex items-center gap-2 mt-2">
-              {[...Array(state.rating || 5)].map((_, i) => (
-                <FaStar key={i} className="text-yellow-400" />
-              ))}
-            </div>
+              <div className="flex items-center gap-2 mt-2">
+                {[...Array(state.rating || 5)].map((_, i) => (
+                  <FaStar key={i} className="text-yellow-400" />
+                ))}
+              </div>
 
-            <p className="mt-4 text-sm opacity-80 leading-relaxed">
-              Sample description: Lorem ipsum dolor sit amet, consectetur adipiscing elit. 
-              Phasellus nec iaculis mauris.
-            </p>
+              <p className="mt-4 text-sm opacity-80 leading-relaxed">
+                Sample description: Lorem ipsum dolor sit amet, consectetur adipiscing elit. 
+                Phasellus nec iaculis mauris.
+              </p>
 
-            <div className="mt-4 flex items-center gap-4 flex-wrap">
-              <button 
-                onClick={navigateToVideoPlayer}
-                className="flex items-center gap-2 bg-red-600 hover:bg-red-700 px-4 py-2 rounded"
-              >
-                <FaPlay />
-                Start Watch
-              </button>
-
-              <button 
-                className="flex items-center gap-2 bg-gray-700 hover:bg-gray-800 px-4 py-2 rounded"
-                onClick={() => setIsWishlisted(!isWishlisted)}
-              >
-                <FaHeart className={isWishlisted ? "text-red-500" : "text-white"} />
-                Wishlist
-              </button>
-
-              <div className="flex items-center gap-2 ml-4 relative">
-                <button
-                  className="p-2 hover:bg-gray-800 rounded-full"
-                  onClick={() => setSharePopup(!sharePopup)}
+              <div className="mt-4 flex items-center gap-4 flex-wrap">
+                <button 
+                  onClick={navigateToVideoPlayer}
+                  className="flex items-center gap-2 bg-red-600 hover:bg-red-700 px-4 py-2 rounded"
                 >
-                  <FaShareAlt size={18} />
+                  <FaPlay />
+                  Start Watch
                 </button>
-                <button className="p-2 hover:bg-gray-800 rounded-full">
-                  <FaDownload size={18} />
+
+                <button 
+                  className="flex items-center gap-2 bg-gray-700 hover:bg-gray-800 px-4 py-2 rounded"
+                  onClick={() => setIsWishlisted(!isWishlisted)}
+                >
+                  <FaHeart className={isWishlisted ? "text-red-500" : "text-white"} />
+                  Wishlist
                 </button>
+
+                <div className="flex items-center gap-2 ml-4 relative">
+                  <button
+                    className="p-2 hover:bg-gray-800 rounded-full"
+                    onClick={() => setSharePopup(!sharePopup)}
+                  >
+                    <FaShareAlt size={18} />
+                  </button>
+                  <button className="p-2 hover:bg-gray-800 rounded-full">
+                    <FaDownload size={18} />
+                  </button>
+                </div>
               </div>
             </div>
-          </div>
+          )}
         </div>
       )}
 
@@ -203,21 +198,26 @@ const CourseClass: React.FC<CourseClassProps> = ({ isDarkMode }) => {
             className="w-full h-48 bg-black flex items-center justify-center relative"
             onClick={navigateToVideoPlayer}
           >
-            {showImage ? (
+            {showImage && !isWatching ? (
               <img
                 src={maths}
                 alt="Course Preview"
                 className="h-full w-full object-contain"
               />
             ) : (
-              <video
-                ref={videoRef}
-                autoPlay
-                loop
-                muted
-                playsInline
-                className="h-full w-full object-contain"
-              />
+              <div className="h-full w-full bg-black">
+                {state?.videoUrl && (
+                  <video 
+                    className="w-full h-full object-contain"
+                    autoPlay={true} 
+                    src={state.videoUrl} 
+                    muted={!isWatching} 
+                    controls={isWatching}
+                    controlsList="nodownload"
+                    playsInline
+                  />
+                )}
+              </div>
             )}
           </div>
           
@@ -280,7 +280,7 @@ const CourseClass: React.FC<CourseClassProps> = ({ isDarkMode }) => {
       )}
 
       <div className="flex-grow py-6 md:py-8 relative bottom-20 mt-12 md:mt-0 md:bottom-0">
-        <Recommendation isDarkMode={isDarkMode} />
+        <Recommendations isDarkMode={isDarkMode} />
       </div>
       
       {sharePopup && (

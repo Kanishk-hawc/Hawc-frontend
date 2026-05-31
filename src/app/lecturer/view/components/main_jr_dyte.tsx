@@ -1,12 +1,12 @@
 import React, { useEffect, useState, useRef } from "react";
-import axios from "axios";
-// import { LiveKitRoom, VideoConference } from "@livekit/components-react";
 import { LiveKitRoom } from "@livekit/components-react";
-import { GoogleMeetLayout } from "../../../meetingLayout/MeetLayout";
+// @ts-ignore
+import { GoogleMeetLayoutJr } from "../../../meetingLayout/MeetLayoutJr";
 import "@livekit/components-styles";
 import { X, HelpCircle, ArrowLeft } from "lucide-react";
 import { useHistory, useLocation } from "react-router-dom";
-import logo from "./assets/logo.png";
+
+import api from "../../../auth/api";
 
 interface ClassInfo {
   id: number;
@@ -20,10 +20,6 @@ interface ClassInfo {
   main_token: string;
   preset: string;
   main_preset: string;
-}
-
-interface TokenResponse {
-  token: string;
 }
 
 const LiveKitMeetingPage: React.FC = () => {
@@ -40,76 +36,49 @@ const LiveKitMeetingPage: React.FC = () => {
   const history = useHistory();
   const location = useLocation();
   const classInfo = location.state as ClassInfo;
-  const serverUrl = import.meta.env.VITE_LIVEKIT_URL || "wss://your-livekit-server.io";
+  const serverUrl = import.meta.env.VITE_LIVEKIT_URL;
 
   useEffect(() => {
-    const generateLiveKitToken = async () => {
+    const fetchToken = async () => {
       if (!classInfo) {
         setError("No class data found");
         setLoading(false);
         return;
       }
 
-      try {
-        console.log("Generating LiveKit token with meetingId:", classInfo.main_meetingId);
-        console.log("Using auth token from classInfo");
+      // If the token is already in the classInfo (as suggested by the user for other components)
+      const providedToken = classInfo.main_token || (Array.isArray(classInfo.token) ? classInfo.token[0] : classInfo.token);
+      
+      if (providedToken && providedToken !== "null") {
+        console.log("✅ Using provided token for LiveKit");
+        setLkToken(providedToken as string);
+        setMeetingId(classInfo.main_meetingId || classInfo.meetingId);
+        setLoading(false);
+        return;
+      }
 
-        // Use the correct endpoint for LiveKit token generation
-        const response = await axios.post<TokenResponse>(
-          "http://13.201.236.93:4000/api/livekit/token",
-          {
-            meetingId: classInfo.main_meetingId
-          },
-          {
-            headers: {
-              Authorization: `Bearer ${classInfo.main_token}`
-            }
-          }
-        );
+      try {
+        console.log("Generating LiveKit token for meeting:", classInfo.main_meetingId);
+        const LIVEKIT_SERVICE_API = `${import.meta.env.VITE_LIVEKIT_SERVICE_URL}/api/livekit`;
+        const response = await api.get(`${LIVEKIT_SERVICE_API}/token`, {
+          params: { live_class_id: classInfo.main_id || classInfo.id }
+        });
 
         if (response.data.token) {
-          console.log("LiveKit token generated successfully");
           setLkToken(response.data.token);
-          setMeetingId(classInfo.main_meetingId);
+          setMeetingId(classInfo.main_meetingId || classInfo.meetingId);
         } else {
-          setError("Failed to generate LiveKit token: No token in response");
+          setError("Failed to generate LiveKit token");
         }
       } catch (err) {
         console.error("Failed to generate LiveKit token:", err);
-
-        // Try fallback token generation method
-        try {
-          const fallbackResponse = await axios.post<TokenResponse>(
-            `${import.meta.env.VITE_API_URL}/api/staff/generate-token`,
-            {
-              meetingId: classInfo.main_meetingId,
-              participantName: "Participant",
-              preset: classInfo.main_preset || "group_call"
-            },
-            {
-              headers: {
-                Authorization: `Bearer ${classInfo.main_token}`
-              }
-            }
-          );
-
-          if (fallbackResponse.data.token) {
-            console.log("Fallback LiveKit token generated");
-            setLkToken(fallbackResponse.data.token);
-            setMeetingId(classInfo.main_meetingId);
-          } else {
-            setError("All token generation methods failed");
-          }
-        } catch (fallbackErr) {
-          console.error("Fallback token generation also failed:", fallbackErr);
-          setError("Unable to join meeting. Please try again.");
-        }
+        setError("Unable to join meeting. Please try again.");
       } finally {
         setLoading(false);
       }
     };
 
-    generateLiveKitToken();
+    fetchToken();
   }, [classInfo]);
 
   const connectWebSocket = () => {
@@ -126,7 +95,8 @@ const LiveKitMeetingPage: React.FC = () => {
         pingIntervalRef.current = null;
       }
 
-      const socket = new WebSocket("wss://livesocket.hawc.in");
+      const LIVEKIT_SERVICE_WS = import.meta.env.VITE_LIVEKIT_SERVICE_URL.replace('http', 'ws');
+      const socket = new WebSocket(LIVEKIT_SERVICE_WS);
       socketRef.current = socket;
 
       socket.onopen = () => {
@@ -135,7 +105,7 @@ const LiveKitMeetingPage: React.FC = () => {
         socket.send(
           JSON.stringify({
             type: "join_notification",
-            meetingId: classInfo?.main_meetingId,
+            meetingId: classInfo?.main_meetingId || classInfo?.meetingId,
             userRole: "participant",
           })
         );
@@ -149,24 +119,12 @@ const LiveKitMeetingPage: React.FC = () => {
       socket.onmessage = (event) => {
         try {
           const data = JSON.parse(event.data);
-          if (data.type === "PONG") {
-            return;
-          }
+          if (data.type === "PONG") return;
 
-          if (data.type === "PAUSE_TOGGLE" && data.meetingId === classInfo?.main_meetingId) {
+          const currentMeetingId = classInfo?.main_meetingId || classInfo?.meetingId;
+          if ((data.type === "PAUSE_TOGGLE" || data.type === "PAUSE_STATE") && data.meetingId === currentMeetingId) {
             setIsPaused(data.isPaused);
-            if (data.isPaused) {
-              setShowSidebar(true);
-            } else {
-              setShowSidebar(false);
-            }
-          } else if (data.type === "PAUSE_STATE" && data.meetingId === classInfo?.main_meetingId) {
-            setIsPaused(data.isPaused);
-            if (data.isPaused) {
-              setShowSidebar(true);
-            } else {
-              setShowSidebar(false);
-            }
+            setShowSidebar(data.isPaused);
           }
         } catch (err) {
           console.error("WebSocket message error:", err);
@@ -174,14 +132,13 @@ const LiveKitMeetingPage: React.FC = () => {
       };
 
       socket.onclose = (event) => {
-        console.log(`WebSocket disconnected: ${event.code} - ${event.reason}`);
+        console.log(`WebSocket disconnected: ${event.code}`);
         isConnectingRef.current = false;
         if (pingIntervalRef.current) {
           clearInterval(pingIntervalRef.current);
           pingIntervalRef.current = null;
         }
         if (event.code !== 1000) {
-          console.log("Attempting to reconnect WebSocket...");
           reconnectTimeoutRef.current = window.setTimeout(() => {
             connectWebSocket();
           }, 3000);
@@ -215,7 +172,6 @@ const LiveKitMeetingPage: React.FC = () => {
       socketRef.current.close(1000, "Component unmounting");
       socketRef.current = null;
     }
-
     isConnectingRef.current = false;
   };
 
@@ -234,17 +190,10 @@ const LiveKitMeetingPage: React.FC = () => {
 
   if (loading) {
     return (
-      <div className="flex items-center justify-center min-h-screen bg-transparent">
-        <div className="text-center p-8 max-w-[90%] w-[400px]">
-          <div className="relative mx-auto mb-8 w-[150px] h-[150px]">
-            <div className="absolute top-0 left-0 w-full h-full rounded-full border-10 border-t-10 border-blue-400 border-opacity-20 animate-spinLoader"></div>
-            <div className="absolute top-1/2 left-1/2 w-[70px] h-[70px] rounded-full bg-white flex items-center justify-center -translate-x-1/2 -translate-y-1/2 overflow-hidden">
-              <img src={logo} alt="Loader Logo" className="w-[80%] h-[80%] object-contain" />
-            </div>
-          </div>
-          <div className="text-blue-400 font-medium mt-5 tracking-widest animate-pulse">
-            LOADING MEETING...
-          </div>
+      <div className="flex items-center justify-center min-h-screen bg-[#202124]">
+        <div className="text-center p-8">
+          <div className="w-16 h-16 border-4 border-blue-500 border-t-transparent rounded-full animate-spin mx-auto mb-4"></div>
+          <p className="text-white text-lg animate-pulse font-medium">JOINING MEETING...</p>
         </div>
       </div>
     );
@@ -252,37 +201,25 @@ const LiveKitMeetingPage: React.FC = () => {
 
   if (error || !classInfo) {
     return (
-      <div className="flex flex-col items-center justify-center h-screen bg-gray-900 text-white">
-        <h2 className="text-2xl font-bold mb-4 text-red-500">Error</h2>
-        <p>{error || "No class data found. Please go back and try again."}</p>
-        <button
-          className="mt-4 bg-purple-600 hover:bg-purple-700 text-white py-2 px-4 rounded-lg"
-          onClick={() => window.location.href = "/"}
-        >
-          Go Back
-        </button>
-      </div>
-    );
-  }
-
-  if (lkToken === "") {
-    return (
-      <div className="flex items-center justify-center min-h-screen bg-black text-white">
-        <div className="text-center">
-          <div className="animate-spin rounded-full h-12 w-12 border-t-2 border-b-2 border-purple-500 mx-auto mb-4"></div>
-          <div>Generating meeting token...</div>
+      <div className="flex flex-col items-center justify-center h-screen bg-[#202124] text-white">
+        <div className="bg-[#3c4043] p-8 rounded-2xl shadow-2xl border border-gray-700 max-w-md w-full text-center">
+          <h2 className="text-2xl font-bold mb-4 text-red-500">Error</h2>
+          <p className="text-gray-300 mb-8">{error || "No class data found."}</p>
+          <button
+            className="w-full bg-blue-600 hover:bg-blue-700 text-white py-3 px-6 rounded-xl font-semibold transition-all"
+            onClick={() => history.push("/")}
+          >
+            Go Back
+          </button>
         </div>
       </div>
     );
   }
 
   return (
-    <div className="md:mt-0 mb-20 md:mb-0 h-screen">
+    <div className="h-screen bg-[#202124] flex overflow-hidden">
       <div className="h-full w-full flex bg-transparent relative">
-        <div
-          className={`h-full transition-all duration-300 ${showSidebar ? "w-[calc(100%-384px)]" : "w-full"
-            }`}
-        >
+        <div className={`h-full transition-all duration-300 ${showSidebar ? "w-[calc(100%-384px)]" : "w-full"}`}>
           <LiveKitRoom
             video={true}
             audio={true}
@@ -290,57 +227,45 @@ const LiveKitMeetingPage: React.FC = () => {
             serverUrl={serverUrl}
             onDisconnected={() => {
               console.log("Disconnected from LiveKit room");
-              window.location.href = "/";
+              history.push("/");
             }}
-            options={{
-              adaptiveStream: true,
-              dynacast: true,
-              publishDefaults: {
-                simulcast: true,
+            connectOptions={{
+              rtcConfig: {
+                iceServers: [{ urls: "stun:stun.l.google.com:19302" }],
               },
             }}
+            connect={true}
             className="h-full w-full"
           >
-            <GoogleMeetLayout />
+            <GoogleMeetLayoutJr />
           </LiveKitRoom>
         </div>
 
-        {!showSidebar && isPaused && (
-          <button
-            onClick={() => setShowSidebar(true)}
-            className="absolute right-9 bottom-20 z-10"
-            aria-label="Open meeting info"
-          >
-            <HelpCircle className="text-white" size={28} />
-          </button>
-        )}
-
         {isPaused && showSidebar && (
-          <div
-            className="w-96 bg-[#141414] text-white p-4 shadow-xl flex flex-col z-20"
-            style={{ height: `calc(100% - 0px)` }}
-          >
-            <div className="flex justify-between items-start mb-4">
+          <div className="w-96 bg-[#141414] text-white p-6 shadow-xl flex flex-col z-20 border-l border-gray-800">
+            <div className="flex justify-between items-start mb-6">
               <div>
-                <h2 className="text-lg font-bold">Meeting Paused</h2>
-                <p className="text-sm text-gray-400">The meeting is currently paused</p>
+                <h2 className="text-xl font-bold">Meeting Paused</h2>
+                <p className="text-sm text-gray-400">The session is currently on hold</p>
               </div>
               <button
                 onClick={() => setShowSidebar(false)}
-                className="p-1 rounded-full hover:bg-gray-700 transition-colors"
-                aria-label="Close sidebar"
+                className="p-2 rounded-full hover:bg-gray-700 transition-colors"
               >
                 <X size={20} />
               </button>
             </div>
 
-            <div className="flex-1 flex flex-col items-center justify-center gap-4">
+            <div className="flex-1 flex flex-col items-center justify-center gap-6">
+              <div className="w-24 h-24 bg-gray-800 rounded-full flex items-center justify-center">
+                <HelpCircle size={48} className="text-gray-400" />
+              </div>
               <button
                 onClick={handleBack}
-                className="flex items-center gap-3 px-6 py-4 bg-gray-600 hover:bg-gray-700 text-white rounded-lg font-medium transition-colors shadow-lg mt-4"
+                className="flex items-center gap-3 px-8 py-4 bg-blue-600 hover:bg-blue-700 text-white rounded-xl font-bold transition-all shadow-lg hover:scale-105 active:scale-95"
               >
                 <ArrowLeft size={24} />
-                <span>Back</span>
+                <span>Return to Dashboard</span>
               </button>
             </div>
           </div>

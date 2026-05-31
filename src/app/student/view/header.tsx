@@ -16,6 +16,8 @@ import {
   FaUserCircle,
   FaCrown,
   FaCloud,
+  FaVideo,
+  FaPlay,
   FaBell as FaBellSolid
 } from "react-icons/fa";
 import { useHistory, Link, useLocation } from "react-router-dom";
@@ -193,7 +195,7 @@ const Header: React.FC<HeaderProps> = ({
   return (
     <>
       <header
-        className={`${isLoginPage ? "bg-black" : (isDarkMode ? "bg-[radial-gradient(circle,_rgba(26,_92,_173,_1)_0%,_rgba(2,_8,_41,_1)_100%)]" : "bg-white")
+        className={`${isLoginPage ? "bg-black" : (isDarkMode ? "bg-dark-gradient" : "bg-white")
           } transition-colors duration-300 p-2 flex items-center justify-between fixed top-0 left-0 right-0 z-40`}
       >
         <div className="flex items-center">
@@ -243,6 +245,31 @@ const Header: React.FC<HeaderProps> = ({
               "hover:text-[#62c2f1] transition-colors"}`}
           >
             Weekly Tests
+          </button>
+          <button
+            onClick={() => history.push("/live-classes")}
+            className={`relative pb-1 flex items-center gap-1 ${isActivePath("/live-classes") ?
+              `text-red-500 font-medium after:content-[''] after:absolute after:left-0 after:right-0 after:bottom-0 after:h-0.5 after:bg-red-500` :
+              "hover:text-red-400 transition-colors"}`}
+          >
+            <span className="inline-block w-1.5 h-1.5 rounded-full bg-red-500 animate-pulse" />
+            Live Classes
+          </button>
+          <button
+            onClick={() => history.push("/live-recordings")}
+            className={`relative pb-1 ${isActivePath("/live-recordings") ?
+              `${isDarkMode ? "text-[#62c2f1]" : "text-[#62c2f1]"} font-medium after:content-[''] after:absolute after:left-0 after:right-0 after:bottom-0 after:h-0.5 after:bg-[#62c2f1]` :
+              "hover:text-[#62c2f1] transition-colors"}`}
+          >
+            Live Recordings
+          </button>
+          <button
+            onClick={() => history.push("/recorded-lectures")}
+            className={`relative pb-1 ${isActivePath("/recorded-lectures") ?
+              `${isDarkMode ? "text-[#62c2f1]" : "text-[#62c2f1]"} font-medium after:content-[''] after:absolute after:left-0 after:right-0 after:bottom-0 after:h-0.5 after:bg-[#62c2f1]` :
+              "hover:text-[#62c2f1] transition-colors"}`}
+          >
+            Recorded Lectures
           </button>
         </nav>
 
@@ -449,7 +476,7 @@ const Header: React.FC<HeaderProps> = ({
             className="absolute inset-0 bg-black bg-opacity-50"
             onClick={() => setMobileSidebarOpen(false)}
           ></div>
-          <div className={`absolute left-0 top-0 bottom-0 w-64 p-4 ${isLoginPage ? "bg-black" : (isDarkMode ? "bg-[radial-gradient(circle,_rgba(26,_92,_173,_1)_0%,_rgba(2,_8,_41,_1)_100%)]" : "bg-white")
+          <div className={`absolute left-0 top-0 bottom-0 w-64 p-4 ${isLoginPage ? "bg-black" : (isDarkMode ? "bg-dark-gradient" : "bg-white")
             }`}>
             <div className="flex justify-between items-center mb-6">
               <img src={Asset106} alt="Logo" className="h-8 w-auto" />
@@ -510,6 +537,30 @@ const Header: React.FC<HeaderProps> = ({
                 isDarkMode={isDarkMode}
                 onClick={() => setMobileSidebarOpen(false)}
                 isActive={isActivePath("/demos")}
+              />
+              <MobileSidebarItem
+                icon={<FaCube size={16} />}
+                to="/demos"
+                label="3D Demos"
+                isDarkMode={isDarkMode}
+                onClick={() => setMobileSidebarOpen(false)}
+                isActive={isActivePath("/demos")}
+              />
+              <MobileSidebarItem
+                icon={<span className="inline-flex items-center gap-1"><span className="w-1.5 h-1.5 rounded-full bg-red-500 animate-pulse" /></span>}
+                to="/live-classes"
+                label="Live Classes"
+                isDarkMode={isDarkMode}
+                onClick={() => setMobileSidebarOpen(false)}
+                isActive={isActivePath("/live-classes")}
+              />
+              <MobileSidebarItem
+                icon={<FaClipboardList size={16} />}
+                to="/recordings"
+                label="Recordings"
+                isDarkMode={isDarkMode}
+                onClick={() => setMobileSidebarOpen(false)}
+                isActive={isActivePath("/recordings")}
               />
             </div>
 
@@ -798,6 +849,22 @@ const Header: React.FC<HeaderProps> = ({
                 showLabel={false}
                 isActive={isActivePath("/tests/weekly")}
               />
+              <SidebarIcon
+                icon={<FaVideo size={16} />}
+                to="/live-recordings"
+                label="Live Recordings"
+                isDarkMode={isDarkMode}
+                showLabel={false}
+                isActive={isActivePath("/live-recordings")}
+              />
+              <SidebarIcon
+                icon={<FaPlay size={16} />}
+                to="/recorded-lectures"
+                label="Recorded Lectures"
+                isDarkMode={isDarkMode}
+                showLabel={false}
+                isActive={isActivePath("/recorded-lectures")}
+              />
             </div>
             <div className="space-y-4">
               <SidebarIcon
@@ -822,7 +889,7 @@ const Header: React.FC<HeaderProps> = ({
       )}
       {sidebarOpen && (
         <div
-          className={`fixed left-0 top-14 bottom-0 z-30 w-80 flex flex-col ${isLoginPage ? "bg-black" : (isDarkMode ? "bg-[radial-gradient(circle,_rgba(26,_92,_173,_1)_0%,_rgba(2,_8,_41,_1)_100%)]" : "bg-gray-100")
+          className={`fixed left-0 top-14 bottom-0 z-30 w-80 flex flex-col ${isLoginPage ? "bg-black" : (isDarkMode ? "bg-dark-gradient" : "bg-gray-100")
             } border-r ${isDarkMode ? "border-gray-700" : "border-gray-200"
             } hidden md:flex`}
         >
@@ -903,13 +970,27 @@ const Header: React.FC<HeaderProps> = ({
               isDarkMode={isDarkMode}
               isActive={isActivePath("/demos")}
             />
-            <SidebarItem
-              icon={<FaCalendarWeek size={16} />}
-              to="/tests/weekly"
-              label="Weekly Tests"
-              isDarkMode={isDarkMode}
-              isActive={isActivePath("/tests/weekly")}
-            />
+              <SidebarItem
+                icon={<FaCalendarWeek size={16} />}
+                to="/tests/weekly"
+                label="Weekly Tests"
+                isDarkMode={isDarkMode}
+                isActive={isActivePath("/tests/weekly")}
+              />
+              <SidebarItem
+                icon={<FaVideo size={16} />}
+                to="/live-recordings"
+                label="Live Recordings"
+                isDarkMode={isDarkMode}
+                isActive={isActivePath("/live-recordings")}
+              />
+              <SidebarItem
+                icon={<FaPlay size={16} />}
+                to="/recorded-lectures"
+                label="Recorded Lectures"
+                isDarkMode={isDarkMode}
+                isActive={isActivePath("/recorded-lectures")}
+              />
           </div>
 
           <div className="py-3 border-t border-gray-300 dark:border-gray-700">

@@ -1,5 +1,6 @@
 
 import { useState, useEffect } from "react";
+import { useHistory } from "react-router-dom";
 import { FaCalendarAlt, FaClock, FaPlay, FaVideo, FaRegPlayCircle } from "react-icons/fa";
 import axios from "axios";
 import mathsImage1 from "../../assets/images/maths.jpg";
@@ -40,11 +41,13 @@ interface LiveClass {
 }
 
 interface ApiResponse {
-  success: boolean;
-  data: {
-    liveClasses: LiveClass[];
-  };
-  message: string;
+  success?: boolean;
+  status?: boolean;
+  data?: {
+    liveClasses?: LiveClass[];
+  } | any;
+  liveClasses?: LiveClass[];
+  message?: string;
 }
 
 const UpcomingLive = () => {
@@ -52,6 +55,8 @@ const UpcomingLive = () => {
   const [upcomingClasses, setUpcomingClasses] = useState<LiveClass[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const navigate = useHistory();
+  const [userRole, setUserRole] = useState("");
 
   useEffect(() => {
     const fetchLiveClasses = async () => {
@@ -65,6 +70,7 @@ const UpcomingLive = () => {
             const parsed = JSON.parse(userData);
             bearerToken = parsed.token || "";
             role = parsed.role || "";
+            setUserRole(role);
           } catch (err) {
             console.error("Error parsing user data:", err);
           }
@@ -77,35 +83,45 @@ const UpcomingLive = () => {
         }
 
         let apiUrl = "";
-        if (role === "jr_lecturer") {
+        const normalizedRole = role.toLowerCase();
+        if (normalizedRole === "jr_lecturer" || normalizedRole === "junior_lecturer") {
           apiUrl = `${import.meta.env.VITE_API_URL}/api/staff/mydoubtclasses`;
-        } else if (role === "main_lecturer") {
+        } else if (normalizedRole === "main_lecturer" || normalizedRole === "teacher") {
           apiUrl = `${import.meta.env.VITE_API_URL}/api/staff/myclasses`;
         } else {
-          setError("Unknown user role");
+          setError(`Unknown user role: ${role}`);
           setLoading(false);
           return;
         }
 
+        console.log(`📡 UpcomingLive fetching from: ${apiUrl}`);
         const response = await axios.get<ApiResponse>(apiUrl, {
           headers: { Authorization: `Bearer ${bearerToken}` },
         });
+        console.log("📥 UpcomingLive API Response:", response.data);
 
-        if (response.data.success) {
+        if (response.data && (response.data.status === true || response.data.success === true)) {
+          let classesData = [];
+          if (response.data.data) {
+            classesData = response.data.data.liveClasses || response.data.data;
+          } else if (response.data.liveClasses) {
+            classesData = response.data.liveClasses;
+          }
+
           const now = new Date();
-
-          const filteredClasses = response.data.data.liveClasses.filter(classItem => {
+          const filteredClasses = (Array.isArray(classesData) ? classesData : []).filter((classItem: LiveClass) => {
             const endDate = new Date(classItem.end_date);
             return endDate > now;
           });
 
-          const sortedClasses = filteredClasses.sort((a, b) => {
+          const sortedClasses = filteredClasses.sort((a: LiveClass, b: LiveClass) => {
             return new Date(a.start_date).getTime() - new Date(b.start_date).getTime();
           });
 
           const remainingClasses = sortedClasses.slice(1);
           setUpcomingClasses(remainingClasses);
         } else {
+          console.warn("⚠️ UpcomingLive API returned unsuccessful status:", response.data);
           setError("Failed to fetch live classes");
         }
       } catch (err) {
@@ -118,6 +134,39 @@ const UpcomingLive = () => {
 
     fetchLiveClasses();
   }, []);
+
+  const handleStartClass = (liveClass: LiveClass) => {
+    const token = Array.isArray(liveClass.token)
+      ? liveClass.token[0]
+      : liveClass.token;
+
+    const classData = {
+      id: liveClass.id,
+      meetingId: liveClass.meeting_id,
+      token: token,
+      className: liveClass.long_name,
+      meeting_source_id: (liveClass as any).meeting_source_id,
+      shortName: liveClass.short_name,
+      description: liveClass.description,
+      duration: liveClass.duration,
+      start_date: liveClass.start_date,
+      end_date: liveClass.end_date,
+      preset: liveClass.preset,
+    };
+
+    const normalizedRole = userRole.toLowerCase();
+    if (normalizedRole === "jr_lecturer" || normalizedRole === "junior_lecturer") {
+      navigate.push({
+        pathname: "/live-doubt",
+        state: { classInfo: classData }
+      });
+    } else {
+      navigate.push({
+        pathname: "/live",
+        state: { classInfo: classData }
+      });
+    }
+  };
 
   const LiveCourses = [
     {
@@ -371,8 +420,11 @@ const UpcomingLive = () => {
                       </div>
                     </div>
                     <div className="flex justify-center p-4 border-t border-gray-700">
-                      <button className="px-4 py-2 rounded-md bg-blue-600 text-white hover:bg-blue-700 font-semibold text-sm flex items-center">
-                        <FaPlay className="mr-2 text-xs" /> Need to Make Changes
+                      <button 
+                        className="px-4 py-2 rounded-md bg-blue-600 text-white hover:bg-blue-700 font-semibold text-sm flex items-center"
+                        onClick={() => handleStartClass(classItem)}
+                      >
+                        <FaPlay className="mr-2 text-xs" /> Start Class Now
                       </button>
                     </div>
                   </div>

@@ -1,6 +1,4 @@
-
 import { useState, useEffect } from "react";
-import axios from "axios";
 import {
   FaCalendarAlt,
   FaClock,
@@ -8,7 +6,6 @@ import {
   FaUsers,
   FaUserGraduate,
   FaStar,
-
 } from "react-icons/fa";
 import { useHistory } from "react-router-dom";
 import maths from "../../assets/images/maths.jpg";
@@ -16,6 +13,7 @@ import NoFStudent from "./assets/1.png";
 import NoFHours from "./assets/green.png";
 import Mark from "./assets/green.png";
 import TotalLive from "./assets/orange.png";
+import api from "../../../auth/api";
 
 interface LiveClass {
   id: number;
@@ -37,20 +35,12 @@ interface LiveClass {
   created_at: string;
   updated_at: string;
   meeting_id: string;
-  token: string | string[];
+  token: string;
   main_meetingId: string;
   preset?: string;
   meeting_source_id: number;
   topic_short_name?: string;
   topic_long_name?: string;
-}
-
-interface ApiResponse {
-  success: boolean;
-  data: {
-    liveClasses: LiveClass[];
-  };
-  message: string;
 }
 
 const LiveClass = () => {
@@ -66,13 +56,11 @@ const LiveClass = () => {
     const fetchLiveClasses = async () => {
       try {
         const userData = localStorage.getItem("user");
-        let bearerToken = "";
         let role = "";
 
         if (userData) {
           try {
             const parsed = JSON.parse(userData);
-            bearerToken = parsed.token || "";
             role = parsed.role || "";
             setUserRole(role);
           } catch (err) {
@@ -80,38 +68,47 @@ const LiveClass = () => {
           }
         }
 
-        if (!bearerToken) {
-          setError("No bearer token found");
-          setLoading(false);
-          return;
-        }
         let apiUrl = "";
-        if (role === "jr_lecturer") {
-          apiUrl = `${import.meta.env.VITE_API_URL}/api/staff/mydoubtclasses`;
-        } else if (role === "main_lecturer") {
-          apiUrl = `${import.meta.env.VITE_API_URL}/api/staff/myclasses`;
+        const normalizedRole = role.toLowerCase();
+        if (normalizedRole === "jr_lecturer" || normalizedRole === "junior_lecturer") {
+          apiUrl = "/api/staff/mydoubtclasses";
+        } else if (normalizedRole === "main_lecturer" || normalizedRole === "teacher") {
+          apiUrl = "/api/staff/myclasses";
         } else {
-          setError("Unknown user role");
+          setError(`Unknown user role: ${role}`);
           setLoading(false);
           return;
         }
 
-        const response = await axios.get<ApiResponse>(apiUrl, {
-          headers: { Authorization: `Bearer ${bearerToken}` },
-        });
+        console.log(`📡 Fetching from: ${apiUrl}`);
+        const response = await api.get(apiUrl);
+        console.log("📥 API Response:", response.data);
 
-        if (response.data.success) {
+        // Accept either 'status' or 'success' being true
+        if (response.data && (response.data.status === true || response.data.success === true)) {
+          // The data might be in response.data.data.liveClasses OR response.data.data
+          let classesData = [];
+          if (response.data.data) {
+            classesData = response.data.data.liveClasses || response.data.data;
+          } else if (response.data.liveClasses) {
+            classesData = response.data.liveClasses;
+          }
+
+          console.log("📋 Parsed classes data:", classesData);
+          
           const now = new Date();
-          const upcomingClasses = response.data.data.liveClasses
-            .filter(liveClass => new Date(liveClass.end_date) > now)
-            .sort((a, b) => {
+          const upcomingClasses = (Array.isArray(classesData) ? classesData : [])
+            .filter((lc: any) => new Date(lc.end_date) > now)
+            .sort((a: any, b: any) => {
               return new Date(a.start_date).getTime() - new Date(b.start_date).getTime();
             });
 
+          console.log("📅 Upcoming classes found:", upcomingClasses.length);
           setLiveClasses(upcomingClasses);
           setUpcomingClass(upcomingClasses.length > 0 ? upcomingClasses[0] : null);
         } else {
-          setError("Failed to fetch live classes");
+          console.warn("⚠️ API returned falsy status/success:", response.data);
+          setError("Failed to fetch live classes: Server returned unsuccessful status.");
         }
       } catch (err) {
         console.error("Error fetching live classes:", err);
@@ -151,15 +148,16 @@ const LiveClass = () => {
       preset: liveClass.preset,
     };
 
-    if (userRole === "jr_lecturer") {
+    const normalizedRole = userRole.toLowerCase();
+    if (normalizedRole === "jr_lecturer" || normalizedRole === "junior_lecturer") {
       navigate.push({
         pathname: "/live-doubt",
-        state: classData
+        state: { classInfo: classData }
       });
     } else {
       navigate.push({
         pathname: "/live",
-        state: classData
+        state: { classInfo: classData }
       });
     }
   };

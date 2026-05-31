@@ -54,7 +54,10 @@ module.exports = {
       },
       container: {
         center: true,
-        padding: '1rem', 
+        padding: '1rem',
+      },
+      backgroundImage: {
+        'dark-gradient': 'linear-gradient(to right, #434343, #000000)',
       },
     },
   },

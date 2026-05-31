@@ -1,6 +1,7 @@
 import { useState, useEffect } from "react";
 import { FaTimes } from "react-icons/fa";
 import { useHistory } from "react-router-dom";
+import api from "../../../../auth/api";
 
 type CheckoutPanelProps = {
   isOpen: boolean;
@@ -45,54 +46,18 @@ const CheckoutPanel: React.FC<CheckoutPanelProps> = ({ isOpen, onClose }) => {
   }, [razorpayLoaded]);
 
   const sendPaymentResponse = async (paymentData: any) => {
-    const userData = localStorage.getItem("user");
-    let token = "";
-
-    if (userData) {
-      try {
-        const parsedUserData = JSON.parse(userData);
-        token = parsedUserData.token || "";
-      } catch (error) {
-        console.error("Error parsing user data from localStorage:", error);
-        throw new Error("Invalid user data");
-      }
-    }
-
-    if (!token) {
-      console.error("No token found in localStorage");
-      throw new Error("Authentication token missing");
-    }
-
     try {
-      const response = await fetch(`${import.meta.env.VITE_API_URL}/api/student/paymentresponse`, {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          "Authorization": `Bearer ${token}`
-        },
-        body: JSON.stringify({
-          user_id: 4,
-          Bearrer_token: token,
-          failure_response: paymentData.failure_response || null,
-          razorpay_payment_id: paymentData.payment_id,
-          razorpay_order_id: paymentData.order_id,
-          razorpay_signature: paymentData.signature,
-          // amount: amount, 
-          // currency: "INR"
-        }),
+      const response = await api.post("/api/student/paymentresponse", {
+        razorpay_payment_id: paymentData.payment_id,
+        razorpay_order_id: paymentData.order_id,
+        razorpay_signature: paymentData.signature,
+        failure_response: paymentData.failure_response || null,
       });
 
-      if (!response.ok) {
-        const errorData = await response.json().catch(() => ({}));
-        console.error("Server error details:", errorData);
-        throw new Error(`Payment verification failed: ${response.status} ${response.statusText}`);
-      }
-
-      const responseData = await response.json();
-      await console.log("Payment response sent successfully:", responseData);
-      return responseData;
-    } catch (error) {
-      console.error("Error sending payment response:", error);
+      console.log("Payment response sent successfully:", response.data);
+      return response.data;
+    } catch (error: any) {
+      console.error("Error sending payment response:", error.response?.data || error.message);
       throw error;
     }
   };
@@ -108,7 +73,7 @@ const CheckoutPanel: React.FC<CheckoutPanelProps> = ({ isOpen, onClose }) => {
     }
 
     const userData = localStorage.getItem("user");
-    let token = "";
+
     let user_name = "";
     let user_email = "";
     // let user_id = "";
@@ -116,7 +81,7 @@ const CheckoutPanel: React.FC<CheckoutPanelProps> = ({ isOpen, onClose }) => {
     if (userData) {
       try {
         const parsedUserData = JSON.parse(userData);
-        token = parsedUserData.token || "";
+        // let token = parsedUserData.token || "";
         user_name = parsedUserData.name || "";
         user_email = parsedUserData.email || "";
         // user_id = parsedUserData.id || "";
@@ -127,50 +92,34 @@ const CheckoutPanel: React.FC<CheckoutPanelProps> = ({ isOpen, onClose }) => {
       }
     }
 
-    if (!token) {
-      console.error("No token found in localStorage");
-      setIsProcessing(false);
-      return;
-    }
-
     try {
-      const academicMasterIds = checkoutData?.academicMasterIds || "";
-      // console.log(academicMasterIds);
-      const response = await fetch(`${import.meta.env.VITE_API_URL}/api/student/createorder`, {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          "Authorization": `Bearer ${token}`
-        },
-        body: JSON.stringify({
-          // user_id: user_id || 4, 
-          subscription_type_id: 1,
-          amount: amount,
-          academic_master_ids: academicMasterIds
-        }),
-      });
+      // Clean amount: remove currency symbols, spaces, and commas
+      const rawAmount = String(amount).replace(/[^\d.-]/g, '');
+      const cleanAmount = parseFloat(rawAmount) || 0;
 
-      if (!response.ok) {
-        const errorText = await response.text();
-        console.error("Order creation failed:", response.status, errorText);
-        throw new Error(`Order creation failed: ${response.status}`);
-      }
+      const requestBody = {
+        subscription_type_id: parseInt(checkoutData?.plan.id || "0"),
+        amount: cleanAmount, 
+        academic_master_ids: checkoutData?.academicMasterIds
+      };
+      console.log("Creating order with body:", requestBody);
+      
+      const response = await api.post("/api/student/createorder", requestBody);
 
-      const orderData = await response.json();
-      const order = orderData.data;
-
-      if (!order || !order.order_id) {
+      const orderData = response.data;
+      
+      if (!orderData || !orderData.order_id) {
         throw new Error("Invalid order data received from server");
       }
 
       const options = {
-        key: "rzp_test_R8jWiMbBmD7tA5",
-        amount: amount,
+        key: orderData.razorpayKey, // Use key from backend
+        amount: orderData.amount, // Use amount from backend (paise)
         currency: "INR",
         name: "HAWC",
-        description: "Education Subscription",
+        description: checkoutData?.plan.name || "Education Subscription",
         image: "https://example.com/your_logo",
-        order_id: order.order_id,
+        order_id: orderData.order_id,
         prefill: {
           name: user_name,
           email: user_email || "student@example.com",
@@ -215,14 +164,33 @@ const CheckoutPanel: React.FC<CheckoutPanelProps> = ({ isOpen, onClose }) => {
         }
       };
 
-      const rzp1 = new (window as any).Razorpay(options);
+      // Mock Payment Flow for Dev Mode
+      if (orderData.razorpayKey === "rzp_test_placeholder") {
+        console.warn("DEV MODE: Detected placeholder Razorpay key. Simulating success...");
+        setTimeout(async () => {
+          try {
+            const mockResponse = {
+              razorpay_payment_id: `pay_mock_${Math.random().toString(36).substring(7)}`,
+              razorpay_order_id: orderData.order_id,
+              razorpay_signature: "mock_signature_for_dev_mode"
+            };
+            await sendPaymentResponse(mockResponse);
+            history.push("./");
+          } catch (err) {
+            console.error("Mock payment verification failed:", err);
+            alert("Mock payment failed. Check console.");
+            setIsProcessing(false);
+          }
+        }, 1500);
+        return;
+      }
 
+      const rzp1 = new (window as any).Razorpay(options);
       rzp1.on('payment.failed', function (response: any) {
         console.error("Payment failed", response.error);
         alert(`Payment failed: ${response.error.description}`);
         setIsProcessing(false);
       });
-
       rzp1.open();
 
     } catch (error) {

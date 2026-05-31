@@ -1,393 +1,250 @@
-"use client";
-
 import React, { useEffect, useState } from "react";
-import { useLocation } from "react-router-dom";
-import axios from "axios";
-import logo from "./assets/logo.png";
-
-import { useDyteClient, DyteProvider } from "@dytesdk/react-web-core";
-import { DyteMeeting, DyteUiProvider } from "@dytesdk/react-ui-kit";
-
-// import { LiveKitRoom, VideoConference } from "@livekit/components-react";
+import { useLocation, useHistory } from "react-router-dom";
 import { LiveKitRoom } from "@livekit/components-react";
-import { GoogleMeetLayout } from "../../../meetingLayout/MeetLayout";
+// @ts-ignore
+import { GoogleMeetLayoutJr } from "../../../meetingLayout/MeetLayoutJr";
 import "@livekit/components-styles";
+import api from "../../../auth/api";
+import axios from "axios";
+import { FaPlay, FaPause } from "react-icons/fa";
 
 interface LiveClassData {
-  id: string;
-  meetingId: string;
-  token: string;
-  className: string;
-  meeting_source_id: number;
-  shortName: string;
+  id: number;
+  short_name: string;
+  long_name: string;
   description: string;
-  duration: number;
+  status: string;
+  lecture_type: string;
   start_date: string;
   end_date: string;
-  preset: string;
-}
-
-interface LiveKitTokenResponse {
+  duration_minutes: number;
+  livekit_room_name: string;
+  meeting_id: string;
+  is_active: boolean;
+  chapter_id: number;
+  staff_user_id: number;
+  thumbnail: string;
+  short_video_url: string;
   token: string;
-}
-
-interface DyteTokenResponse {
-  response: {
-    token: string;
-  };
+  board_name: string;
+  class_name: string;
+  subject_name: string;
 }
 
 const UnifiedMeetingPage: React.FC = () => {
   const location = useLocation();
-
-  const [classInfo, setClassInfo] = useState<LiveClassData | null>(null);
+  const history = useHistory();
+  const [, setClassInfo] = useState<LiveClassData | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string>("");
-
-  const [meeting, setMeeting] = useState<any>(null);
-  const [dyteClient, initDyteClient] = useDyteClient();
-
   const [lkToken, setLkToken] = useState<string>("");
+  const [isPaused, setIsPaused] = useState(false);
+  const [meetingId, setMeetingId] = useState<string>("");
+  const [, setWs] = useState<WebSocket | null>(null);
+  const [userRole, setUserRole] = useState<string>("");
+
+  useEffect(() => {
+    const userData = localStorage.getItem("user");
+    if (userData) {
+      try {
+        setUserRole(JSON.parse(userData).role || "");
+      } catch (e) {
+        console.error(e);
+      }
+    }
+  }, []);
+
+  const LIVEKIT_SERVICE_BASE = import.meta.env.VITE_LIVEKIT_SERVICE_URL;
+  const LIVEKIT_SERVICE_WS = LIVEKIT_SERVICE_BASE.replace('http', 'ws');
+  const LIVEKIT_SERVICE_API = `${LIVEKIT_SERVICE_BASE}/api/livekit`;
   const LIVEKIT_SERVER_URL = import.meta.env.VITE_LIVEKIT_URL;
 
   useEffect(() => {
-    console.log("📦 Location state:", location.state);
+    const fetchMeetingDetails = async () => {
+      const stateData = location.state as { classInfo?: any };
+      const classId = stateData?.classInfo?.id;
 
-    if (location.state) {
-      const classData = location.state as LiveClassData;
-      console.log("📋 Raw data received from previous page:", classData);
-      console.log("🔍 meeting_source_id value:", classData.meeting_source_id);
-      console.log("🔍 meeting_source_id type:", typeof classData.meeting_source_id);
-
-      setClassInfo(classData);
-
-      // FIXED: meeting_source_id === 1 uses LiveKit, === 0 uses Dyte
-      if (classData.meeting_source_id === 1) {
-        console.log("🎯 Using LiveKit for meeting (meeting_source_id = 1)");
-        generateLiveKitToken(classData);
-      } else if (classData.meeting_source_id === 0) {
-        console.log("🎯 Using Dyte for meeting (meeting_source_id = 0)");
+      if (!classId) {
+        console.warn("⚠️ No class ID found in navigation state");
+        setError("No class data found. Please go back and select a class.");
         setLoading(false);
-      } else {
-        console.error("❌ Invalid meeting_source_id:", classData.meeting_source_id);
-        setError("Invalid meeting source configuration");
-        setLoading(false);
+        return;
       }
-    } else {
-      console.warn("⚠️ No navigation state found");
-      setError("No class data found. Please go back and select a class.");
-      setLoading(false);
-    }
-  }, [location.state]);
-
-  const generateLiveKitToken = async (classData: LiveClassData) => {
-    try {
-      console.log("🔑 Generating LiveKit token...");
-      const response = await axios.post<LiveKitTokenResponse>(
-        `${import.meta.env.VITE_LIVEKIT_BACKEND_URL}/api/livekit/token`,
-        { meetingId: classData.meetingId },
-        {
-          headers: {
-            Authorization: `Bearer ${classData.token}`
-          }
-        }
-      );
-
-      if (response.data.token) {
-        console.log("✅ LiveKit token generated successfully");
-        setLkToken(response.data.token);
-      } else {
-        setError("Failed to generate LiveKit token");
-      }
-    } catch (err) {
-      console.error("❌ Failed to generate LiveKit token:", err);
-      setError("Failed to initialize LiveKit meeting");
-    } finally {
-      setLoading(false);
-    }
-  };
-
-  const generateDyteToken = async (classData: LiveClassData): Promise<string> => {
-    try {
-      const userData = localStorage.getItem("user");
-      let bearerToken = "";
-
-      if (userData) {
-        try {
-          const parsed = JSON.parse(userData);
-          bearerToken = parsed.token || "";
-        } catch (parseError) {
-          console.error("Error parsing user data:", parseError);
-        }
-      }
-
-      const requestBody = {
-        live_class_id: classData.id,
-        meeting_id: classData.meetingId,
-        meeting_type: 2,
-        preset: "livestream_host"
-      };
-
-      console.log("Request body for Dyte token API:", requestBody);
-
-      const response = await axios.post<DyteTokenResponse>(
-        `${import.meta.env.VITE_API_URL}/api/student/addusermeetingtoken`,
-        requestBody,
-        {
-          headers: {
-            Authorization: `Bearer ${bearerToken}`,
-            "Content-Type": "application/json"
-          },
-        }
-      );
-
-      console.log("Dyte Token API response:", response.data);
-
-      if (response.data && response.data.response && response.data.response.token) {
-        console.log("✅ Dyte token fetched successfully from API");
-        return response.data.response.token;
-      } else {
-        throw new Error("Token not found in API response");
-      }
-    } catch (err) {
-      console.error("❌ Error generating Dyte token:", err);
-      throw err;
-    }
-  };
-
-  useEffect(() => {
-    const initializeDyteMeeting = async () => {
-      // FIXED: Only initialize Dyte if meeting_source_id === 0
-      if (!classInfo || classInfo.meeting_source_id !== 0) return;
 
       try {
-        console.log("🚀 Initializing Dyte meeting...");
+        console.log(" Fetching data from staff mydoubtclasses API...");
+        const res = await api.get("/api/staff/mydoubtclasses");
 
-        let authToken = classInfo.token;
-        let tokenNeedsRefresh = false;
+        console.log("✅ API response for staff mydoubtclasses:", res.data);
 
-        // Check if we need to use API token
-        if (!authToken || authToken === "" || authToken === "null") {
-          console.log("Token not found or invalid in classInfo, fetching from API...");
-          tokenNeedsRefresh = true;
-        } else {
-          // Try to use existing token first
-          console.log("🔄 Trying existing token from classInfo");
-          try {
-            const instance = await initDyteClient({
-              authToken: authToken,
-              defaults: { audio: true, video: false },
-            });
+        if (res.data?.status) {
+          const classes = res.data.data;
+          const currentClass = classes.find((c: any) => c.id === classId);
 
-            if (instance) {
-              await instance.join();
-              setMeeting(instance);
-              console.log("✅ Dyte meeting initialized successfully with existing token");
-              setLoading(false);
-              return;
+          if (currentClass) {
+            console.log("🎯 Found current class:", currentClass);
+            setClassInfo(currentClass);
+            setMeetingId(currentClass.meeting_id);
+            if (currentClass.token) {
+              console.log("✅ Using LiveKit token from API response");
+              setLkToken(currentClass.token);
+            } else {
+              setError("No meeting token provided for this class.");
             }
-          } catch (tokenError) {
-            console.log("❌ Existing token failed, fetching new token...");
-            tokenNeedsRefresh = true;
+          } else {
+            setError("Could not find class details in the list.");
           }
-        }
-
-        // If we need a new token
-        if (tokenNeedsRefresh) {
-          authToken = await generateDyteToken(classInfo);
-
-          const instance = await initDyteClient({
-            authToken: authToken,
-            defaults: { audio: true, video: false },
-          });
-
-          if (instance) {
-            await instance.join();
-            setMeeting(instance);
-            console.log("✅ Dyte meeting initialized successfully with API token");
-          }
+        } else {
+          setError("Failed to fetch classes from server.");
         }
       } catch (err) {
-        console.error("❌ Error initializing Dyte meeting:", err);
-        setError("Failed to initialize Dyte meeting. Please try again.");
+        console.error("❌ Error fetching meeting details:", err);
+        setError("An error occurred while joining the class.");
       } finally {
         setLoading(false);
       }
     };
 
-    if (classInfo && classInfo.meeting_source_id === 0) {
-      initializeDyteMeeting();
+    fetchMeetingDetails();
+  }, [location]);
+
+  // WebSocket for Pause/Resume Notifications
+  useEffect(() => {
+    if (!meetingId) return;
+
+    const socket = new WebSocket(LIVEKIT_SERVICE_WS);
+    setWs(socket);
+
+    socket.onopen = () => {
+      console.log("✅ WebSocket connected to LiveKit Service for pause/resume (doubt session)");
+      socket.send(JSON.stringify({
+        type: "join_notification",
+        meetingId,
+        userRole: "teacher"
+      }));
+    };
+
+    socket.onmessage = (event) => {
+      try {
+        const data = JSON.parse(event.data);
+        if ((data.type === "PAUSE_TOGGLE" || data.type === "PAUSE_STATE") && data.meetingId === meetingId) {
+          setIsPaused(data.isPaused);
+          console.log(`🔄 Session ${data.isPaused ? "Paused" : "Resumed"} via WebSocket`);
+        }
+      } catch (err) {
+        console.error("WebSocket message error:", err);
+      }
+    };
+
+    return () => {
+      if (socket.readyState === WebSocket.OPEN) {
+        socket.close();
+      }
+    };
+  }, [meetingId]);
+
+  const togglePause = async () => {
+    try {
+      if (!meetingId) return;
+
+      const newPauseState = !isPaused;
+      setIsPaused(newPauseState);
+
+      if (newPauseState) {
+        console.log("⏸️ Sending pause request...");
+        await axios.post(`${LIVEKIT_SERVICE_API}/pause`, { meetingId }, { withCredentials: false });
+      } else {
+        console.log("▶️ Sending resume request...");
+        await axios.post(`${LIVEKIT_SERVICE_API}/resume`, { meetingId }, { withCredentials: false });
+      }
+    } catch (err) {
+      console.error("Pause toggle error:", err);
+      setIsPaused(!isPaused); // Revert on error
     }
-  }, [classInfo, initDyteClient]);
+  };
 
   if (loading) {
     return (
-      <div className="flex items-center justify-center min-h-screen bg-transparent">
-        <div className="text-center p-8 max-w-[90%] w-[400px]">
-          <div className="relative mx-auto mb-8 w-[150px] h-[150px]">
-            <div className="absolute top-0 left-0 w-full h-full rounded-full border-10 border-t-10 border-blue-400 border-opacity-20 animate-spinLoader"></div>
-            <div className="absolute top-1/2 left-1/2 w-[70px] h-[70px] rounded-full bg-white flex items-center justify-center -translate-x-1/2 -translate-y-1/2 overflow-hidden">
-              <img src={logo} alt="Loader Logo" className="w-[80%] h-[80%] object-contain" />
-            </div>
-          </div>
-
-          <div className="text-blue-400 font-medium mt-5 tracking-widest animate-pulse">
-            LOADING
-          </div>
+      <div className="flex h-screen items-center justify-center bg-[#202124]">
+        <div className="text-center">
+          <div className="w-16 h-16 border-4 border-blue-500 border-t-transparent rounded-full animate-spin mx-auto mb-4"></div>
+          <p className="text-white text-lg animate-pulse font-medium">Joining doubt session...</p>
         </div>
       </div>
     );
   }
 
-  if (error || !classInfo) {
+  if (error) {
     return (
-      <div className="flex flex-col items-center justify-center min-h-screen bg-transparent">
-        <div className="text-center p-8 max-w-[90%] w-[400px]">
-          <div className="relative mx-auto mb-8 w-[150px] h-[150px]">
-            <div className="absolute top-0 left-0 w-full h-full rounded-full border-10 border-t-10 border-blue-400 border-opacity-20 animate-spinLoader"></div>
-            <div className="absolute top-1/2 left-1/2 w-[70px] h-[70px] rounded-full bg-white flex items-center justify-center -translate-x-1/2 -translate-y-1/2 overflow-hidden">
-              <img src={logo} alt="Loader Logo" className="w-[80%] h-[80%] object-contain" />
-            </div>
-          </div>
-
-          <div className="text-red-400 font-medium mt-5">
-            {error || "No class data found. Please go back and select a class."}
-          </div>
+      <div className="flex flex-col items-center justify-center h-screen bg-[#202124] text-white p-6">
+        <div className="bg-[#3c4043] p-8 rounded-2xl shadow-2xl border border-gray-700 max-w-md w-full text-center">
+          <div className="text-red-500 text-6xl mb-4">⚠️</div>
+          <h2 className="text-2xl font-bold mb-4">Failed to Join</h2>
+          <p className="text-gray-300 mb-8">{error}</p>
           <button
-            className="mt-4 bg-purple-600 hover:bg-purple-700 text-white py-2 px-4 rounded-lg"
-            onClick={() => window.history.back()}
+            className="w-full bg-blue-600 hover:bg-blue-700 text-white py-3 px-6 rounded-xl font-semibold transition-all transform hover:scale-105"
+            onClick={() => history.push("/")}
           >
-            Go Back
+            Go Back to Dashboard
           </button>
         </div>
       </div>
     );
   }
 
-  // FIXED: Check for LiveKit (meeting_source_id === 1)
-  if (classInfo.meeting_source_id === 1 && !lkToken) {
-    return (
-      <div className="flex items-center justify-center min-h-screen bg-transparent">
-        <div className="text-center p-8 max-w-[90%] w-[400px]">
-          <div className="relative mx-auto mb-8 w-[150px] h-[150px]">
-            <div className="absolute top-0 left-0 w-full h-full rounded-full border-10 border-t-10 border-blue-400 border-opacity-20 animate-spinLoader"></div>
-            <div className="absolute top-1/2 left-1/2 w-[70px] h-[70px] rounded-full bg-white flex items-center justify-center -translate-x-1/2 -translate-y-1/2 overflow-hidden">
-              <img src={logo} alt="Loader Logo" className="w-[80%] h-[80%] object-contain" />
-            </div>
-          </div>
-          <div className="text-blue-400 font-medium mt-5">
-            Generating LiveKit token...
-          </div>
-        </div>
-      </div>
-    );
-  }
-
-  // FIXED: Check for Dyte (meeting_source_id === 0)
-  if (classInfo.meeting_source_id === 0 && (!meeting || !dyteClient)) {
-    return (
-      <div className="flex items-center justify-center min-h-screen bg-transparent">
-        <div className="text-center p-8 max-w-[90%] w-[400px]">
-          <div className="relative mx-auto mb-8 w-[150px] h-[150px]">
-            <div className="absolute top-0 left-0 w-full h-full rounded-full border-10 border-t-10 border-blue-400 border-opacity-20 animate-spinLoader"></div>
-            <div className="absolute top-1/2 left-1/2 w-[70px] h-[70px] rounded-full bg-white flex items-center justify-center -translate-x-1/2 -translate-y-1/2 overflow-hidden">
-              <img src={logo} alt="Loader Logo" className="w-[80%] h-[80%] object-contain" />
-            </div>
-          </div>
-          <div className="text-blue-400 font-medium mt-5">
-            Initializing Dyte meeting...
-          </div>
-        </div>
-      </div>
-    );
-  }
-
-  const ResponsiveContainer = ({ children }: { children: React.ReactNode }) => (
-    <div className="flex flex-col bg-transparent min-h-screen mb-20 md:mb-0">
-      <div className="flex-1 w-full">
-        <div className="mx-auto w-full px-2 sm:px-4 lg:px-6">
-          <div className="block md:hidden w-full">
-            <div className="h-[80vh] max-h-[600px] min-h-[400px] w-full border border-gray-700 rounded-2xl shadow-lg overflow-hidden">
-              {children}
-            </div>
-          </div>
-
-          <div className="hidden md:block lg:hidden w-full">
-            <div className="h-[75vh] max-h-[700px] min-h-[500px] w-full border border-gray-700 rounded-2xl shadow-lg overflow-hidden">
-              {children}
-            </div>
-          </div>
-
-          <div className="hidden lg:block w-full">
-            <div className="h-[600px] w-full border border-gray-700 rounded-2xl shadow-lg overflow-hidden">
-              {children}
-            </div>
-          </div>
-        </div>
-      </div>
-    </div>
-  );
-
-  // FIXED: Render LiveKit if meeting_source_id === 1
-  if (classInfo.meeting_source_id === 1) {
-    return (
-      <ResponsiveContainer>
-        <div data-lk-theme="default" className="h-full">
-          <LiveKitRoom
-            video={true}
-            audio={true}
-            token={lkToken}
-            serverUrl={LIVEKIT_SERVER_URL}
-            onDisconnected={() => {
-              console.log("Disconnected from LiveKit room");
-              window.history.back();
-            }}
-            options={{
-              adaptiveStream: true,
-              dynacast: true,
-              publishDefaults: {
-                simulcast: true,
-              },
-            }}
-          >
-            <GoogleMeetLayout />
-          </LiveKitRoom>
-        </div>
-      </ResponsiveContainer>
-    );
-  }
-
-  // FIXED: Render Dyte if meeting_source_id === 0
-  if (classInfo.meeting_source_id === 0) {
-    return (
-      <DyteProvider value={meeting}>
-        <DyteUiProvider>
-          <ResponsiveContainer>
-            <DyteMeeting
-              mode="fill"
-              meeting={dyteClient}
-              showSetupScreen
-            />
-          </ResponsiveContainer>
-        </DyteUiProvider>
-      </DyteProvider>
-    );
-  }
-
-  // Fallback error
   return (
-    <div className="flex items-center justify-center min-h-screen bg-transparent">
-      <div className="text-center p-8 max-w-[90%] w-[400px]">
-        <div className="text-red-400 font-medium mt-5">
-          Invalid meeting source. Please contact support.
+    <div className="h-screen bg-[#202124] flex flex-col overflow-hidden relative">
+      {/* Top Header with Pause/Resume */}
+      {userRole.toLowerCase() !== "jr_lecturer" && userRole.toLowerCase() !== "junior_lecturer" && (
+        <div className="absolute top-4 right-20 z-50 flex items-center space-x-4">
+          <button
+            onClick={togglePause}
+            className={`flex items-center space-x-2 px-4 py-2 rounded-full font-bold shadow-lg transition-all transform hover:scale-105 active:scale-95 ${
+              isPaused 
+                ? "bg-green-600 hover:bg-green-700 text-white" 
+                : "bg-yellow-500 hover:bg-yellow-600 text-black"
+            }`}
+          >
+            {isPaused ? (
+              <><FaPlay /> <span>Resume Session</span></>
+            ) : (
+              <><FaPause /> <span>Pause Session</span></>
+            )}
+          </button>
         </div>
-        <button
-          className="mt-4 bg-purple-600 hover:bg-purple-700 text-white py-2 px-4 rounded-lg"
-          onClick={() => window.history.back()}
-        >
-          Go Back
-        </button>
-      </div>
+      )}
+
+      <LiveKitRoom
+        video={true}
+        audio={true}
+        token={lkToken}
+        serverUrl={LIVEKIT_SERVER_URL}
+        onDisconnected={() => {
+          console.log("Disconnected from LiveKit room");
+          history.push("/");
+        }}
+        connectOptions={{
+          rtcConfig: {
+            iceServers: [{ urls: "stun:stun.l.google.com:19302" }],
+          },
+        }}
+        connect={true}
+      >
+        <GoogleMeetLayoutJr />
+      </LiveKitRoom>
+
+      {/* Overlay for Paused State */}
+      {isPaused && (
+        <div className="absolute inset-0 bg-black/60 backdrop-blur-sm z-40 flex items-center justify-center pointer-events-none">
+          <div className="text-center bg-[#3c4043] p-10 rounded-3xl border border-gray-600 shadow-2xl animate-in fade-in zoom-in duration-300">
+            <div className="w-20 h-20 bg-yellow-500 rounded-full flex items-center justify-center mx-auto mb-6">
+              <FaPause className="text-black text-3xl" />
+            </div>
+            <h2 className="text-3xl font-bold text-white mb-2">Session Paused</h2>
+            <p className="text-gray-400">Wait for the lecturer to resume.</p>
+          </div>
+        </div>
+      )}
     </div>
   );
 };

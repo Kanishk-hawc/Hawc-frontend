@@ -2,7 +2,7 @@ import React, { useState } from "react";
 import { useAuth } from "../../auth/AuthContext";
 import { Link, useLocation } from "react-router-dom";
 import { FiSun, FiMoon, FiBell, FiX, FiSearch } from "react-icons/fi";
-import { FaBars, FaTimes, FaUserCircle, FaCog, FaHome, FaCalendarWeek, FaUser, FaBook, FaHistory } from "react-icons/fa";
+import { FaBars, FaTimes, FaUserCircle, FaCog, FaHome, FaCalendarWeek, FaUser, FaBook, FaHistory, FaVideo } from "react-icons/fa";
 
 interface Notification {
   id: string;
@@ -65,7 +65,7 @@ const LecturerHeader: React.FC<LecturerHeaderProps> = ({
 
   return (
     <>
-      <header className={`${isDarkMode ? "bg-[radial-gradient(circle,_rgba(26,_92,_173,_1)_0%,_rgba(2,_8,_41,_1)_100%)]" : "bg-white"} transition-colors duration-300 p-2 flex items-center justify-between fixed top-0 left-0 right-0 z-40`}>
+      <header className={`${isDarkMode ? "bg-dark-gradient" : "bg-white"} transition-colors duration-300 p-2 flex items-center justify-between fixed top-0 left-0 right-0 z-40`}>
         <div className="flex items-center">
           <nav className="hidden md:flex items-center gap-2 ml-2 text-gray-800 dark:text-gray-200">
             <button
@@ -98,7 +98,31 @@ const LecturerHeader: React.FC<LecturerHeaderProps> = ({
               `${isDarkMode ? "text-[#62c2f1]" : "text-[#62c2f1]"} font-medium after:content-[''] after:absolute after:left-0 after:right-0 after:bottom-0 after:h-0.5 after:bg-[#62c2f1]` :
               "hover:text-[#62c2f1] transition-colors"}`}
           >
-            Courses
+            Live Classes
+          </Link>
+          <Link
+            to="/live-recordings"
+            className={`relative pb-1 ${isActivePath("/live-recordings") ?
+              `${isDarkMode ? "text-[#62c2f1]" : "text-[#62c2f1]"} font-medium after:content-[''] after:absolute after:left-0 after:right-0 after:bottom-0 after:h-0.5 after:bg-[#62c2f1]` :
+              "hover:text-[#62c2f1] transition-colors"}`}
+          >
+            Live Recordings
+          </Link>
+          <Link
+            to="/recorded-lectures"
+            className={`relative pb-1 ${isActivePath("/recorded-lectures") ?
+              `${isDarkMode ? "text-[#62c2f1]" : "text-[#62c2f1]"} font-medium after:content-[''] after:absolute after:left-0 after:right-0 after:bottom-0 after:h-0.5 after:bg-[#62c2f1]` :
+              "hover:text-[#62c2f1] transition-colors"}`}
+          >
+            Uploaded Recordings
+          </Link>
+          <Link
+            to="/manage-videos"
+            className={`relative pb-1 ${isActivePath("/manage-videos") ?
+              `${isDarkMode ? "text-[#62c2f1]" : "text-[#62c2f1]"} font-medium after:content-[''] after:absolute after:left-0 after:right-0 after:bottom-0 after:h-0.5 after:bg-[#62c2f1]` :
+              "hover:text-[#62c2f1] transition-colors"}`}
+          >
+            Manage Videos
           </Link>
           <Link
             to="/schedule"
@@ -335,7 +359,7 @@ const LecturerHeader: React.FC<LecturerHeaderProps> = ({
       )}
 
       <div
-        className={`fixed bottom-0 left-0 right-0 ${isDarkMode ? "bg-[radial-gradient(circle,_rgba(26,_92,_173,_1)_0%,_rgba(2,_8,_41,_1)_100%)] border-gray-700" : "bg-white border-gray-200"
+        className={`fixed bottom-0 left-0 right-0 ${isDarkMode ? "bg-dark-gradient border-gray-700" : "bg-white border-gray-200"
           } border-t flex justify-around items-center py-2 z-40 md:hidden`}
       >
         <Link
@@ -465,7 +489,7 @@ const LecturerHeader: React.FC<LecturerHeaderProps> = ({
 
       {sidebarOpen && (
         <div
-          className={`fixed left-0 top-16 bottom-0 z-30 w-96 flex flex-col ${isDarkMode ? "bg-[radial-gradient(circle,_rgba(26,_92,_173,_1)_0%,_rgba(2,_8,_41,_1)_100%)]" : "bg-gray-100"
+          className={`fixed left-0 top-16 bottom-0 z-30 w-96 flex flex-col ${isDarkMode ? "bg-dark-gradient" : "bg-gray-100"
             } border-r ${isDarkMode ? "border-gray-700" : "border-gray-200"
             } hidden md:flex`}
         >
@@ -508,6 +532,13 @@ const LecturerHeader: React.FC<LecturerHeaderProps> = ({
               label="Courses"
               isDarkMode={isDarkMode}
               isActive={isActivePath("/courses")}
+            />
+            <SidebarItem
+              icon={<FaVideo size={16} />}
+              to="/manage-videos"
+              label="Manage Videos"
+              isDarkMode={isDarkMode}
+              isActive={isActivePath("/manage-videos")}
             />
             <SidebarItem
               icon={<FaCalendarWeek size={16} />}
@@ -587,6 +618,14 @@ const LecturerHeader: React.FC<LecturerHeaderProps> = ({
                 isDarkMode={isDarkMode}
                 showLabel={false}
                 isActive={isActivePath("/courses")}
+              />
+              <SidebarIcon
+                icon={<FaVideo size={16} />}
+                to="/manage-videos"
+                label="Manage Videos"
+                isDarkMode={isDarkMode}
+                showLabel={false}
+                isActive={isActivePath("/manage-videos")}
               />
               <SidebarIcon
                 icon={<FaCalendarWeek size={16} />}

@@ -6,7 +6,7 @@ import MainJrClass from "./components/MainJrClass";
 const Dashboard: React.FC = () => {
   const userData = localStorage.getItem("user");
   const user = userData ? JSON.parse(userData) : null;
-  const role = user?.role || "";
+  const role = (user?.role || "").toLowerCase();
 
   return (
     <div>

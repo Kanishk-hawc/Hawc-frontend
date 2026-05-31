@@ -15,6 +15,8 @@ import Demos from "./student/view/sidebar_pages/Demos";
 import Doubts from "./student/view/sidebar_pages/Doubts";
 import Notes from "./student/view/sidebar_pages/Notes";
 import Practice from "./student/view/sidebar_pages/Practice";
+import LiveClasses from "./student/view/sidebar_pages/LiveClasses";
+import RecordedLectures from "./student/view/sidebar_pages/RecordedLectures";
 import Policy from "./student/view/footer/policies";
 import RefundPolicy from './student/view/footer/RefundPolicy';
 import TermsOfUse from "./student/view/footer/TermsOfUse";
@@ -31,16 +33,32 @@ import ViewAllPage from "./student/components/page/view_all_page";
 import CommingSoon from "./student/view/footer/commingsoon";
 import Login from "./student/view/login";
 import Register from "./student/view/register";
+import { SessionManager } from "./auth/sessionManager";
+import TakePracticeTest from "./student/components/TakePracticeTest";
+import PracticeTestResult from "./student/components/PracticeTestResult";
+import TakeExam from "./student/components/TakeExam";
+import ExamResult from "./student/components/ExamResult";
+import TakeExternalTest from "./student/components/TakeExternalTest";
+import { Toaster } from "react-hot-toast";
 
 const AppFront: React.FC = () => {
   const [theme, setTheme] = useState("dark");
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [checkoutOpen, setCheckoutOpen] = useState(false);
   const { user, } = useAuth();
+  
+  useEffect(() => {
+    // Initialize session monitoring
+    if (user) {
+      SessionManager.init();
+    }
+    return () => SessionManager.close();
+  }, [user]);
   const history = useHistory();
   const location = useLocation();
   const isRegisterPage = location.pathname === "/register";
   const isLoginPage = location.pathname === "/login";
+  const isTakeExamPage = location.pathname.startsWith("/take-exam") || location.pathname.startsWith("/take-practice") || location.pathname.startsWith("/external");
 
   useEffect(() => {
     document.documentElement.classList.remove("light", "dark");
@@ -61,18 +79,21 @@ const AppFront: React.FC = () => {
     setCheckoutOpen(false);
     history.push("/");
   };
-  if (user && (user.role === "main_lecturer" || user.role === "jr_lecturer")) {
+  console.log("Current User Role:", user?.role, "Normalized:", user?.role?.toLowerCase());
+  const normalizedRole = user?.role?.toLowerCase();
+  if (user && (normalizedRole === "main_lecturer" || normalizedRole === "jr_lecturer" || normalizedRole === "junior_lecturer" || normalizedRole === "teacher")) {
     return <LecturerApp />;
   }
 
   return (
     <div
       className={`min-h-screen flex flex-col ${isLoginPage ? "bg-black" : (isDarkMode
-        ? "bg-[radial-gradient(circle,_rgba(26,_92,_173,_1)_0%,_rgba(2,_8,_41,_1)_100%)]"
+        ? "bg-dark-gradient"
         : "bg-white"
       )} transition-colors duration-300`}
     >
-      {!isRegisterPage && (
+      <Toaster position="top-center" reverseOrder={false} />
+      {!isRegisterPage && !isTakeExamPage && (
         <Header
           toggleTheme={toggleTheme}
           isDarkMode={isDarkMode}
@@ -82,18 +103,18 @@ const AppFront: React.FC = () => {
         />
       )}
 
-      <div className={`flex flex-1 ${!isRegisterPage ? "pt-10" : ""}`}>
-        {sidebarOpen && !isRegisterPage && (
+      <div className={`flex flex-1 ${!isRegisterPage && !isTakeExamPage ? "pt-10" : ""}`}>
+        {sidebarOpen && !isRegisterPage && !isTakeExamPage && (
           <aside
             className={`w-80 shrink-0 border-r border-gray-300 dark:border-gray-700 ${isLoginPage ? "bg-black text-white" : (isDarkMode
-              ? "bg-[radial-gradient(circle,_rgba(26,_92,_173,_1)_0%,_rgba(2,_8,_41,_1)_100%)] text-gray-200"
+              ? "bg-dark-gradient text-gray-200"
               : "bg-gray-100 text-gray-800"
             )} transition-all duration-300`}
           ></aside>
         )}
 
         <main
-          className={`flex-1 overflow-x-hidden ${!isRegisterPage && (sidebarOpen ? "md:ml-0" : "md:ml-14")
+          className={`flex-1 overflow-x-hidden ${(!isRegisterPage && !isTakeExamPage) && (sidebarOpen ? "md:ml-0" : "md:ml-14")
             } text-gray-900 dark:text-white`}
         >
           <Switch>
@@ -117,6 +138,15 @@ const AppFront: React.FC = () => {
             </Route>
             <Route path="/live-class">
               <Dyte />
+            </Route>
+            <Route path="/live-classes">
+              <LiveClasses isDarkMode={isDarkMode} />
+            </Route>
+            <Route path="/live-recordings">
+              <RecordedLectures key="live" isDarkMode={isDarkMode} recordingType="LIVE_RECORDING" />
+            </Route>
+            <Route path="/recorded-lectures">
+              <RecordedLectures key="recorded" isDarkMode={isDarkMode} recordingType="RECORDED" />
             </Route>
             <Route path="/doubt-class">
               <DyteDoubt />
@@ -169,6 +199,24 @@ const AppFront: React.FC = () => {
             <Route path="/subject/:subjectName/chapter-:chapterNumber">
               <ViewAllPage isDarkMode={isDarkMode} />
             </Route>
+            <Route path="/take-practice/:testId">
+              <TakePracticeTest isDarkMode={isDarkMode} />
+            </Route>
+            <Route path="/practice-result/:attemptId">
+              <PracticeTestResult isDarkMode={isDarkMode} />
+            </Route>
+            <Route path="/take-exam/:testId">
+              <TakeExam isDarkMode={isDarkMode} />
+            </Route>
+            <Route path="/exam-result/:attemptId">
+              <ExamResult isDarkMode={isDarkMode} />
+            </Route>
+            <Route path="/external/take-test/:testId">
+              <TakeExternalTest isDarkMode={isDarkMode} />
+            </Route>
+            <Route path="/external-result/:attemptId">
+              <ExamResult isDarkMode={isDarkMode} />
+            </Route>
             <Route path="/commingsoon">
               <CommingSoon isDarkMode={isDarkMode} />
             </Route>
@@ -187,7 +235,7 @@ const AppFront: React.FC = () => {
         onClose={handleCheckoutClose}
       />
 
-      {!isRegisterPage && <Footer isDarkMode={isDarkMode} sidebarOpen={sidebarOpen} isLoginPage={isLoginPage} />}
+      {!isRegisterPage && !isTakeExamPage && <Footer isDarkMode={isDarkMode} sidebarOpen={sidebarOpen} isLoginPage={isLoginPage} />}
     </div>
   );
 };

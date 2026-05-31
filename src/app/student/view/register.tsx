@@ -317,7 +317,7 @@ const RegisterPage: React.FC = () => {
             email: email,
             password: password,
             password_confirmation: confirmPassword,
-            mobile: parseInt(mobileNo, 10),
+            mobile: mobileNo,
             board_id: boardId,
             class_id: classId,
         };
@@ -325,9 +325,9 @@ const RegisterPage: React.FC = () => {
         console.log("Submitting Data:", requestData);
 
         try {
-            await axios.get(`${import.meta.env.VITE_API_URL}/sanctum/csrf-cookie`, { withCredentials: true });
+            await axios.get(`${import.meta.env.VITE_AUTH_URL}/sanctum/csrf-cookie`, { withCredentials: true });
 
-            const response = await axios.post(`${import.meta.env.VITE_API_URL}/api/register/student`, requestData, {
+            const response = await axios.post(`${import.meta.env.VITE_AUTH_URL}/api/register/student`, requestData, {
                 headers: {
                     "Content-Type": "application/json",
                     "Accept": "application/json",
@@ -337,8 +337,19 @@ const RegisterPage: React.FC = () => {
 
             if (response.status === 200 || response.status === 201) {
                 const data = response.data;
-                if (data && (data.user || data.data)) {
-                    login(data.user || data.data);
+                if (data && (data.user || data.token)) {
+                    const user = data.user || {};
+                    const userData = {
+                        token: data.token,
+                        name: user.name,
+                        email: user.email,
+                        role: user.role?.toLowerCase() === "junior_lecturer" ? "jr_lecturer" : user.role?.toLowerCase(),
+                        role_id: user.role_id,
+                        board_id: user.board || user.board_id,
+                        class_id: user.grade || user.class_id,
+                        ...user
+                    };
+                    login(userData);
                 }
                 setCurrentStep(4);
             }
@@ -350,7 +361,9 @@ const RegisterPage: React.FC = () => {
                 const data = error.response.data;
                 
                 // If data.data is a string, it often contains the specific error message
-                if (data.data && typeof data.data === 'string') {
+                if (data.detail) {
+                    errorMessage = data.detail;
+                } else if (data.data && typeof data.data === 'string') {
                     errorMessage = data.data;
                 } else if (data.message) {
                     errorMessage = data.message;
@@ -528,12 +541,12 @@ const RegisterPage: React.FC = () => {
                 <div className="w-full max-w-md px-4 flex flex-col items-center">
                     <h2 className="text-2xl md:text-3xl font-bold text-gray-900 text-center mb-4 mt-4 md:mt-8 md:mb-12">Verify Email</h2>
                     <p className="text-gray-600 text-base md:text-lg mb-8 md:mb-20 text-center">
-                        We have sent a 4-digit verification code to <br />
+                        We have sent a 6-digit verification code to <br />
                         <span className="font-semibold text-gray-800">{contactDetails.email}</span>
                     </p>
 
                     <div className="flex gap-2 md:gap-4 mb-8 md:mb-20 justify-center text-black">
-                        {[0, 1, 2, 3].map((index) => (
+                        {[0, 1, 2, 3, 4, 5].map((index) => (
                             <input
                                 key={index}
                                 ref={(el) => { otpRefs.current[index] = el; }}
@@ -545,12 +558,12 @@ const RegisterPage: React.FC = () => {
                                     if (!/^[0-9]*$/.test(val)) return;
 
                                     const newOtpArr = otp.split('');
-                                    while (newOtpArr.length < 4) newOtpArr.push('');
+                                    while (newOtpArr.length < 6) newOtpArr.push('');
 
                                     newOtpArr[index] = val;
-                                    const newOtp = newOtpArr.join('').slice(0, 4);
+                                    const newOtp = newOtpArr.join('').slice(0, 6);
                                     setOtp(newOtp);
-                                    if (val && index < 3) {
+                                    if (val && index < 5) {
                                         otpRefs.current[index + 1]?.focus();
                                     }
                                 }}
@@ -559,17 +572,27 @@ const RegisterPage: React.FC = () => {
                                         otpRefs.current[index - 1]?.focus();
                                     }
                                 }}
-                                className="w-12 h-12 md:w-16 md:h-16 text-center text-xl md:text-2xl font-bold rounded-xl border-2 border-gray-200 focus:border-[#FACC15] focus:outline-none transition-all bg-white"
+                                onPaste={(e) => {
+                                    e.preventDefault();
+                                    const pastedData = e.clipboardData.getData('text').replace(/\D/g, '').slice(0, 6);
+                                    if (pastedData) {
+                                        setOtp(pastedData);
+                                        // Focus the appropriate box
+                                        const nextFocus = Math.min(pastedData.length, 5);
+                                        otpRefs.current[nextFocus]?.focus();
+                                    }
+                                }}
+                                className="w-10 h-10 md:w-14 md:h-14 text-center text-xl md:text-2xl font-bold rounded-xl border-2 border-gray-200 focus:border-[#FACC15] focus:outline-none transition-all bg-white"
                             />
                         ))}
                     </div>
 
                     <button
                         onClick={handleVerifyOtp}
-                        disabled={otp.length !== 4 || isSubmitting}
+                        disabled={otp.length !== 6 || isSubmitting}
                         className={`
                             w-36 h-10 text-xl font-bold rounded-xl transition-all duration-300 py-6 flex items-center justify-center mb-8
-                            ${otp.length === 4 && !isSubmitting
+                            ${otp.length === 6 && !isSubmitting
                                 ? 'bg-[#e0e7ff] text-black shadow-lg transform hover:-translate-y-1 hover:shadow-xl active:scale-[0.98] cursor-pointer'
                                 : 'bg-[#F3F4F6] text-gray-400 cursor-not-allowed'
                             }
@@ -593,7 +616,7 @@ const RegisterPage: React.FC = () => {
         if (isSubmitting) return;
         setIsSubmitting(true);
         try {
-            const response = await axios.post(`${import.meta.env.VITE_API_URL}/api/verify_otp`, {
+            const response = await axios.post(`${import.meta.env.VITE_AUTH_URL}/api/verify-email`, {
                 email: contactDetails.email,
                 otp: otp
             }, {
@@ -606,24 +629,25 @@ const RegisterPage: React.FC = () => {
             if (response.status === 200) {
                 // OTP verified successfully, now perform login
                 try {
-                    const loginResponse = await axios.post(`${import.meta.env.VITE_API_URL}/api/login`, {
+                    const loginResponse = await axios.post(`${import.meta.env.VITE_AUTH_URL}/api/login`, {
                         email: contactDetails.email,
                         password: contactDetails.password
                     }, {
                         withCredentials: true
                     });
 
-                    const { data: loginData } = loginResponse.data;
-                    if (loginData) {
+                    const loginData = loginResponse.data;
+                    if (loginData && (loginData.user || loginData.token)) {
+                        const user = loginData.user || {};
                         const userData = {
                             token: loginData.token,
-                            name: loginData.name,
-                            email: loginData.email_id,
-                            role: loginData.role_name?.toLowerCase(),
-                            role_id: loginData.role_id,
-                            board_id: loginData.board_id,
-                            class_id: loginData.class_id,
-                            ...loginData
+                            name: user.name,
+                            email: user.email,
+                            role: user.role?.toLowerCase() === "junior_lecturer" ? "jr_lecturer" : user.role?.toLowerCase(),
+                            role_id: user.role_id,
+                            board_id: user.board || user.board_id,
+                            class_id: user.grade || user.class_id,
+                            ...user
                         };
                         login(userData);
                     }

@@ -61,37 +61,46 @@ export function GoogleMeetLayout({ role }) {
     useMemo(() => {
     }, []);
 
-    const pinnedParticipant = useMemo(() => {
-        if (!pinnedId) return null;
-        return allParticipants.find(p => p.identity === pinnedId);
-    }, [pinnedId, allParticipants]);
+    const teacherParticipant = useMemo(() => {
+        return allParticipants.find(p => {
+            if (p.metadata) {
+                try {
+                    const meta = JSON.parse(p.metadata);
+                    let roles = [];
+                    if (Array.isArray(meta.roles)) roles = meta.roles;
+                    else if (meta.role) roles = [meta.role];
+                    
+                    if (roles.some(r => ["teacher", "lecturer", "admin", "host", "faculty", "main_lecturer", "jr_lecturer", "junior_lecturer"].includes(String(r).toLowerCase()))) {
+                        return true;
+                    }
+                } catch (e) {
+                    // ignore
+                }
+            }
+            return false;
+        });
+    }, [allParticipants]);
 
     const spotlightSource = useMemo(() => {
-        if (pinnedParticipant) {
-            const track = allCameraTracks.find(t => t.participant.identity === pinnedParticipant.identity);
-            return { participant: pinnedParticipant, track, isScreen: false };
-        }
         if (activeScreenShareTrack) {
             return { participant: activeScreenShareTrack.participant, track: activeScreenShareTrack, isScreen: true };
         }
+        if (teacherParticipant) {
+            const track = allCameraTracks.find(t => t.participant.identity === teacherParticipant.identity);
+            return { participant: teacherParticipant, track, isScreen: false };
+        }
         return null;
-    }, [pinnedParticipant, activeScreenShareTrack, allCameraTracks]);
-
-    const layoutMode = spotlightSource ? "spotlight" : "grid";
-
-    const visibleParticipants = useMemo(() => {
-        return allParticipants;
-    }, [allParticipants]);
+    }, [activeScreenShareTrack, teacherParticipant, allCameraTracks]);
 
     return (
         <div className="flex flex-col h-screen bg-[#202124] text-white font-sans overflow-hidden">
             <div className="flex-1 flex overflow-hidden p-4 gap-4 relative">
 
-                <div className={`flex-1 flex relative ${layoutMode === "spotlight" ? "overflow-hidden" : "flex-wrap items-center justify-center content-center"}`}>
+                <div className="flex-1 flex relative overflow-hidden items-center justify-center bg-[#202124] rounded-2xl border border-[#3c4043]">
 
-                    {layoutMode === "spotlight" && spotlightSource ? (
+                    {spotlightSource ? (
                         <>
-                            <div className="absolute inset-0 bg-[#202124] z-0 flex items-center justify-center">
+                            <div className="absolute inset-0 z-0 flex items-center justify-center">
                                 {spotlightSource.track ? (
                                     <VideoTrack
                                         trackRef={spotlightSource.track}
@@ -102,99 +111,49 @@ export function GoogleMeetLayout({ role }) {
                                         <div className="w-32 h-32 rounded-full bg-purple-600 flex items-center justify-center text-6xl text-white font-bold mb-4 shadow-xl">
                                             {(spotlightSource.participant.name || spotlightSource.participant.identity || "?").charAt(0).toUpperCase()}
                                         </div>
+                                        <div className="text-gray-400 mt-2 font-medium">Camera is disabled</div>
                                     </div>
                                 )}
 
-                                <div className="absolute top-4 left-4 bg-black/60 text-white px-4 py-2 rounded-lg text-sm font-medium z-10">
+                                <div className="absolute top-4 left-4 bg-black/60 text-white px-4 py-2 rounded-lg text-sm font-medium z-10 flex items-center gap-2">
+                                    <div className="w-2 h-2 rounded-full bg-red-500 animate-pulse"></div>
                                     {spotlightSource.isScreen
                                         ? `${spotlightSource.participant.name || spotlightSource.participant.identity} is presenting`
-                                        : `${spotlightSource.participant.name || spotlightSource.participant.identity} (Pinned)`
+                                        : `${spotlightSource.participant.name || spotlightSource.participant.identity}`
                                     }
                                 </div>
-                                {!activeScreenShareTrack && (
-                                    <button
-                                        onClick={() => setPinnedId(null)}
-                                        className="absolute top-4 right-4 bg-black/60 text-white p-2 rounded-full hover:bg-gray-700 z-10 transition-colors"
-                                        title="Exit Full Screen"
-                                    >
-                                        <X size={20} />
-                                    </button>
-                                )}
                             </div>
                             <div className="absolute bottom-6 right-6 z-20 flex flex-col items-end gap-2">
-                                {localParticipant && localParticipant.isCameraEnabled && localParticipant.identity !== spotlightSource.participant.identity && (
-                                    <div className="w-48 h-28 bg-gray-800 rounded-lg overflow-hidden shadow-2xl border border-gray-700 relative group">
-                                        <ParticipantTile
-                                            participant={localParticipant}
-                                            layoutMode="pip"
-                                            totalCount={1}
-                                        />
-                                    </div>
-                                )}
-
                                 <button
                                     onClick={() => { setShowParticipants(!showParticipants); setShowChat(false); }}
                                     className="bg-[#3c4043] text-white px-4 py-3 rounded-xl shadow-lg flex items-center gap-3 border border-gray-600 hover:bg-[#4d5155] transition-colors cursor-pointer"
                                 >
-                                    <div className="flex -space-x-2">
-                                        {allParticipants.slice(0, 3).map(p => (
-                                            <div key={p.identity} className="w-8 h-8 rounded-full bg-purple-600 border-2 border-[#3c4043] flex items-center justify-center text-xs font-bold text-white">
-                                                {(p.name || p.identity).charAt(0).toUpperCase()}
-                                            </div>
-                                        ))}
-                                    </div>
-                                    <div className="text-sm font-medium">
+                                    <div className="text-sm font-medium flex items-center gap-2">
+                                        <Users size={16} />
                                         {allParticipants.length} people here
                                     </div>
                                 </button>
                             </div>
                         </>
                     ) : (
-                        <div className="flex flex-wrap items-center justify-center content-center w-full h-full p-2 gap-2 overflow-hidden">
-                            {visibleParticipants.length === 0 && (
-                                <div className="flex items-center justify-center w-full h-full text-gray-400">
-                                    Waiting for others to join...
-                                </div>
-                            )}
-
-                            {(() => {
-                                const MAX_TILES = 8;
-                                const isOverflow = visibleParticipants.length > MAX_TILES;
-                                const countToDisplay = isOverflow ? MAX_TILES : visibleParticipants.length;
-                                const participantsToShow = isOverflow ? visibleParticipants.slice(0, MAX_TILES - 1) : visibleParticipants;
-                                const overflowCount = visibleParticipants.length - (MAX_TILES - 1);
-
-                                return (
-                                    <>
-                                        {participantsToShow.map((participant) => (
-                                            <ParticipantTile
-                                                key={participant.identity}
-                                                participant={participant}
-                                                layoutMode="grid"
-                                                totalCount={countToDisplay}
-                                                onPin={() => setPinnedId(participant.identity)}
-                                            />
-                                        ))}
-
-
-                                        {isOverflow && (
-                                            <div
-                                                className="bg-[#3c4043] rounded-2xl overflow-hidden relative shadow-md flex flex-col items-center justify-center cursor-pointer hover:bg-[#4d5155] transition-colors"
-
-                                                style={{
-                                                    width: "32%", height: "32%"
-                                                }}
-                                                onClick={() => { setShowParticipants(true); setShowChat(false); }}
-                                            >
-                                                <div className="w-16 h-16 rounded-full bg-gray-600 flex items-center justify-center text-xl font-bold mb-2">
-                                                    +{overflowCount}
-                                                </div>
-                                                <div className="text-sm font-medium">Others</div>
-                                            </div>
-                                        )}
-                                    </>
-                                );
-                            })()}
+                        <div className="flex flex-col items-center justify-center w-full h-full text-gray-400">
+                            <div className="w-24 h-24 rounded-full bg-[#3c4043] flex items-center justify-center mb-4 border-2 border-gray-600 shadow-xl">
+                                <Users size={40} className="text-gray-500" />
+                            </div>
+                            <h2 className="text-2xl font-semibold text-white mb-2 tracking-wide">Waiting for Teacher</h2>
+                            <p className="text-gray-500">The instructor hasn't joined the video session yet.</p>
+                            
+                            <div className="absolute bottom-6 right-6 z-20 flex flex-col items-end gap-2">
+                                <button
+                                    onClick={() => { setShowParticipants(!showParticipants); setShowChat(false); }}
+                                    className="bg-[#3c4043] text-white px-4 py-3 rounded-xl shadow-lg flex items-center gap-3 border border-gray-600 hover:bg-[#4d5155] transition-colors cursor-pointer"
+                                >
+                                    <div className="text-sm font-medium flex items-center gap-2">
+                                        <Users size={16} />
+                                        {allParticipants.length} people here
+                                    </div>
+                                </button>
+                            </div>
                         </div>
                     )}
                 </div>
@@ -328,6 +287,7 @@ function ParticipantTile({ participant, layoutMode, totalCount, onPin }) {
 
 function BottomBar({ showChat, setShowChat, showParticipants, setShowParticipants, userRole, unreadMsgCount }) {
     const { buttonProps } = useDisconnectButton({ stopTracks: true });
+    const { stopTracks, ...validButtonProps } = buttonProps;
     const { localParticipant } = useLocalParticipant();
 
     const canPublish = useMemo(() => {
@@ -340,11 +300,14 @@ function BottomBar({ showChat, setShowChat, showParticipants, setShowParticipant
         if (localParticipant?.metadata) {
             try {
                 const meta = JSON.parse(localParticipant.metadata);
-                const roles = meta.roles || [];
-                if (roles.includes("student")) {
+                let roles = [];
+                if (Array.isArray(meta.roles)) roles = meta.roles;
+                else if (meta.role) roles = [meta.role];
+                
+                if (roles.some(r => String(r).toLowerCase() === "student")) {
                     isStudent = true;
                 }
-                if (roles.some(r => ["teacher", "lecturer", "admin", "host", "faculty"].includes(r.toLowerCase()))) {
+                if (roles.some(r => ["teacher", "lecturer", "admin", "host", "faculty"].includes(String(r).toLowerCase()))) {
                     isExplicitTeacher = true;
                 }
             } catch (e) {
@@ -364,7 +327,11 @@ function BottomBar({ showChat, setShowChat, showParticipants, setShowParticipant
         if (localParticipant?.metadata) {
             try {
                 const meta = JSON.parse(localParticipant.metadata);
-                if (meta.roles?.includes("student")) isStudent = true;
+                let roles = [];
+                if (Array.isArray(meta.roles)) roles = meta.roles;
+                else if (meta.role) roles = [meta.role];
+                
+                if (roles.some(r => String(r).toLowerCase() === "student")) isStudent = true;
             } catch (e) { }
         }
 
@@ -396,7 +363,7 @@ function BottomBar({ showChat, setShowChat, showParticipants, setShowParticipant
                 )}
 
                 <button
-                    {...buttonProps}
+                    {...validButtonProps}
                     className="p-3 rounded-full bg-red-600 hover:bg-red-700 text-white transition-colors mx-2"
                 >
                     <PhoneOff size={24} fill="white" />

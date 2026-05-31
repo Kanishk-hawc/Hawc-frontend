@@ -118,6 +118,7 @@ import ProfilePage from "./view/Profile";
 import MainJrClass from "./view/components/main_jr_dyte";
 import CompletedClasses from "./view/CompletedClasses";
 import axios from "axios";
+import VideoPlayer from "../student/cards/VideoPlayer";
 
 interface LiveClass {
   id: number;
@@ -147,11 +148,13 @@ interface LiveClass {
 }
 
 interface ApiResponse {
-  success: boolean;
-  data: {
-    liveClasses: LiveClass[];
-  };
-  message: string;
+  success?: boolean;
+  status?: boolean;
+  data?: {
+    liveClasses?: LiveClass[];
+  } | any;
+  liveClasses?: LiveClass[];
+  message?: string;
 }
 
 const LecturerAppContent: React.FC = () => {
@@ -195,17 +198,20 @@ const LecturerAppContent: React.FC = () => {
             console.error("Error parsing user data:", err);
           }
         }
-        if (!bearerToken || role !== "jr_lecturer") return;
-        const apiUrl = `${import.meta.env.VITE_API_URL}/api/staff/mydoubtclasses`;
+        const normalizedRole = role.toLowerCase();
+        if (!bearerToken || (normalizedRole !== "jr_lecturer" && normalizedRole !== "teacher" && normalizedRole !== "main_lecturer")) return;
+        const apiUrl = (role === "jr_lecturer") 
+          ? `${import.meta.env.VITE_API_URL}/api/staff/mydoubtclasses`
+          : `${import.meta.env.VITE_API_URL}/api/staff/myclasses`;
         const response = await axios.get<ApiResponse>(apiUrl, {
           headers: { Authorization: `Bearer ${bearerToken}` },
         });
 
         if (response.data.success) {
           const now = new Date();
-          const upcomingClasses = response.data.data.liveClasses
-            .filter(liveClass => new Date(liveClass.end_date) > now)
-            .sort((a, b) => {
+          const upcomingClasses = (response.data.data?.liveClasses || [])
+            .filter((liveClass: LiveClass) => new Date(liveClass.end_date) > now)
+            .sort((a: LiveClass, b: LiveClass) => {
               return new Date(a.start_date).getTime() - new Date(b.start_date).getTime();
             });
 
@@ -256,7 +262,8 @@ const LecturerAppContent: React.FC = () => {
   };
 
   const connectWebSocket = () => {
-    if (userRole !== "jr_lecturer" || isConnectingRef.current || !upcomingClass) return;
+    const normalizedRole = userRole.toLowerCase();
+    if ((normalizedRole !== "jr_lecturer" && normalizedRole !== "teacher" && normalizedRole !== "main_lecturer") || isConnectingRef.current || !upcomingClass) return;
 
     isConnectingRef.current = true;
     const meetingId = upcomingClass.main_meetingId;
@@ -269,7 +276,8 @@ const LecturerAppContent: React.FC = () => {
         clearInterval(pingIntervalRef.current);
       }
 
-      const socket = new WebSocket("wss://livesocket.hawc.in");
+      const LIVEKIT_SERVICE_WS = import.meta.env.VITE_LIVEKIT_SERVICE_URL.replace('http', 'ws');
+      const socket = new WebSocket(LIVEKIT_SERVICE_WS);
       socketRef.current = socket;
 
       socket.onopen = () => {
@@ -366,7 +374,8 @@ const LecturerAppContent: React.FC = () => {
   };
 
   useEffect(() => {
-    if (userRole === "jr_lecturer" && upcomingClass) {
+    const normalizedRole = userRole.toLowerCase();
+    if ((normalizedRole === "jr_lecturer" || normalizedRole === "teacher" || normalizedRole === "main_lecturer") && upcomingClass) {
       connectWebSocket();
     }
 
@@ -380,7 +389,7 @@ const LecturerAppContent: React.FC = () => {
   };
 
   return (
-    <div className={`min-h-screen ${isDarkMode ? "bg-[radial-gradient(circle,_rgba(26,_92,_173,_1)_0%,_rgba(2,_8,_41,_1)_100%)]" : "bg-white"} transition-colors duration-300`}>
+    <div className={`min-h-screen ${isDarkMode ? "bg-dark-gradient" : "bg-white"} transition-colors duration-300`}>
       {showPauseNotification && (
         <div className="fixed top-4 right-4 z-50 animate-fade-in">
           <div className="bg-green-500 text-white px-6 py-4 rounded-lg shadow-lg max-w-sm border-l-4 border-green-700">
@@ -446,7 +455,16 @@ const LecturerAppContent: React.FC = () => {
                 <LecturerDashboard />
               </Route>
               <Route path="/courses">
-                <LecturerCourses />
+                <LecturerCourses activeTab="live" />
+              </Route>
+              <Route path="/live-recordings">
+                <LecturerCourses activeTab="live_recordings" />
+              </Route>
+              <Route path="/recorded-lectures">
+                <LecturerCourses activeTab="recorded" />
+              </Route>
+              <Route path="/manage-videos">
+                <LecturerCourses activeTab="manage" />
               </Route>
               <Route path="/schedule">
                 <LecturerSchedule />
@@ -468,6 +486,9 @@ const LecturerAppContent: React.FC = () => {
               </Route>
               <Route path="/completed-classes">
                 <CompletedClasses />
+              </Route>
+              <Route path="/play">
+                <VideoPlayer />
               </Route>
             </Switch>
           </div>
